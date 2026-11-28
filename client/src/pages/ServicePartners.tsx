@@ -448,15 +448,6 @@ export const ServicePartners: React.FC = () => {
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
         </select>
-
-        {/* Add Partner Action Button */}
-        <button
-          onClick={handleOpenAdd}
-          className="px-4 py-2 bg-[#0284c7] hover:bg-[#0369a1] text-white rounded-xl text-xs font-black flex items-center gap-1.5 shadow-md cursor-pointer transition-all shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add Partner</span>
-        </button>
       </div>
 
       {/* ── SERVICE PARTNER DIRECTORY TABLE ── */}
