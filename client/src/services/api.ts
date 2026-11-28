@@ -365,6 +365,19 @@ async function handleFallbackTableCrud(
       let savedData: any = null;
       let payloadToInsert = { ...record };
 
+      // Convert any empty date/time strings to null so Postgres DATE type doesn't throw syntax error
+      for (const [k, v] of Object.entries(payloadToInsert)) {
+        if (v === '' && (k.endsWith('_date') || k.endsWith('_expiry') || k.endsWith('_upto'))) {
+          payloadToInsert[k] = null;
+        }
+      }
+      if (tableKey === 'buses') {
+        // Strip custom columns not present in Supabase buses table schema cache
+        delete payloadToInsert.registration_date;
+        delete payloadToInsert.tax_valid_upto;
+        delete payloadToInsert.aitp_valid_upto;
+      }
+
       try {
         for (let attempt = 0; attempt < 5; attempt++) {
           const { data, error } = await supabase.from(supabaseTable).upsert([payloadToInsert], { onConflict: 'id' }).select();
@@ -376,6 +389,12 @@ async function handleFallbackTableCrud(
             const match = error.message.match(/Could not find the '([^']+)' column/i);
             if (match && match[1]) {
               delete payloadToInsert[match[1]];
+              continue;
+            }
+            if (/invalid input syntax for type (date|timestamp|integer)/i.test(error.message)) {
+              for (const [k, v] of Object.entries(payloadToInsert)) {
+                if (v === '') payloadToInsert[k] = null;
+              }
               continue;
             }
           }
@@ -427,6 +446,18 @@ async function handleFallbackTableCrud(
       // 2. Background upsert to Supabase
       try {
         const payloadToUpsert: any = { id: itemId, ...updateData };
+
+        for (const [k, v] of Object.entries(payloadToUpsert)) {
+          if (v === '' && (k.endsWith('_date') || k.endsWith('_expiry') || k.endsWith('_upto'))) {
+            payloadToUpsert[k] = null;
+          }
+        }
+        if (tableKey === 'buses') {
+          delete payloadToUpsert.registration_date;
+          delete payloadToUpsert.tax_valid_upto;
+          delete payloadToUpsert.aitp_valid_upto;
+        }
+
         for (let attempt = 0; attempt < 5; attempt++) {
           const { error } = await supabase.from(supabaseTable).upsert(payloadToUpsert, { onConflict: 'id' });
           if (!error) break;
@@ -434,6 +465,12 @@ async function handleFallbackTableCrud(
             const match = error.message.match(/Could not find the '([^']+)' column/i);
             if (match && match[1]) {
               delete payloadToUpsert[match[1]];
+              continue;
+            }
+            if (/invalid input syntax for type (date|timestamp|integer)/i.test(error.message)) {
+              for (const [k, v] of Object.entries(payloadToUpsert)) {
+                if (v === '') payloadToUpsert[k] = null;
+              }
               continue;
             }
           }
@@ -2250,7 +2287,7 @@ export const api = {
         timeoutPromise
       ]) as any;
       if (Array.isArray(remote) && remote.length > 0) {
-        buses = remote;
+        buses = mergeWithLocal('buses', remote);
       }
     } catch { }
 
@@ -2266,6 +2303,9 @@ export const api = {
     }
 
     // 3. Fallback only if no records anywhere
+    if (!buses || buses.length === 0) {
+      buses = getLocalCollection('buses').filter((b: any) => b && b.is_archived !== 1);
+    }
     if (!buses || buses.length === 0) {
       try {
         const saved = localStorage.getItem('charvik_cache_buses') || localStorage.getItem('charvik_buses_data');
@@ -2284,9 +2324,77 @@ export const api = {
     return buses;
   },
   getBus: (id: number | string) => request<any>(`/buses/${id}`),
-  createBus: (data: any) => request<any>('/buses', { method: 'POST', body: JSON.stringify(data) }),
-  updateBus: (id: number | string, data: any) => request<any>(`/buses/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  archiveBus: (id: number | string) => request<any>(`/buses/${id}`, { method: 'DELETE' }),
+  createBus: async (data: any) => {
+    const cleanReg = String(data.registration_number || data.bus_number || '').trim().toUpperCase();
+    const id = data.id || Date.now();
+    const cleanData: any = {
+      ...data,
+      id,
+      registration_number: cleanReg,
+      bus_number: cleanReg,
+      operational_status: data.operational_status || 'Active',
+      is_archived: 0,
+      created_at: data.created_at || new Date().toISOString()
+    };
+    for (const [k, v] of Object.entries(cleanData)) {
+      if (v === '' && (k.endsWith('_date') || k.endsWith('_expiry') || k.endsWith('_upto'))) {
+        cleanData[k] = null;
+      }
+    }
+
+    // 1. Immediately save into reliable local cache so it appears in UI instantly
+    const current = getLocalCollection<any>('buses').filter(Boolean);
+    const updated = [cleanData, ...current.filter((b: any) => b && b.registration_number !== cleanReg && String(b.id) !== String(id))];
+    setLocalCollection('buses', updated);
+    try {
+      localStorage.setItem('charvik_buses_data', JSON.stringify(updated));
+    } catch { }
+
+    // 2. Perform network request or cloud fallback to persist to Supabase / Backend
+    try {
+      const res = await request<any>('/buses', { method: 'POST', body: JSON.stringify(cleanData) });
+      if (res && typeof res === 'object') {
+        const mergedRecord = { ...cleanData, ...res };
+        const finalUpdated = [mergedRecord, ...current.filter((b: any) => b && b.registration_number !== cleanReg && String(b.id) !== String(mergedRecord.id))];
+        setLocalCollection('buses', finalUpdated);
+        return mergedRecord;
+      }
+    } catch (e) {
+      console.warn('Network createBus note:', e);
+    }
+    return cleanData;
+  },
+  updateBus: async (id: number | string, data: any) => {
+    const cleanReg = String(data.registration_number || data.bus_number || '').trim().toUpperCase();
+    const cleanData: any = {
+      ...data,
+      registration_number: cleanReg,
+      bus_number: cleanReg
+    };
+    for (const [k, v] of Object.entries(cleanData)) {
+      if (v === '' && (k.endsWith('_date') || k.endsWith('_expiry') || k.endsWith('_upto'))) {
+        cleanData[k] = null;
+      }
+    }
+    const current = getLocalCollection<any>('buses').filter(Boolean);
+    const updated = current.map((b: any) => (String(b.id) === String(id) ? { ...b, ...cleanData } : b));
+    setLocalCollection('buses', updated);
+    try {
+      localStorage.setItem('charvik_buses_data', JSON.stringify(updated));
+    } catch { }
+
+    const res = await request<any>(`/buses/${id}`, { method: 'PUT', body: JSON.stringify(cleanData) });
+    return res || cleanData;
+  },
+  archiveBus: async (id: number | string) => {
+    const current = getLocalCollection<any>('buses').filter(Boolean);
+    const updated = current.map((b: any) => (String(b.id) === String(id) ? { ...b, is_archived: 1 } : b)).filter((b: any) => b.is_archived !== 1);
+    setLocalCollection('buses', updated);
+    try {
+      localStorage.setItem('charvik_buses_data', JSON.stringify(updated));
+    } catch { }
+    return request<any>(`/buses/${id}`, { method: 'DELETE' });
+  },
   sendExpiryAlert: (busId: number | string, data: { doc_name: string; expiry_date: string; recipient?: string; message?: string }) =>
     request<any>(`/buses/${busId}/send-expiry-alert`, { method: 'POST', body: JSON.stringify(data) }),
 
