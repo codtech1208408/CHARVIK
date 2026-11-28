@@ -305,10 +305,22 @@ export const BusMaster: React.FC = () => {
     if (!bus) return;
     try {
       const details = await api.getBus(bus.id);
-      const safeBus = details?.bus || details || bus;
-      const safeDetails = details && typeof details === 'object'
-        ? { ...details, bus: safeBus }
-        : { bus: safeBus };
+      const rawBus = details?.bus || details || {};
+      const safeBus = {
+        ...bus,
+        ...rawBus,
+        registration_date: rawBus.registration_date || bus.registration_date || '',
+        tax_valid_upto: rawBus.tax_valid_upto || bus.tax_valid_upto || '',
+        aitp_valid_upto: rawBus.aitp_valid_upto || bus.aitp_valid_upto || '',
+        fitness_expiry: rawBus.fitness_expiry || bus.fitness_expiry || '',
+        insurance_expiry: rawBus.insurance_expiry || bus.insurance_expiry || '',
+        permit_expiry: rawBus.permit_expiry || bus.permit_expiry || '',
+        puc_expiry: rawBus.puc_expiry || bus.puc_expiry || ''
+      };
+      const safeDetails = {
+        ...(details && typeof details === 'object' ? details : {}),
+        bus: safeBus
+      };
       setViewingBusDetails(safeDetails);
       setIsViewOpen(true);
     } catch (err: any) {

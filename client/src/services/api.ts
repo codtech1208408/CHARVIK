@@ -246,6 +246,40 @@ function syncRemoteCollection<T extends { id?: any; is_archived?: number; regist
 // Backward compatibility alias
 const mergeWithLocal = syncRemoteCollection;
 
+export function packBusMeta(bus: any) {
+  if (!bus || typeof bus !== 'object') return bus;
+  const meta: Record<string, any> = {};
+  if (bus.registration_date) meta.registration_date = bus.registration_date;
+  if (bus.tax_valid_upto) meta.tax_valid_upto = bus.tax_valid_upto;
+  if (bus.aitp_valid_upto) meta.aitp_valid_upto = bus.aitp_valid_upto;
+  if (bus.fleet_owner) meta.fleet_owner = bus.fleet_owner;
+
+  let existingNotes = typeof bus.notes === 'string' ? bus.notes : '';
+  existingNotes = existingNotes.replace(/<!--METADATA:[^>]+-->/g, '').trim();
+
+  let finalNotes = existingNotes;
+  if (Object.keys(meta).length > 0) {
+    finalNotes = `${existingNotes}${existingNotes ? ' ' : ''}<!--METADATA:${JSON.stringify(meta)}-->`;
+  }
+  return { ...bus, notes: finalNotes };
+}
+
+export function unpackBusMeta(bus: any) {
+  if (!bus || typeof bus !== 'object') return bus;
+  let res = { ...bus };
+  if (typeof res.notes === 'string' && res.notes.includes('<!--METADATA:')) {
+    const match = res.notes.match(/<!--METADATA:([^>]+)-->/);
+    if (match && match[1]) {
+      try {
+        const meta = JSON.parse(match[1]);
+        res = { ...meta, ...res };
+        res.notes = res.notes.replace(/<!--METADATA:[^>]+-->/g, '').trim();
+      } catch { }
+    }
+  }
+  return res;
+}
+
 /**
  * Helper to handle full CRUD on any fleet management table in fallback/cloud mode
  */
@@ -338,6 +372,7 @@ async function handleFallbackTableCrud(
       } catch { }
 
       let list = localList.filter((x: any) => !deletedIds.has(String(x.id)));
+      if (tableKey === 'buses') list = list.map(unpackBusMeta);
       if (options?.enrich) list = options.enrich(list);
       if (options?.filter) list = options.filter(list, params);
       return list;
@@ -372,6 +407,7 @@ async function handleFallbackTableCrud(
         }
       }
       if (tableKey === 'buses') {
+        payloadToInsert = packBusMeta(payloadToInsert);
         // Strip custom columns not present in Supabase buses table schema cache
         delete payloadToInsert.registration_date;
         delete payloadToInsert.tax_valid_upto;
@@ -422,11 +458,16 @@ async function handleFallbackTableCrud(
     if (method === 'GET') {
       try {
         const { data, error } = await supabase.from(supabaseTable).select('*').eq('id', itemId).single();
-        if (!error && data) return data;
+        if (!error && data) {
+          const item = tableKey === 'buses' ? unpackBusMeta(data) : data;
+          const list = (await getReliableCollection<any>(tableKey)) || [];
+          const local = list.find((x: any) => String(x.id) === String(itemId) || (item.registration_number && x.registration_number === item.registration_number));
+          return { ...(local || {}), ...item };
+        }
       } catch { }
       const list = (await getReliableCollection<any>(tableKey)) || [];
       const found = list.find((x: any) => String(x.id) === String(itemId));
-      return found || {};
+      return found ? (tableKey === 'buses' ? unpackBusMeta(found) : found) : {};
     }
 
     if (method === 'PUT') {
@@ -445,7 +486,7 @@ async function handleFallbackTableCrud(
 
       // 2. Background upsert to Supabase
       try {
-        const payloadToUpsert: any = { id: itemId, ...updateData };
+        let payloadToUpsert: any = { id: itemId, ...updateData };
 
         for (const [k, v] of Object.entries(payloadToUpsert)) {
           if (v === '' && (k.endsWith('_date') || k.endsWith('_expiry') || k.endsWith('_upto'))) {
@@ -453,6 +494,7 @@ async function handleFallbackTableCrud(
           }
         }
         if (tableKey === 'buses') {
+          payloadToUpsert = packBusMeta(payloadToUpsert);
           delete payloadToUpsert.registration_date;
           delete payloadToUpsert.tax_valid_upto;
           delete payloadToUpsert.aitp_valid_upto;
@@ -2287,7 +2329,7 @@ export const api = {
         timeoutPromise
       ]) as any;
       if (Array.isArray(remote) && remote.length > 0) {
-        buses = mergeWithLocal('buses', remote);
+        buses = mergeWithLocal('buses', remote.map(unpackBusMeta));
       }
     } catch { }
 
@@ -2297,19 +2339,19 @@ export const api = {
       try {
         const res = await request<any[]>(`/buses${q ? `?${q}` : ''}`);
         if (Array.isArray(res) && res.length > 0) {
-          buses = mergeSeedCollection(res, buses);
+          buses = mergeSeedCollection(res.map(unpackBusMeta), buses);
         }
       } catch { }
     }
 
     // 3. Fallback only if no records anywhere
     if (!buses || buses.length === 0) {
-      buses = getLocalCollection('buses').filter((b: any) => b && b.is_archived !== 1);
+      buses = getLocalCollection('buses').filter((b: any) => b && b.is_archived !== 1).map(unpackBusMeta);
     }
     if (!buses || buses.length === 0) {
       try {
         const saved = localStorage.getItem('charvik_cache_buses') || localStorage.getItem('charvik_buses_data');
-        if (saved) buses = JSON.parse(saved);
+        if (saved) buses = JSON.parse(saved).map(unpackBusMeta);
       } catch { }
     }
     if (!buses || buses.length === 0) {
@@ -2323,7 +2365,36 @@ export const api = {
     setLocalCollection('buses', buses);
     return buses;
   },
-  getBus: (id: number | string) => request<any>(`/buses/${id}`),
+  getBus: async (id: number | string) => {
+    // 1. Check local collection first
+    const list = getLocalCollection<any>('buses');
+    const local = list.find((b: any) => String(b.id) === String(id));
+
+    // 2. Fetch from backend / Supabase
+    let remote: any = null;
+    try {
+      remote = await request<any>(`/buses/${id}`);
+    } catch { }
+
+    const rawBus = unpackBusMeta(remote?.bus || remote || {});
+    const safeBus = {
+      ...(local || {}),
+      ...(rawBus || {}),
+      registration_date: rawBus.registration_date || local?.registration_date || '',
+      tax_valid_upto: rawBus.tax_valid_upto || local?.tax_valid_upto || '',
+      aitp_valid_upto: rawBus.aitp_valid_upto || local?.aitp_valid_upto || '',
+      fitness_expiry: rawBus.fitness_expiry || local?.fitness_expiry || '',
+      insurance_expiry: rawBus.insurance_expiry || local?.insurance_expiry || '',
+      permit_expiry: rawBus.permit_expiry || local?.permit_expiry || '',
+      puc_expiry: rawBus.puc_expiry || local?.puc_expiry || ''
+    };
+
+    return {
+      ...(remote && typeof remote === 'object' ? remote : {}),
+      bus: safeBus,
+      ...safeBus
+    };
+  },
   createBus: async (data: any) => {
     const cleanReg = String(data.registration_number || data.bus_number || '').trim().toUpperCase();
     const id = data.id || Date.now();
