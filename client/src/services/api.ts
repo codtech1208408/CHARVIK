@@ -246,6 +246,58 @@ function syncRemoteCollection<T extends { id?: any; is_archived?: number; regist
 // Backward compatibility alias
 const mergeWithLocal = syncRemoteCollection;
 
+export const BASE_INCOME_EXPENSE_TRANSACTIONS = [
+  { id: 1, transaction_type: 'Income', date: '2026-11-05', category: 'Trip Advance / Booking', amount: 45000, payment_mode: 'Bank Transfer', party_name: 'Sri Krishna Logistics', vehicle_number: 'AP16TV1234', reference_no: 'NEFT-2026110501', description: 'Intercity corporate booking advance' },
+  { id: 2, transaction_type: 'Expense', date: '2026-11-06', category: 'Diesel / Fuel', amount: 14800, payment_mode: 'UPI', party_name: 'HPCL Highway Petrol Bunk', vehicle_number: 'AP16TC4567', reference_no: 'UPI-9928172', description: '160 Litres Diesel top-up for Vizag route' },
+  { id: 3, transaction_type: 'Income', date: '2026-11-07', category: 'Passenger Fare', amount: 22500, payment_mode: 'Cash', party_name: 'Counter Ticket Collection', vehicle_number: 'HR55X1200', reference_no: 'CASH-8812', description: 'Daily express passenger ticket collection' },
+  { id: 4, transaction_type: 'Expense', date: '2026-11-07', category: 'Toll & Taxes (FASTag)', amount: 4500, payment_mode: 'Online', party_name: 'NHAI FASTag Portal', vehicle_number: 'DL01A1024', reference_no: 'NET-882910', description: 'Monthly highway FASTag wallet recharge' },
+  { id: 5, transaction_type: 'Income', date: '2026-11-08', category: 'Client Settlement', amount: 85000, payment_mode: 'Bank Transfer', party_name: 'Infosys Fleet Services', vehicle_number: 'AP16TV1234', reference_no: 'RTGS-772911', description: 'Monthly corporate staff transport contract retainer' },
+  { id: 6, transaction_type: 'Expense', date: '2026-11-08', category: 'Tyres & Wheel Service', amount: 18000, payment_mode: 'UPI', party_name: 'Sri Balaji Tyres & Alignment', vehicle_number: 'HR55X1200', reference_no: 'UPI-661902', description: 'Front axle tyre rotation and wheel balancing' },
+  { id: 7, transaction_type: 'Expense', date: '2026-11-09', category: 'Driver Bata / Daily Allowance', amount: 3500, payment_mode: 'Cash', party_name: 'Driver Akhil & Crew', vehicle_number: 'AP16TC4567', reference_no: 'VCH-0921', description: 'Round-trip duty bata and meal allowance' }
+];
+
+export function computeIncomeExpenseSummary(txList: any[]) {
+  let totalInc = 0;
+  let totalExp = 0;
+  const list = Array.isArray(txList) ? txList : [];
+  list.forEach((t: any) => {
+    const amt = Number(t?.amount) || 0;
+    if (t?.transaction_type === 'Income') totalInc += amt;
+    else totalExp += amt;
+  });
+  return {
+    totalIncome: totalInc,
+    totalExpense: totalExp,
+    netBalance: totalInc - totalExp,
+    count: list.length
+  };
+}
+
+function filterIncomeExpenseResult(cacheObj: { summary: any; transactions: any[] }, params?: any) {
+  let list = cacheObj.transactions || [];
+  const typeParam = typeof params?.get === 'function' ? params.get('type') : params?.type;
+  const modeParam = typeof params?.get === 'function' ? params.get('payment_mode') : params?.payment_mode;
+  const searchParam = typeof params?.get === 'function' ? params.get('search') : params?.search;
+
+  if (typeParam && typeParam !== 'All') {
+    list = list.filter((t: any) => (t.transaction_type || '').toLowerCase() === typeParam.toLowerCase());
+  }
+  if (modeParam && modeParam !== 'All') {
+    list = list.filter((t: any) => (t.payment_mode || '').toLowerCase() === modeParam.toLowerCase());
+  }
+  if (searchParam) {
+    const s = searchParam.toLowerCase();
+    list = list.filter((t: any) =>
+      (t.category || '').toLowerCase().includes(s) ||
+      (t.party_name || '').toLowerCase().includes(s) ||
+      (t.description || '').toLowerCase().includes(s) ||
+      (t.reference_no || '').toLowerCase().includes(s) ||
+      (t.vehicle_number || '').toLowerCase().includes(s)
+    );
+  }
+  return { summary: cacheObj.summary, transactions: list };
+}
+
 export function packBusMeta(bus: any) {
   if (!bus || typeof bus !== 'object') return bus;
   const meta: Record<string, any> = {};
@@ -2206,6 +2258,169 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     }
   }
 
+  // 13. CORPORATE INCOME & EXPENSE LEDGER
+  if (path === '/income-expenses' || path.startsWith('/income-expenses/')) {
+    const isSingle = path.startsWith('/income-expenses/');
+    const itemId = isSingle ? path.replace('/income-expenses/', '').split('?')[0] : null;
+
+    if (method === 'GET') {
+      if (isSingle) {
+        let list = (await getReliableCollection<any>('income_expenses')) || [];
+        if (!list || list.length === 0) {
+          try {
+            const raw = localStorage.getItem('charvik_income_expenses_cache');
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              list = parsed?.transactions || [];
+            }
+          } catch { }
+        }
+        if (!list || list.length === 0) list = BASE_INCOME_EXPENSE_TRANSACTIONS;
+        const found = list.find((x: any) => String(x.id) === String(itemId));
+        return (found || {}) as any;
+      }
+
+      // 1. Local reliable collection & cache
+      let list = (await getReliableCollection<any>('income_expenses')) || [];
+      if (!list || list.length === 0) {
+        try {
+          const raw = localStorage.getItem('charvik_income_expenses_cache');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            list = parsed?.transactions || [];
+          }
+        } catch { }
+      }
+      if (!list || list.length === 0) {
+        list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
+        setLocalCollection('income_expenses', list);
+      }
+
+      // 2. Non-blocking attempt to load cloud backup from Supabase application_settings
+      try {
+        const timeoutPromise = new Promise<{ data: any; error: any }>((_, reject) =>
+          setTimeout(() => reject(new Error('timeout')), 1500)
+        );
+        const supabasePromise = supabase.from('application_settings').select('value').eq('key', 'cloud_sync_income_expenses').single();
+        const { data: appData, error } = await Promise.race([supabasePromise, timeoutPromise]);
+        if (!error && appData && appData.value) {
+          const remoteList = JSON.parse(appData.value);
+          if (Array.isArray(remoteList) && remoteList.length > 0) {
+            list = mergeSeedCollection(remoteList, list);
+            setLocalCollection('income_expenses', list);
+          }
+        }
+      } catch { }
+
+      const summary = computeIncomeExpenseSummary(list);
+      const cacheObj = { summary, transactions: list };
+      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(cacheObj));
+
+      return filterIncomeExpenseResult(cacheObj, params) as any;
+    }
+
+    if (method === 'POST') {
+      const record: any = {
+        ...body,
+        id: body?.id || Date.now(),
+        created_at: body?.created_at || new Date().toISOString()
+      };
+      let list = (await getReliableCollection<any>('income_expenses')) || [];
+      if (!list || list.length === 0) {
+        try {
+          const raw = localStorage.getItem('charvik_income_expenses_cache');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            list = parsed?.transactions || [];
+          }
+        } catch { }
+      }
+      if (!list || list.length === 0) list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
+
+      list = [record, ...list.filter((x: any) => String(x.id) !== String(record.id))];
+      setLocalCollection('income_expenses', list);
+
+      const summary = computeIncomeExpenseSummary(list);
+      const updatedCache = { summary, transactions: list };
+      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
+
+      try {
+        supabase.from('application_settings').upsert({
+          key: 'cloud_sync_income_expenses',
+          value: JSON.stringify(list.slice(0, 200)),
+          description: 'Cloud backup for income & expenses transactions',
+          updated_at: new Date().toISOString()
+        }).catch(() => { });
+      } catch { }
+
+      return record as any;
+    }
+
+    if (method === 'PUT' && itemId) {
+      let list = (await getReliableCollection<any>('income_expenses')) || [];
+      if (!list || list.length === 0) {
+        try {
+          const raw = localStorage.getItem('charvik_income_expenses_cache');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            list = parsed?.transactions || [];
+          }
+        } catch { }
+      }
+      if (!list || list.length === 0) list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
+
+      list = list.map((x: any) => (String(x.id) === String(itemId) ? { ...x, ...body } : x));
+      setLocalCollection('income_expenses', list);
+
+      const summary = computeIncomeExpenseSummary(list);
+      const updatedCache = { summary, transactions: list };
+      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
+
+      try {
+        supabase.from('application_settings').upsert({
+          key: 'cloud_sync_income_expenses',
+          value: JSON.stringify(list.slice(0, 200)),
+          description: 'Cloud backup for income & expenses transactions',
+          updated_at: new Date().toISOString()
+        }).catch(() => { });
+      } catch { }
+
+      return { success: true } as any;
+    }
+
+    if (method === 'DELETE' && itemId) {
+      let list = (await getReliableCollection<any>('income_expenses')) || [];
+      if (!list || list.length === 0) {
+        try {
+          const raw = localStorage.getItem('charvik_income_expenses_cache');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            list = parsed?.transactions || [];
+          }
+        } catch { }
+      }
+      if (!list || list.length === 0) list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
+
+      list = list.filter((x: any) => String(x.id) !== String(itemId));
+      setLocalCollection('income_expenses', list);
+
+      const summary = computeIncomeExpenseSummary(list);
+      const updatedCache = { summary, transactions: list };
+      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
+
+      try {
+        supabase.from('application_settings').upsert({
+          key: 'cloud_sync_income_expenses',
+          value: JSON.stringify(list.slice(0, 200)),
+          description: 'Cloud backup for income & expenses transactions',
+          updated_at: new Date().toISOString()
+        }).catch(() => { });
+      } catch { }
+
+      return { success: true } as any;
+    }
+  }
+
   if (path === '/audit-logs') return [] as any;
   if (path.startsWith('/reports')) return [] as any;
 
@@ -3636,154 +3851,174 @@ export const api = {
       if (params?.end_date) q.append('end_date', params.end_date);
       const queryStr = q.toString() ? `?${q.toString()}` : '';
       const res = await request<any>(`/income-expenses${queryStr}`);
-      if (res && Array.isArray(res.transactions)) {
+      if (res && Array.isArray(res.transactions) && res.transactions.length > 0) {
         localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(res));
+        setLocalCollection('income_expenses', res.transactions);
         return res;
       }
     } catch (_) { }
 
-    // Fallback local storage
-    let cachedData: any = null;
-    try {
-      const raw = localStorage.getItem('charvik_income_expenses_cache');
-      if (raw) cachedData = JSON.parse(raw);
-    } catch (_) { }
-
-    if (!cachedData || !Array.isArray(cachedData.transactions) || cachedData.transactions.length === 0) {
-      const defaultTx = [
-        { id: 1, transaction_type: 'Income', date: '2026-11-05', category: 'Trip Advance / Booking', amount: 45000, payment_mode: 'Bank Transfer', party_name: 'Sri Krishna Logistics', vehicle_number: 'AP16TV1234', reference_no: 'NEFT-2026110501', description: 'Intercity corporate booking advance' },
-        { id: 2, transaction_type: 'Expense', date: '2026-11-06', category: 'Diesel / Fuel', amount: 14800, payment_mode: 'UPI', party_name: 'HPCL Highway Petrol Bunk', vehicle_number: 'AP16TC4567', reference_no: 'UPI-9928172', description: '160 Litres Diesel top-up for Vizag route' },
-        { id: 3, transaction_type: 'Income', date: '2026-11-07', category: 'Passenger Fare', amount: 22500, payment_mode: 'Cash', party_name: 'Counter Ticket Collection', vehicle_number: 'HR55X1200', reference_no: 'CASH-8812', description: 'Daily express passenger ticket collection' },
-        { id: 4, transaction_type: 'Expense', date: '2026-11-07', category: 'Toll & Taxes (FASTag)', amount: 4500, payment_mode: 'Online', party_name: 'NHAI FASTag Portal', vehicle_number: 'DL01A1024', reference_no: 'NET-882910', description: 'Monthly highway FASTag wallet recharge' },
-        { id: 5, transaction_type: 'Income', date: '2026-11-08', category: 'Client Settlement', amount: 85000, payment_mode: 'Bank Transfer', party_name: 'Infosys Fleet Services', vehicle_number: 'AP16TV1234', reference_no: 'RTGS-772911', description: 'Monthly corporate staff transport contract retainer' },
-        { id: 6, transaction_type: 'Expense', date: '2026-11-08', category: 'Tyres & Wheel Service', amount: 18000, payment_mode: 'UPI', party_name: 'Sri Balaji Tyres & Alignment', vehicle_number: 'HR55X1200', reference_no: 'UPI-661902', description: 'Front axle tyre rotation and wheel balancing' },
-        { id: 7, transaction_type: 'Expense', date: '2026-11-09', category: 'Driver Bata / Daily Allowance', amount: 3500, payment_mode: 'Cash', party_name: 'Driver Akhil & Crew', vehicle_number: 'AP16TC4567', reference_no: 'VCH-0921', description: 'Round-trip duty bata and meal allowance' }
-      ];
-      let totalInc = 0;
-      let totalExp = 0;
-      defaultTx.forEach((t) => {
-        if (t.transaction_type === 'Income') totalInc += t.amount;
-        else totalExp += t.amount;
-      });
-      cachedData = {
-        summary: { totalIncome: totalInc, totalExpense: totalExp, netBalance: totalInc - totalExp, count: defaultTx.length },
-        transactions: defaultTx
-      };
-      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(cachedData));
+    // Fallback: local collection and localStorage cache
+    let list = (await getReliableCollection<any>('income_expenses')) || [];
+    if (!list || list.length === 0) {
+      try {
+        const raw = localStorage.getItem('charvik_income_expenses_cache');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          list = parsed?.transactions || [];
+        }
+      } catch (_) { }
     }
 
-    let list = cachedData.transactions || [];
-    if (params?.type && params.type !== 'All') {
-      list = list.filter((t: any) => (t.transaction_type || '').toLowerCase() === params.type!.toLowerCase());
+    // Try non-blocking Supabase application_settings backup
+    if (!list || list.length === 0) {
+      try {
+        const { data: appData } = await supabase.from('application_settings').select('value').eq('key', 'cloud_sync_income_expenses').single();
+        if (appData && appData.value) {
+          const remoteList = JSON.parse(appData.value);
+          if (Array.isArray(remoteList) && remoteList.length > 0) {
+            list = remoteList;
+          }
+        }
+      } catch { }
     }
-    if (params?.payment_mode && params.payment_mode !== 'All') {
-      list = list.filter((t: any) => (t.payment_mode || '').toLowerCase() === params.payment_mode!.toLowerCase());
+
+    if (!list || list.length === 0) {
+      list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
     }
-    if (params?.search) {
-      const s = params.search.toLowerCase();
-      list = list.filter((t: any) =>
-        (t.category || '').toLowerCase().includes(s) ||
-        (t.party_name || '').toLowerCase().includes(s) ||
-        (t.description || '').toLowerCase().includes(s) ||
-        (t.reference_no || '').toLowerCase().includes(s) ||
-        (t.vehicle_number || '').toLowerCase().includes(s)
-      );
-    }
-    return { summary: cachedData.summary, transactions: list };
+
+    setLocalCollection('income_expenses', list);
+    const summary = computeIncomeExpenseSummary(list);
+    const cacheObj = { summary, transactions: list };
+    localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(cacheObj));
+
+    return filterIncomeExpenseResult(cacheObj, params);
   },
 
   createIncomeExpense: async (data: any) => {
+    const newEntry = {
+      id: Date.now(),
+      ...data,
+      created_at: new Date().toISOString()
+    };
+
+    // 1. Immediately update local collection and localStorage cache
+    let list = (await getReliableCollection<any>('income_expenses')) || [];
+    if (!list || list.length === 0) {
+      try {
+        const raw = localStorage.getItem('charvik_income_expenses_cache');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          list = parsed?.transactions || [];
+        }
+      } catch { }
+    }
+    if (!list || list.length === 0) list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
+
+    list = [newEntry, ...list.filter((x: any) => String(x.id) !== String(newEntry.id))];
+    setLocalCollection('income_expenses', list);
+
+    const summary = computeIncomeExpenseSummary(list);
+    const updatedCache = { summary, transactions: list };
+    localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
+
+    // 2. Persist to Supabase application_settings
+    try {
+      supabase.from('application_settings').upsert({
+        key: 'cloud_sync_income_expenses',
+        value: JSON.stringify(list.slice(0, 200)),
+        description: 'Cloud backup for income & expenses transactions',
+        updated_at: new Date().toISOString()
+      }).catch(() => { });
+    } catch { }
+
+    // 3. Network call / cloud fallback
     try {
       const res = await request<any>('/income-expenses', {
         method: 'POST',
-        body: JSON.stringify(data)
+        body: JSON.stringify(newEntry)
       });
-      localStorage.removeItem('charvik_income_expenses_cache');
-      return res;
+      return res || { success: true, id: newEntry.id, ...newEntry };
     } catch (_) {
-      let cachedData: any = null;
-      try {
-        const raw = localStorage.getItem('charvik_income_expenses_cache');
-        if (raw) cachedData = JSON.parse(raw);
-      } catch { }
-      const list = cachedData?.transactions || [];
-      const newEntry = { id: Date.now(), ...data, created_at: new Date().toISOString() };
-      list.unshift(newEntry);
-      let totalInc = 0;
-      let totalExp = 0;
-      list.forEach((t: any) => {
-        const amt = Number(t.amount) || 0;
-        if (t.transaction_type === 'Income') totalInc += amt;
-        else totalExp += amt;
-      });
-      const updated = {
-        summary: { totalIncome: totalInc, totalExpense: totalExp, netBalance: totalInc - totalExp, count: list.length },
-        transactions: list
-      };
-      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updated));
-      return { success: true, id: newEntry.id };
+      return { success: true, id: newEntry.id, ...newEntry };
     }
   },
 
   updateIncomeExpense: async (id: number | string, data: any) => {
+    let list = (await getReliableCollection<any>('income_expenses')) || [];
+    if (!list || list.length === 0) {
+      try {
+        const raw = localStorage.getItem('charvik_income_expenses_cache');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          list = parsed?.transactions || [];
+        }
+      } catch { }
+    }
+    if (!list || list.length === 0) list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
+
+    list = list.map((x: any) => (String(x.id) === String(id) ? { ...x, ...data } : x));
+    setLocalCollection('income_expenses', list);
+
+    const summary = computeIncomeExpenseSummary(list);
+    const updatedCache = { summary, transactions: list };
+    localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
+
+    try {
+      supabase.from('application_settings').upsert({
+        key: 'cloud_sync_income_expenses',
+        value: JSON.stringify(list.slice(0, 200)),
+        description: 'Cloud backup for income & expenses transactions',
+        updated_at: new Date().toISOString()
+      }).catch(() => { });
+    } catch { }
+
     try {
       const res = await request<any>(`/income-expenses/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data)
       });
-      localStorage.removeItem('charvik_income_expenses_cache');
-      return res;
+      return res || { success: true };
     } catch (_) {
-      let cachedData: any = null;
-      try {
-        const raw = localStorage.getItem('charvik_income_expenses_cache');
-        if (raw) cachedData = JSON.parse(raw);
-      } catch { }
-      let list = cachedData?.transactions || [];
-      list = list.map((t: any) => (String(t.id) === String(id) ? { ...t, ...data } : t));
-      let totalInc = 0;
-      let totalExp = 0;
-      list.forEach((t: any) => {
-        const amt = Number(t.amount) || 0;
-        if (t.transaction_type === 'Income') totalInc += amt;
-        else totalExp += amt;
-      });
-      const updated = {
-        summary: { totalIncome: totalInc, totalExpense: totalExp, netBalance: totalInc - totalExp, count: list.length },
-        transactions: list
-      };
-      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updated));
       return { success: true };
     }
   },
 
   deleteIncomeExpense: async (id: number | string) => {
+    let list = (await getReliableCollection<any>('income_expenses')) || [];
+    if (!list || list.length === 0) {
+      try {
+        const raw = localStorage.getItem('charvik_income_expenses_cache');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          list = parsed?.transactions || [];
+        }
+      } catch { }
+    }
+    if (!list || list.length === 0) list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
+
+    list = list.filter((x: any) => String(x.id) !== String(id));
+    setLocalCollection('income_expenses', list);
+
+    const summary = computeIncomeExpenseSummary(list);
+    const updatedCache = { summary, transactions: list };
+    localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
+
+    try {
+      supabase.from('application_settings').upsert({
+        key: 'cloud_sync_income_expenses',
+        value: JSON.stringify(list.slice(0, 200)),
+        description: 'Cloud backup for income & expenses transactions',
+        updated_at: new Date().toISOString()
+      }).catch(() => { });
+    } catch { }
+
     try {
       const res = await request<any>(`/income-expenses/${id}`, {
         method: 'DELETE'
       });
-      localStorage.removeItem('charvik_income_expenses_cache');
-      return res;
+      return res || { success: true };
     } catch (_) {
-      let cachedData: any = null;
-      try {
-        const raw = localStorage.getItem('charvik_income_expenses_cache');
-        if (raw) cachedData = JSON.parse(raw);
-      } catch { }
-      let list = cachedData?.transactions || [];
-      list = list.filter((t: any) => String(t.id) !== String(id));
-      let totalInc = 0;
-      let totalExp = 0;
-      list.forEach((t: any) => {
-        const amt = Number(t.amount) || 0;
-        if (t.transaction_type === 'Income') totalInc += amt;
-        else totalExp += amt;
-      });
-      const updated = {
-        summary: { totalIncome: totalInc, totalExpense: totalExp, netBalance: totalInc - totalExp, count: list.length },
-        transactions: list
-      };
-      localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updated));
       return { success: true };
     }
   },

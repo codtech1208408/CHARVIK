@@ -278,6 +278,15 @@ export const IncomeExpense: React.FC<IncomeExpenseProps> = ({
 
   useEffect(() => {
     loadData();
+    const handleUpdate = () => {
+      loadData();
+    };
+    window.addEventListener('charvik_income_expenses_updated', handleUpdate);
+    window.addEventListener('storage', handleUpdate);
+    return () => {
+      window.removeEventListener('charvik_income_expenses_updated', handleUpdate);
+      window.removeEventListener('storage', handleUpdate);
+    };
   }, []);
 
   // Unique Vehicle Numbers list for dropdown filter and tagging
@@ -473,10 +482,17 @@ export const IncomeExpense: React.FC<IncomeExpenseProps> = ({
       };
 
       if (editingItem) {
+        setTransactions((prev) => prev.map((t) => (t.id === editingItem.id ? { ...t, ...payload } : t)));
         await api.updateIncomeExpense(editingItem.id, payload);
         success(`${formData.transaction_type} updated successfully!`);
       } else {
-        await api.createIncomeExpense(payload);
+        const savedRecord = await api.createIncomeExpense(payload);
+        const newTx: IncomeExpenseItem = {
+          id: (savedRecord as any)?.id || Date.now(),
+          ...payload,
+          created_at: new Date().toISOString()
+        };
+        setTransactions((prev) => [newTx, ...prev.filter((t) => t.id !== newTx.id)]);
         success(`New ${formData.transaction_type} of ₹${amt.toLocaleString('en-IN')} added!`);
       }
 
@@ -496,6 +512,7 @@ export const IncomeExpense: React.FC<IncomeExpenseProps> = ({
     }
 
     try {
+      setTransactions((prev) => prev.filter((t) => t.id !== item.id));
       await api.deleteIncomeExpense(item.id);
       success('Transaction deleted successfully');
       await loadData();
