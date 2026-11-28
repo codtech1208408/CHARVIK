@@ -890,14 +890,7 @@ export const NewTyres: React.FC = () => {
                       {/* Present Running KM (from Daily Vehicle Checkup) */}
                       <td className="py-2 px-3 font-mono font-bold text-indigo-700 text-xs whitespace-nowrap">
                         {presentRunningKm > 0 ? (
-                          <div>
-                            <span>{presentRunningKm.toLocaleString('en-IN')} KM</span>
-                            {((matchedBus as any)?.latest_checkup_date || t.latest_checkup_date) && (
-                              <span className="block text-[10px] font-sans font-medium text-slate-400">
-                                As of {(matchedBus as any)?.latest_checkup_date || t.latest_checkup_date}
-                              </span>
-                            )}
-                          </div>
+                          <span>{presentRunningKm.toLocaleString('en-IN')} KM</span>
                         ) : isAssigned ? (
                           <span className="text-slate-400">0 KM</span>
                         ) : (
