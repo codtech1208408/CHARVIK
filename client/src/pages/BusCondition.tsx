@@ -483,7 +483,10 @@ export const BusCondition: React.FC = () => {
       const inspectionDate = formData.inspection_date || new Date().toISOString().split('T')[0];
 
       const payload = {
-        bus_id: Number(selectedBusId),
+        bus_id: Number(selectedBusId) || selectedBusId,
+        vehicle_number: selectedVehicleNum,
+        registration_number: selectedVehicleNum,
+        bus_number: selectedVehicleNum,
         inspection_date: inspectionDate,
         inspection_time: formData.reporting_time || '',
         reporting_time: formData.reporting_time || '',
@@ -1118,7 +1121,7 @@ export const BusCondition: React.FC = () => {
                 </tr>
               ) : (
                 filteredInspections.map((item: any, index) => {
-                  const bus = buses.find((b) => b.id === item.bus_id);
+                  const bus = buses.find((b) => String(b.id) === String(item.bus_id) || (b.registration_number && (b.registration_number === item.registration_number || b.registration_number === item.vehicle_number)));
                   const parsedItems = parseChecklistData(item.checklist_data);
                   const notOkCount = parsedItems.filter((i) => i.status === 'Not OK').length;
 
@@ -1132,7 +1135,7 @@ export const BusCondition: React.FC = () => {
 
                       <td className="py-2 px-3">
                         <span className="font-mono font-black text-slate-900 tracking-wider uppercase block text-sm">
-                          {item.registration_number || bus?.registration_number || item.bus_number || '—'}
+                          {item.vehicle_number || item.registration_number || bus?.registration_number || bus?.bus_number || item.bus_number || '—'}
                         </span>
                       </td>
 
