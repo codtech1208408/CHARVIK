@@ -237,11 +237,13 @@ export const NewTyres: React.FC = () => {
         const checkupKm = Number(latestCheckup?.starting_km || latestCheckup?.odometer_km || latestCheckup?.closing_km || 0);
         const busOdoKm = Number(b.current_odometer_km || b.starting_km || b.odometer_km || 0);
         const effectiveKm = Math.max(checkupKm, busOdoKm);
+        const checkupDate = latestCheckup?.inspection_date || latestCheckup?.date || null;
 
         return {
           ...b,
           latest_checkup_km: effectiveKm,
-          current_odometer_km: effectiveKm
+          current_odometer_km: effectiveKm,
+          latest_checkup_date: checkupDate
         };
       });
 
@@ -267,6 +269,7 @@ export const NewTyres: React.FC = () => {
 
         return {
           ...t,
+          latest_checkup_date: (matchedBus as any)?.latest_checkup_date || null,
           present_km: effectivePresentKm > 0 ? effectivePresentKm : (t.present_km || 0),
           total_km: effectiveTotalKm > 0 ? effectiveTotalKm : (t.total_km || 0),
           running_km: effectivePresentKm >= sKm ? effectivePresentKm - sKm : effectivePresentKm
@@ -887,7 +890,14 @@ export const NewTyres: React.FC = () => {
                       {/* Present Running KM (from Daily Vehicle Checkup) */}
                       <td className="py-2 px-3 font-mono font-bold text-indigo-700 text-xs whitespace-nowrap">
                         {presentRunningKm > 0 ? (
-                          <span>{presentRunningKm.toLocaleString('en-IN')} KM</span>
+                          <div>
+                            <span>{presentRunningKm.toLocaleString('en-IN')} KM</span>
+                            {((matchedBus as any)?.latest_checkup_date || t.latest_checkup_date) && (
+                              <span className="block text-[10px] font-sans font-medium text-slate-400">
+                                As of {(matchedBus as any)?.latest_checkup_date || t.latest_checkup_date}
+                              </span>
+                            )}
+                          </div>
                         ) : isAssigned ? (
                           <span className="text-slate-400">0 KM</span>
                         ) : (
