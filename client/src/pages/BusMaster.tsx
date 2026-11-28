@@ -190,10 +190,10 @@ export const BusMaster: React.FC = () => {
         api.getEmployees()
       ]);
       if (Array.isArray(busData)) {
-        setBuses(busData);
+        setBuses(busData.filter(Boolean));
       }
       if (Array.isArray(empData)) {
-        setEmployees(empData);
+        setEmployees(empData.filter(Boolean));
       }
     } catch (err: any) {
       error(err.message || 'Failed to load buses');
@@ -302,12 +302,18 @@ export const BusMaster: React.FC = () => {
   };
 
   const handleViewProfile = async (bus: BusType) => {
+    if (!bus) return;
     try {
       const details = await api.getBus(bus.id);
-      setViewingBusDetails(details);
+      const safeBus = details?.bus || details || bus;
+      const safeDetails = details && typeof details === 'object'
+        ? { ...details, bus: safeBus }
+        : { bus: safeBus };
+      setViewingBusDetails(safeDetails);
       setIsViewOpen(true);
     } catch (err: any) {
-      error(err.message || 'Failed to load bus profile');
+      setViewingBusDetails({ bus });
+      setIsViewOpen(true);
     }
   };
 
@@ -327,8 +333,9 @@ export const BusMaster: React.FC = () => {
 
   const getBusAlerts = (bus: BusType) => {
     const alerts: (DocExpiryItem & { bus: BusType })[] = [];
+    if (!bus) return alerts;
     COMPLIANCE_DOCS.forEach(({ key, label }) => {
-      const val = (bus as any)[key];
+      const val = (bus as any)?.[key];
       if (val) {
         const { daysRemaining, status } = checkDocExpiry(val);
         if (daysRemaining !== null && status !== 'valid') {
@@ -346,15 +353,16 @@ export const BusMaster: React.FC = () => {
     return alerts;
   };
 
-  const allFleetAlerts = buses.flatMap(getBusAlerts);
+  const allFleetAlerts = (buses || []).filter(Boolean).flatMap(getBusAlerts);
   const urgentOneDayAlerts = allFleetAlerts.filter(
-    (a) => a.status === 'one_day' || a.status === 'today' || a.status === 'expired'
+    (a) => a && (a.status === 'one_day' || a.status === 'today' || a.status === 'expired')
   );
 
-  const filteredBuses = buses.filter((b) => {
+  const filteredBuses = (buses || []).filter((b) => {
+    if (!b) return false;
     const s = searchTerm.toLowerCase().trim();
-    const reg = String(b.registration_number || '').toLowerCase();
-    const num = String(b.bus_number || '').toLowerCase();
+    const reg = String(b.registration_number || b.bus_number || '').toLowerCase();
+    const num = String(b.bus_number || b.registration_number || '').toLowerCase();
     const type = String(b.bus_type || '').toLowerCase();
     const chassis = String(b.chassis_number || '').toLowerCase();
     const engine = String(b.engine_number || '').toLowerCase();
@@ -364,13 +372,14 @@ export const BusMaster: React.FC = () => {
 
     if (onlyExpiringFilter) {
       const alerts = getBusAlerts(b);
-      return alerts.some((a) => a.status === 'one_day' || a.status === 'today' || a.status === 'expired');
+      return alerts.some((a) => a && (a.status === 'one_day' || a.status === 'today' || a.status === 'expired'));
     }
 
     return true;
   });
 
   const handleOpenAlertModal = (alertItem: DocExpiryItem & { bus: BusType }) => {
+    if (!alertItem || !alertItem.bus) return;
     setSelectedAlertForMessage(alertItem);
     setRecipientType('driver');
     setCustomPhone(alertItem.bus.driver_phone || '');
@@ -379,6 +388,7 @@ export const BusMaster: React.FC = () => {
   };
 
   const generateDraftMessage = (alertItem: DocExpiryItem & { bus: BusType }) => {
+    if (!alertItem || !alertItem.bus) return '';
     const urgency =
       alertItem.status === 'expired'
         ? `EXPIRED ON ${alertItem.expiryDate} (${Math.abs(alertItem.daysRemaining)} DAYS AGO)`
@@ -390,7 +400,7 @@ export const BusMaster: React.FC = () => {
 
     return `🚨 URGENT FLEET COMPLIANCE NOTICE
 Company: Charvik Staffing Consultancy
-Vehicle: ${alertItem.bus.registration_number}
+Vehicle: ${alertItem?.bus?.registration_number || alertItem?.bus?.bus_number || 'Vehicle'}
 Document: ${alertItem.docLabel}
 Status: ${urgency}
 ${alertItem.bus.driver_name ? `Assigned Driver: ${alertItem.bus.driver_name} (${alertItem.bus.driver_phone || 'N/A'})` : ''}
@@ -409,7 +419,7 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
   };
 
   const handleSendWhatsAppAlert = () => {
-    if (!selectedAlertForMessage) return;
+    if (!selectedAlertForMessage || !selectedAlertForMessage.bus) return;
     const msg = generateDraftMessage(selectedAlertForMessage);
     const targetPhone =
       recipientType === 'driver'
@@ -426,7 +436,7 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
   };
 
   const handleDispatchSystemAlert = async () => {
-    if (!selectedAlertForMessage) return;
+    if (!selectedAlertForMessage || !selectedAlertForMessage.bus) return;
     try {
       setSendingAlert(true);
       const msg = generateDraftMessage(selectedAlertForMessage);
@@ -668,13 +678,13 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
             {urgentOneDayAlerts.slice(0, 6).map((al, idx) => (
               <div
-                key={`${al.bus.id}-${al.docKey}-${idx}`}
+                key={`${al?.bus?.id || idx}-${al?.docKey || idx}-${idx}`}
                 className="p-3 bg-white/95 border border-rose-200/90 rounded-xl flex items-center justify-between gap-3 shadow-xs"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="font-extrabold text-[#142B4A] text-xs font-mono">{al.bus.registration_number}</span>
-                    <span className="text-slate-500 text-xs">({al.bus.bus_type || 'Fleet Bus'})</span>
+                    <span className="font-extrabold text-[#142B4A] text-xs font-mono">{al?.bus?.registration_number || al?.bus?.bus_number || 'Vehicle'}</span>
+                    <span className="text-slate-500 text-xs">({al?.bus?.bus_type || 'Fleet Bus'})</span>
                     <span
                       className={`text-[10px] font-black px-1.5 py-0.5 rounded ${
                         al.status === 'expired'
@@ -833,7 +843,7 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-1">
                           <h3 className="font-mono font-black text-slate-900 text-sm tracking-wider uppercase truncate">
-                            {b.registration_number}
+                            {b?.registration_number || b?.bus_number || '—'}
                           </h3>
                           <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider shrink-0 shadow-2xs ${
                             isActive ? 'bg-emerald-500 text-white' : 'bg-slate-600 text-slate-100'
@@ -1032,8 +1042,8 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
                       <td className="py-2.5 px-3 font-bold text-slate-500 text-center">{index + 1}</td>
                       <td className="py-2.5 px-3">
                         <div>
-                          <div className="font-mono font-bold text-[#142B4A] text-sm">{b.registration_number}</div>
-                          {(b.chassis_number || b.engine_number) && (
+                          <div className="font-mono font-bold text-[#142B4A] text-sm">{b?.registration_number || b?.bus_number || '—'}</div>
+                          {(b?.chassis_number || b?.engine_number) && (
                             <div className="text-[10px] font-mono font-normal text-slate-500 flex items-center gap-1.5 mt-0.5">
                               {b.chassis_number && <span>Ch: <span className="font-semibold text-slate-700">{b.chassis_number}</span></span>}
                               {b.chassis_number && b.engine_number && <span>•</span>}
@@ -1375,109 +1385,111 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
       </Modal>
 
       {/* View Bus Full Operational Profile Modal */}
-      {viewingBusDetails && (
-        <Modal
-          isOpen={isViewOpen}
-          onClose={() => setIsViewOpen(false)}
-          title={`Bus Profile: ${viewingBusDetails.bus.registration_number}`}
-          subtitle={`Bus Type: ${viewingBusDetails.bus.bus_type || 'Fleet Bus'} • Status: ${viewingBusDetails.bus.operational_status}`}
-          maxWidth="max-w-4xl"
-        >
-          <div className="space-y-4">
-            {/* Top specs summary */}
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Status</span>
-                <Badge status={viewingBusDetails.bus.operational_status} />
-              </div>
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Bus Type</span>
-                <span className="font-bold text-slate-800">{viewingBusDetails.bus.bus_type || 'Standard'}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Chassis Number</span>
-                <span className="font-mono font-bold text-slate-800">{viewingBusDetails.bus.chassis_number || '—'}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Engine Number</span>
-                <span className="font-mono font-bold text-slate-800">{viewingBusDetails.bus.engine_number || '—'}</span>
-              </div>
-              <div>
-                <span className="text-slate-400 block text-[10px] uppercase font-bold">Insurance Valid Till</span>
-                <span className="font-bold text-blue-700">{viewingBusDetails.bus.insurance_expiry || 'N/A'}</span>
-              </div>
-            </div>
-
-            {/* Document Validity & Compliance Overview */}
-            <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2 text-xs">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800 text-[11px] uppercase tracking-wider">
-                <Shield className="w-3.5 h-3.5 text-blue-600" />
-                <span>Document Validity & Compliance Status</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                  <span className="text-[10px] text-slate-500 font-semibold block">Registration Date</span>
-                  <span className="font-mono font-bold text-slate-800">{viewingBusDetails.bus.registration_date || 'N/A'}</span>
+      {viewingBusDetails && (() => {
+        const targetBus = viewingBusDetails?.bus || viewingBusDetails || {};
+        return (
+          <Modal
+            isOpen={isViewOpen}
+            onClose={() => setIsViewOpen(false)}
+            title={`Bus Profile: ${targetBus?.registration_number || targetBus?.bus_number || 'Vehicle'}`}
+            subtitle={`Bus Type: ${targetBus?.bus_type || 'Fleet Bus'} • Status: ${targetBus?.operational_status || 'Active'}`}
+            maxWidth="max-w-4xl"
+          >
+            <div className="space-y-4">
+              {/* Top specs summary */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Status</span>
+                  <Badge status={targetBus?.operational_status || 'Active'} />
                 </div>
-                {COMPLIANCE_DOCS.map((doc) => {
-                  const val = (viewingBusDetails.bus as any)[doc.key];
-                  const { daysRemaining, status, label } = checkDocExpiry(val);
-                  const isExpiringSoon = status === 'one_day' || status === 'today' || status === 'expired';
-                  return (
-                    <div
-                      key={doc.key}
-                      className={`p-2.5 rounded-lg border transition-all ${
-                        status === 'expired'
-                          ? 'bg-rose-50/80 border-rose-200'
-                          : status === 'today'
-                          ? 'bg-red-50/90 border-red-300 ring-1 ring-red-400'
-                          : status === 'one_day'
-                          ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-400'
-                          : status === 'due_soon'
-                          ? 'bg-amber-50/50 border-amber-200'
-                          : 'bg-white border-slate-200'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-[10px] text-slate-500 font-semibold truncate">{doc.label}</span>
-                        {val && (
-                          <span
-                            className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
-                              status === 'expired'
-                                ? 'bg-rose-100 text-rose-700'
-                                : status === 'today'
-                                ? 'bg-red-100 text-red-700 font-extrabold animate-pulse'
-                                : status === 'one_day'
-                                ? 'bg-amber-200 text-amber-900 font-extrabold animate-pulse'
-                                : status === 'due_soon'
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-emerald-100 text-emerald-700'
-                            }`}
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Bus Type</span>
+                  <span className="font-bold text-slate-800">{targetBus?.bus_type || 'Standard'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Chassis Number</span>
+                  <span className="font-mono font-bold text-slate-800">{targetBus?.chassis_number || '—'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Engine Number</span>
+                  <span className="font-mono font-bold text-slate-800">{targetBus?.engine_number || '—'}</span>
+                </div>
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase font-bold">Insurance Valid Till</span>
+                  <span className="font-bold text-blue-700">{targetBus?.insurance_expiry || 'N/A'}</span>
+                </div>
+              </div>
+
+              {/* Document Validity & Compliance Overview */}
+              <div className="bg-slate-50/70 p-3 rounded-xl border border-slate-200/80 space-y-2 text-xs">
+                <div className="flex items-center gap-1.5 font-bold text-slate-800 text-[11px] uppercase tracking-wider">
+                  <Shield className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Document Validity & Compliance Status</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <div className="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <span className="text-[10px] text-slate-500 font-semibold block">Registration Date</span>
+                    <span className="font-mono font-bold text-slate-800">{targetBus?.registration_date || 'N/A'}</span>
+                  </div>
+                  {COMPLIANCE_DOCS.map((doc) => {
+                    const val = (targetBus as any)?.[doc.key];
+                    const { daysRemaining, status, label } = checkDocExpiry(val);
+                    const isExpiringSoon = status === 'one_day' || status === 'today' || status === 'expired';
+                    return (
+                      <div
+                        key={doc.key}
+                        className={`p-2.5 rounded-lg border transition-all ${
+                          status === 'expired'
+                            ? 'bg-rose-50/80 border-rose-200'
+                            : status === 'today'
+                            ? 'bg-red-50/90 border-red-300 ring-1 ring-red-400'
+                            : status === 'one_day'
+                            ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-400'
+                            : status === 'due_soon'
+                            ? 'bg-amber-50/50 border-amber-200'
+                            : 'bg-white border-slate-200'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[10px] text-slate-500 font-semibold truncate">{doc.label}</span>
+                          {val && (
+                            <span
+                              className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider ${
+                                status === 'expired'
+                                  ? 'bg-rose-100 text-rose-700'
+                                  : status === 'today'
+                                  ? 'bg-red-100 text-red-700 font-extrabold animate-pulse'
+                                  : status === 'one_day'
+                                  ? 'bg-amber-200 text-amber-900 font-extrabold animate-pulse'
+                                  : status === 'due_soon'
+                                  ? 'bg-amber-100 text-amber-700'
+                                  : 'bg-emerald-100 text-emerald-700'
+                              }`}
+                            >
+                              {status === 'one_day' ? '1-DAY ALERT' : status === 'today' ? 'TODAY' : status === 'expired' ? 'EXPIRED' : label}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex items-baseline justify-between">
+                          <p className="font-mono font-bold text-slate-900 text-xs">{val || 'Not Set'}</p>
+                        </div>
+                        {val && isExpiringSoon && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              handleOpenAlertModal({
+                                docKey: doc.key,
+                                docLabel: doc.label,
+                                expiryDate: val,
+                                daysRemaining: daysRemaining!,
+                                status,
+                                bus: targetBus
+                              });
+                            }}
+                            className="mt-2 w-full flex items-center justify-center gap-1 text-[10px] font-bold py-1 px-2 rounded-md bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer shadow-xs"
                           >
-                            {status === 'one_day' ? '1-DAY ALERT' : status === 'today' ? 'TODAY' : status === 'expired' ? 'EXPIRED' : label}
-                          </span>
-                        )}
-                      </div>
-                      <div className="flex items-baseline justify-between">
-                        <p className="font-mono font-bold text-slate-900 text-xs">{val || 'Not Set'}</p>
-                      </div>
-                      {val && isExpiringSoon && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            handleOpenAlertModal({
-                              docKey: doc.key,
-                              docLabel: doc.label,
-                              expiryDate: val,
-                              daysRemaining: daysRemaining!,
-                              status,
-                              bus: viewingBusDetails.bus
-                            });
-                          }}
-                          className="mt-2 w-full flex items-center justify-center gap-1 text-[10px] font-bold py-1 px-2 rounded-md bg-amber-600 hover:bg-amber-700 text-white transition-colors cursor-pointer shadow-xs"
-                        >
-                          <Send className="w-2.5 h-2.5" />
-                          <span>Send 1-Day Alert</span>
+                            <Send className="w-2.5 h-2.5" />
+                            <span>Send 1-Day Alert</span>
                         </button>
                       )}
                     </div>
@@ -1646,7 +1658,8 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
             </div>
           </div>
         </Modal>
-      )}
+        );
+      })()}
 
       {/* Archive Confirmation Dialog */}
       <Modal
@@ -1685,7 +1698,7 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
           isOpen={isAlertModalOpen}
           onClose={() => setIsAlertModalOpen(false)}
           title="Send Document Expiry Alert Message"
-          subtitle={`Vehicle ${selectedAlertForMessage.bus.bus_number} (${selectedAlertForMessage.bus.registration_number}) • ${selectedAlertForMessage.docLabel}`}
+          subtitle={`Vehicle ${selectedAlertForMessage?.bus?.bus_number || selectedAlertForMessage?.bus?.registration_number || 'Vehicle'} (${selectedAlertForMessage?.bus?.registration_number || selectedAlertForMessage?.bus?.bus_number || 'Vehicle'}) • ${selectedAlertForMessage?.docLabel}`}
           maxWidth="max-w-xl"
         >
           <div className="space-y-4">
@@ -1737,10 +1750,10 @@ This document must be renewed immediately. Operating without valid ${alertItem.d
                     <span>Assigned Driver</span>
                   </div>
                   <p className="text-[11px] text-slate-600 font-medium truncate mt-0.5">
-                    {selectedAlertForMessage.bus.driver_name || 'No driver assigned'}
+                    {selectedAlertForMessage?.bus?.driver_name || 'No driver assigned'}
                   </p>
                   <p className="text-[10px] text-slate-400 font-mono">
-                    {selectedAlertForMessage.bus.driver_phone || 'No phone set'}
+                    {selectedAlertForMessage?.bus?.driver_phone || 'No phone set'}
                   </p>
                 </button>
 

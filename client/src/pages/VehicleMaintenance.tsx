@@ -172,9 +172,11 @@ export const VehicleMaintenance: React.FC = () => {
         if (vehicleParam) {
           const match = (res.buses || []).find(
             (b: Vehicle) =>
-              b.registration_number.toLowerCase() === vehicleParam.toLowerCase() ||
-              b.bus_number.toLowerCase() === vehicleParam.toLowerCase() ||
-              String(b.id) === vehicleParam
+              b && (
+                String(b.registration_number || '').toLowerCase() === vehicleParam.toLowerCase() ||
+                String(b.bus_number || '').toLowerCase() === vehicleParam.toLowerCase() ||
+                String(b.id) === vehicleParam
+              )
           );
           if (match) setSelectedVehicle(match);
         }
@@ -819,8 +821,8 @@ export const VehicleMaintenance: React.FC = () => {
       const q = searchQuery.toLowerCase().trim();
       const matchSearch =
         !q ||
-        v.registration_number.toLowerCase().includes(q) ||
-        v.bus_number.toLowerCase().includes(q) ||
+        String(v.registration_number || '').toLowerCase().includes(q) ||
+        String(v.bus_number || '').toLowerCase().includes(q) ||
         (v.model || '').toLowerCase().includes(q) ||
         (v.driver_name || '').toLowerCase().includes(q);
 
