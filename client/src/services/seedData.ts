@@ -2917,18 +2917,6 @@ export const BASE_STAFF_CREDENTIALS: any[] = [
     "updated_at": "2026-10-26 07:14:51",
     "phone_number": "9505151527",
     "categories": null
-  },
-  {
-    "id": 7,
-    "name": "NEELAM HARISH",
-    "email_or_username": "harisn@gmail.com",
-    "password_hash": "$2a$10$kHMnwIKWN38CEGw4wR6w.uKljIsWIYVJ9Z0xQ.QH.q9ryS0ID1ISe",
-    "role": "Support Staff",
-    "status": "Active",
-    "created_at": "2026-11-02 05:10:27",
-    "updated_at": "2026-11-02 05:10:27",
-    "phone_number": "8519821491",
-    "categories": "[\"Route Management\",\"Task Management\",\"AC Maintenance\"]"
   }
 ];
 

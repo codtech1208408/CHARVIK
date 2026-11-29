@@ -1888,6 +1888,21 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         const allCategoryNames = getAllCategoryAndSubItemNames();
         let creds: any[] = [];
 
+        // Load deleted accounts blacklist so deleted accounts are never resurrected
+        const deletedSet = new Set<string>();
+        try {
+          const rawDel = localStorage.getItem('charvik_deleted_staff_credentials');
+          if (rawDel) {
+            const parsedDel = JSON.parse(rawDel);
+            if (Array.isArray(parsedDel)) parsedDel.forEach((d) => deletedSet.add(String(d).toLowerCase()));
+          }
+          const { data: cloudDel } = await supabase.from('application_settings').select('value').eq('key', 'deleted_staff_credentials').single();
+          if (cloudDel && cloudDel.value) {
+            const parsedDel = JSON.parse(cloudDel.value);
+            if (Array.isArray(parsedDel)) parsedDel.forEach((d) => deletedSet.add(String(d).toLowerCase()));
+          }
+        } catch { }
+
         // 1. Load from Supabase application_settings cloud sync
         try {
           const { data: cloudCreds } = await supabase.from('application_settings').select('value').eq('key', 'cloud_sync_staff_credentials').single();
@@ -1918,9 +1933,14 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           const { data: admins } = await supabase.from('administrators').select('*');
           if (admins && admins.length > 0) {
             for (const adm of admins) {
+              const admId = String(adm.id);
+              const admEmail = String(adm.email_or_username || '').trim().toLowerCase();
+              if (deletedSet.has(admId) || (admEmail && deletedSet.has(admEmail))) {
+                continue; // Skip permanently deleted staff account
+              }
               const existingIdx = creds.findIndex((c: any) =>
-                String(c.id) === String(adm.id) ||
-                String(c.email_or_username || '').trim().toLowerCase() === String(adm.email_or_username || '').trim().toLowerCase()
+                String(c.id) === admId ||
+                String(c.email_or_username || '').trim().toLowerCase() === admEmail
               );
               if (existingIdx >= 0) {
                 creds[existingIdx] = {
@@ -1947,14 +1967,18 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
         if (creds.length === 0) {
           creds = [
-            { id: 1, name: 'Admin Manager', email_or_username: 'admin@charvik.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: allCategoryNames },
-            { id: 7, name: 'NEELAM HARISH', email_or_username: 'harisn@gmail.com', phone_number: '8519821491', role: 'Support Staff', status: 'Active', categories: ['Dashboard'] },
-            { id: 2, name: 'NEELAM HARISH', email_or_username: 'harishneela060@gmail.com', phone_number: '', role: 'Support Staff', status: 'Active', categories: ['Dashboard'] }
+            { id: 1, name: 'Admin Manager', email_or_username: 'admin@charvik.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: allCategoryNames }
           ];
         }
 
         const mapped = creds
-          .filter((c: any) => (c.email_or_username !== 'supporter@charvik.com' && c.name !== 'Support Staff Member') || c.is_user_created)
+          .filter((c: any) => {
+            const idStr = String(c.id);
+            const emailStr = String(c.email_or_username || '').trim().toLowerCase();
+            if (deletedSet.has(idStr) || (emailStr && deletedSet.has(emailStr))) return false;
+            if (c.email_or_username === 'supporter@charvik.com' || c.name === 'Support Staff Member') return false;
+            return true;
+          })
           .map((c: any) => ({
             ...c,
             categories: (c.role === 'Super Admin' || c.role === 'Admin')
@@ -2115,16 +2139,57 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         return { success: true } as any;
       }
       if (method === 'DELETE') {
-        const updated = list.filter(s => String(s.id) !== String(staffId));
+        const targetStaff = list.find((s) => String(s.id) === String(staffId));
+        const targetEmail = String(targetStaff?.email_or_username || '').trim().toLowerCase();
+        const updated = list.filter((s) =>
+          String(s.id) !== String(staffId) &&
+          (!targetEmail || String(s.email_or_username || '').trim().toLowerCase() !== targetEmail)
+        );
         setLocalCollection('staff_credentials', updated);
+
+        // 1. Update localStorage
         try {
           localStorage.setItem('charvik_staff_credentials', JSON.stringify(updated));
+        } catch { }
+
+        // 2. Track deleted staff in blacklist so it never resurrects
+        try {
+          let delList: string[] = [];
+          const rawDel = localStorage.getItem('charvik_deleted_staff_credentials');
+          if (rawDel) {
+            try { delList = JSON.parse(rawDel); } catch { }
+          }
+          if (staffId && !delList.includes(String(staffId))) delList.push(String(staffId));
+          if (targetEmail && !delList.includes(targetEmail)) delList.push(targetEmail);
+          localStorage.setItem('charvik_deleted_staff_credentials', JSON.stringify(delList));
+
+          await supabase.from('application_settings').upsert({
+            key: 'deleted_staff_credentials',
+            value: JSON.stringify(delList),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
+        } catch { }
+
+        // 3. Update Supabase cloud_sync_staff_credentials
+        try {
           await supabase.from('application_settings').upsert({
             key: 'cloud_sync_staff_credentials',
             value: JSON.stringify(updated),
             updated_at: new Date().toISOString()
           }, { onConflict: 'key' });
         } catch { }
+
+        // 4. Delete permanently from Supabase administrators table
+        try {
+          await supabase.from('administrators').delete().eq('id', staffId);
+          if (targetEmail) {
+            await supabase.from('administrators').delete().ilike('email_or_username', targetEmail);
+            const cleanKey = 'staff_cats_' + targetEmail.replace(/[^a-zA-Z0-9]/g, '_');
+            await supabase.from('application_settings').delete().eq('key', cleanKey);
+          }
+          await supabase.from('application_settings').delete().eq('key', 'staff_cats_' + staffId);
+        } catch { }
+
         return { success: true } as any;
       }
     }
