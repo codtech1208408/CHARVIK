@@ -38,7 +38,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         const parsed = s ? JSON.parse(s) : null;
         const parsedRole = String(parsed?.role || '').toLowerCase();
         if (parsed && (parsedRole.includes('operator') || parsedRole.includes('support') || parsedRole.includes('manager'))) {
-          return parsed;
+          if (parsed.name !== 'Support Staff Member') return parsed;
         }
       } catch { }
       return {

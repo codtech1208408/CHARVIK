@@ -93,7 +93,7 @@ export const AdminLayout: React.FC = () => {
 
         if (isOperatorPortal) {
           const isOp = parsedRole.includes('operator') || parsedRole.includes('support') || parsedRole.includes('manager');
-          if (isOp) return parsed;
+          if (isOp && parsed.name !== 'Support Staff Member') return parsed;
           return { ...DEFAULT_OPERATOR, ...(parsed || {}) };
         }
         if (isCaptainPortal) {

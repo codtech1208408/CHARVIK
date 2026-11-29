@@ -308,31 +308,40 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const handleOpenOperator = (e?: React.MouseEvent) => {
     e?.preventDefault();
-    let opUser = { ...DEFAULT_OPERATOR };
     try {
+      let list: any[] = [];
       const rawCreds = localStorage.getItem('charvik_staff_credentials');
       if (rawCreds) {
-        const list = JSON.parse(rawCreds);
-        const found = (list || []).find((s: any) =>
-          String(s.name || '').toUpperCase().includes('HARISH') ||
-          s.role === 'Support Staff' ||
-          s.role === 'Operator'
-        );
-        if (found) {
-          opUser = {
-            id: found.id || 7,
-            name: found.name || 'NEELAM HARISH',
-            email: found.email_or_username || 'harish@charvik.com',
-            role: found.role || 'Operator',
-            categories: Array.isArray(found.categories) && found.categories.length > 0 ? found.categories : ['Dashboard']
-          };
-        }
+        list = JSON.parse(rawCreds);
       }
-    } catch { }
-    localStorage.setItem('charvik_user', JSON.stringify(opUser));
-    localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
-    if (setUser) setUser(opUser);
-    navigate('/operator/dashboard');
+      const operatorAccounts = (list || []).filter((s: any) =>
+        (s.role === 'Support Staff' || s.role === 'Operator') &&
+        s.status === 'Active' &&
+        s.name !== 'Support Staff Member' &&
+        s.email_or_username !== 'supporter@charvik.com'
+      );
+
+      if (operatorAccounts.length === 0) {
+        // No operator account created yet - navigate to Employee Registration so Admin can create one
+        navigate('/admin/employee-registration?tab=operators');
+        return;
+      }
+
+      const found = operatorAccounts[0];
+      const opUser = {
+        id: found.id || 7,
+        name: found.name,
+        email: found.email_or_username || 'harish@charvik.com',
+        role: 'Operator',
+        categories: Array.isArray(found.categories) && found.categories.length > 0 ? found.categories : ['Dashboard']
+      };
+      localStorage.setItem('charvik_user', JSON.stringify(opUser));
+      localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+      if (setUser) setUser(opUser);
+      navigate('/operator/dashboard');
+    } catch {
+      navigate('/admin/employee-registration?tab=operators');
+    }
   };
 
   const activeUser = useMemo(() => {

@@ -32,6 +32,7 @@ import {
   type ConsumablePartItem
 } from './seedData';
 import type { VyshnaviRecord, VyshnaviTransaction } from '../types';
+import { getAllCategoryAndSubItemNames, ALL_CATEGORY_NAMES } from '../constants/moduleCategories';
 
 /**
  * Merges local existing items with baseline seed items so that newly registered
@@ -1953,7 +1954,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         }
 
         const mapped = creds
-          .filter((c: any) => c.email_or_username !== 'supporter@charvik.com' || c.is_user_created)
+          .filter((c: any) => (c.email_or_username !== 'supporter@charvik.com' && c.name !== 'Support Staff Member') || c.is_user_created)
           .map((c: any) => ({
             ...c,
             categories: (c.role === 'Super Admin' || c.role === 'Admin')

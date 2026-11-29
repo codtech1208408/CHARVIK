@@ -367,8 +367,8 @@ export const EmployeeManagement: React.FC = () => {
         ...s,
         name: s.name === 'Fleet Captain' ? 'Employee' : s.name === 'Support Staff Member' ? 'Operator' : s.name,
         categories: (s.role === 'Super Admin' || s.role === 'Admin')
-          ? activeCategoryNames
-          : (Array.isArray(s.categories) ? Array.from(new Set(s.categories.map((c: string) => mapCategoryToCurrentTab(c)))) : [])
+          ? allSelectableItems
+          : (Array.isArray(s.categories) && s.categories.length > 0 ? s.categories : ['Dashboard'])
       }));
       setStaffCredentials(mapped);
     } catch (err: any) {

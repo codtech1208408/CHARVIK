@@ -141,8 +141,12 @@ export const SupportDashboard: React.FC = () => {
           String(s.id) === String(loggedUser.id) ||
           String(s.email_or_username || '').toLowerCase() === String(loggedUser.email || loggedUser.email_or_username || '').toLowerCase()
         )
-      ) || (staffRes || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.status === 'Active') ||
-      (staffRes || []).find((s: any) => s.role === 'Support Staff' || s.role === 'Operator');
+      ) || (staffRes || []).find((s: any) =>
+        (s.role === 'Support Staff' || s.role === 'Operator') &&
+        s.status === 'Active' &&
+        s.name !== 'Support Staff Member' &&
+        s.email_or_username !== 'supporter@charvik.com'
+      ) || (staffRes || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.name !== 'Support Staff Member');
 
       if (op) {
         setOperatorName(op.name);
