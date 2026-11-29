@@ -804,13 +804,48 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
               (['Captain', 'Manager'].includes(found.role) && (['captain123', 'manager123'].includes(password) || isCustomCaptainPassMatch));
 
             if (isPassValid) {
+              let staffCats: string[] = [];
+              if (found.role === 'Super Admin' || found.role === 'Admin') {
+                staffCats = getAllCategoryAndSubItemNames();
+              } else {
+                try {
+                  const keyName = 'staff_cats_' + identifier.replace(/[^a-zA-Z0-9]/g, '_');
+                  const { data: catSetting } = await supabase.from('application_settings').select('value').eq('key', keyName).single();
+                  if (catSetting && catSetting.value) {
+                    const parsed = JSON.parse(catSetting.value);
+                    if (Array.isArray(parsed) && parsed.length > 0) staffCats = parsed;
+                  }
+                } catch { }
+                if (staffCats.length === 0) {
+                  try {
+                    const { data: cloudCreds } = await supabase.from('application_settings').select('value').eq('key', 'cloud_sync_staff_credentials').single();
+                    if (cloudCreds && cloudCreds.value) {
+                      const list = JSON.parse(cloudCreds.value);
+                      const target = (list || []).find((s: any) => String(s.email_or_username || '').trim().toLowerCase() === identifier || String(s.id) === String(found.id));
+                      if (target && Array.isArray(target.categories) && target.categories.length > 0) staffCats = target.categories;
+                    }
+                  } catch { }
+                }
+                if (staffCats.length === 0) {
+                  try {
+                    const localCreds = JSON.parse(localStorage.getItem('charvik_staff_credentials') || '[]');
+                    const target = (localCreds || []).find((s: any) => String(s.email_or_username || '').trim().toLowerCase() === identifier || String(s.id) === String(found.id));
+                    if (target && Array.isArray(target.categories) && target.categories.length > 0) staffCats = target.categories;
+                  } catch { }
+                }
+                if (staffCats.length === 0) {
+                  staffCats = ['Dashboard'];
+                }
+              }
+
               matchedUser = {
                 id: found.id,
                 name: found.name,
                 email: found.email_or_username,
                 phone_number: '',
                 role: found.role,
-                status: found.status
+                status: found.status,
+                categories: staffCats
               };
             } else {
               throw new Error('Invalid credentials. Incorrect password for this account.');
@@ -1849,34 +1884,88 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
   if (path === '/staff-credentials' || path.startsWith('/staff-credentials/')) {
     if (path === '/staff-credentials') {
       if (method === 'GET') {
-        const localCreds = getLocalCollection<any>('staff_credentials');
-        const allCategoryNames = [
-          'Dashboard',
-          'Employee Management',
-          'Vehicle Maintenance',
-          'Vyshnavi Travels',
-          'Service Partners',
-          'Bus Rating',
-          'Website Inquiries',
-          'Donations',
-          'Chandrika Finance'
-        ];
-        if (localCreds.length > 0) {
-          return localCreds
-            .filter((c: any) => c.email_or_username !== 'supporter@charvik.com' || c.is_user_created)
-            .map((c: any) => ({
-              ...c,
-              categories: (c.role === 'Super Admin' || c.role === 'Admin')
-                ? allCategoryNames
-                : (c.categories || [])
-            })) as any;
+        const allCategoryNames = getAllCategoryAndSubItemNames();
+        let creds: any[] = [];
+
+        // 1. Load from Supabase application_settings cloud sync
+        try {
+          const { data: cloudCreds } = await supabase.from('application_settings').select('value').eq('key', 'cloud_sync_staff_credentials').single();
+          if (cloudCreds && cloudCreds.value) {
+            const parsed = JSON.parse(cloudCreds.value);
+            if (Array.isArray(parsed) && parsed.length > 0) creds = parsed;
+          }
+        } catch { }
+
+        // 2. Load from localStorage
+        if (creds.length === 0) {
+          try {
+            const saved = localStorage.getItem('charvik_staff_credentials');
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed) && parsed.length > 0) creds = parsed;
+            }
+          } catch { }
         }
-        const defaults = [
-          { id: 1, name: 'Admin Manager', email_or_username: 'admin@charvik.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: allCategoryNames },
-          { id: 7, name: 'NEELAM HARISH', email_or_username: 'harisn@gmail.com', phone_number: '8519821491', role: 'Support Staff', status: 'Active', categories: ['Route Management', 'Trip Management', 'AC Maintenance'] }
-        ];
-        setLocalCollection('staff_credentials', defaults);
-        return defaults as any;
+
+        // 3. Fallback to memory collection
+        if (creds.length === 0) {
+          creds = getLocalCollection<any>('staff_credentials');
+        }
+
+        // 4. Merge any staff accounts from supabase administrators table
+        try {
+          const { data: admins } = await supabase.from('administrators').select('*');
+          if (admins && admins.length > 0) {
+            for (const adm of admins) {
+              const existingIdx = creds.findIndex((c: any) =>
+                String(c.id) === String(adm.id) ||
+                String(c.email_or_username || '').trim().toLowerCase() === String(adm.email_or_username || '').trim().toLowerCase()
+              );
+              if (existingIdx >= 0) {
+                creds[existingIdx] = {
+                  ...adm,
+                  ...creds[existingIdx],
+                  name: adm.name || creds[existingIdx].name,
+                  role: adm.role || creds[existingIdx].role,
+                  status: adm.status || creds[existingIdx].status
+                };
+              } else {
+                creds.push({
+                  id: adm.id,
+                  name: adm.name,
+                  email_or_username: adm.email_or_username,
+                  phone_number: '',
+                  role: adm.role || 'Support Staff',
+                  status: adm.status || 'Active',
+                  categories: adm.role === 'Super Admin' ? allCategoryNames : ['Dashboard']
+                });
+              }
+            }
+          }
+        } catch { }
+
+        if (creds.length === 0) {
+          creds = [
+            { id: 1, name: 'Admin Manager', email_or_username: 'admin@charvik.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: allCategoryNames },
+            { id: 7, name: 'NEELAM HARISH', email_or_username: 'harisn@gmail.com', phone_number: '8519821491', role: 'Support Staff', status: 'Active', categories: ['Dashboard'] },
+            { id: 2, name: 'NEELAM HARISH', email_or_username: 'harishneela060@gmail.com', phone_number: '', role: 'Support Staff', status: 'Active', categories: ['Dashboard'] }
+          ];
+        }
+
+        const mapped = creds
+          .filter((c: any) => c.email_or_username !== 'supporter@charvik.com' || c.is_user_created)
+          .map((c: any) => ({
+            ...c,
+            categories: (c.role === 'Super Admin' || c.role === 'Admin')
+              ? allCategoryNames
+              : (Array.isArray(c.categories) && c.categories.length > 0 ? c.categories : ['Dashboard'])
+          }));
+
+        setLocalCollection('staff_credentials', mapped);
+        try {
+          localStorage.setItem('charvik_staff_credentials', JSON.stringify(mapped));
+        } catch { }
+        return mapped as any;
       }
       if (method === 'POST') {
         const passwordVal = String(body.password || 'operator123').trim();
@@ -1888,7 +1977,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           password: passwordVal,
           role: body.role || 'Support Staff',
           status: 'Active',
-          categories: body.categories || [],
+          categories: body.categories || ['Dashboard'],
           created_at: new Date().toISOString()
         };
         const list = getLocalCollection<any>('staff_credentials');
@@ -1921,7 +2010,17 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
               value: passwordVal,
               updated_at: new Date().toISOString()
             }, { onConflict: 'key' });
+            await supabase.from('application_settings').upsert({
+              key: 'staff_cats_' + rec.email_or_username.toLowerCase().replace(/[^a-zA-Z0-9]/g, '_'),
+              value: JSON.stringify(rec.categories),
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'key' });
           }
+          await supabase.from('application_settings').upsert({
+            key: 'cloud_sync_staff_credentials',
+            value: JSON.stringify(list),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
         } catch { }
         return { success: true, ...rec } as any;
       }
@@ -1949,18 +2048,82 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         return { success: true, message: 'Password updated successfully' } as any;
       }
       if (subAction === 'categories' && method === 'PUT') {
-        const updated = list.map(s => String(s.id) === String(staffId) ? { ...s, categories: body.categories } : s);
+        const targetStaff = list.find((s) => String(s.id) === String(staffId));
+        const updated = list.map((s) =>
+          String(s.id) === String(staffId) ? { ...s, categories: body.categories } : s
+        );
         setLocalCollection('staff_credentials', updated);
+        try {
+          localStorage.setItem('charvik_staff_credentials', JSON.stringify(updated));
+        } catch { }
+
+        // Sync to Supabase application_settings
+        try {
+          await supabase.from('application_settings').upsert({
+            key: 'cloud_sync_staff_credentials',
+            value: JSON.stringify(updated),
+            description: 'Cloud backup for staff credentials and category permissions',
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
+
+          if (targetStaff && targetStaff.email_or_username) {
+            const cleanKey = 'staff_cats_' + targetStaff.email_or_username.trim().toLowerCase().replace(/[^a-zA-Z0-9]/g, '_');
+            await supabase.from('application_settings').upsert({
+              key: cleanKey,
+              value: JSON.stringify(body.categories),
+              description: `Permissions for ${targetStaff.email_or_username}`,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'key' });
+          }
+        } catch { }
+
+        // Update active session if target matches logged in user
+        try {
+          const s = localStorage.getItem('charvik_user');
+          if (s) {
+            const parsed = JSON.parse(s);
+            if (
+              String(parsed?.id) === String(staffId) ||
+              (targetStaff && String(parsed?.email || parsed?.email_or_username || '').trim().toLowerCase() === String(targetStaff.email_or_username || '').trim().toLowerCase())
+            ) {
+              const updatedUser = { ...parsed, categories: body.categories };
+              localStorage.setItem('charvik_user', JSON.stringify(updatedUser));
+            }
+          }
+        } catch { }
+
+        // Notify app of permission change
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('charvik_tabs_updated'));
+          window.dispatchEvent(new Event('storage'));
+        }
+
         return { success: true, categories: body.categories } as any;
       }
       if (subAction === 'status' && method === 'PUT') {
         const updated = list.map(s => String(s.id) === String(staffId) ? { ...s, status: body.status } : s);
         setLocalCollection('staff_credentials', updated);
+        try {
+          localStorage.setItem('charvik_staff_credentials', JSON.stringify(updated));
+          await supabase.from('application_settings').upsert({
+            key: 'cloud_sync_staff_credentials',
+            value: JSON.stringify(updated),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
+        } catch { }
         return { success: true } as any;
       }
       if (method === 'DELETE') {
         const updated = list.filter(s => String(s.id) !== String(staffId));
         setLocalCollection('staff_credentials', updated);
+        try {
+          localStorage.setItem('charvik_staff_credentials', JSON.stringify(updated));
+          await supabase.from('application_settings').upsert({
+            key: 'cloud_sync_staff_credentials',
+            value: JSON.stringify(updated),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'key' });
+        } catch { }
         return { success: true } as any;
       }
     }

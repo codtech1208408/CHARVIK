@@ -55,7 +55,7 @@ export const AdminLayout: React.FC = () => {
     email: 'neelam.harish@charvik.com',
     email_or_username: 'neelam.harish@charvik.com',
     role: 'Operator',
-    categories: ['Route Management', 'Trip Management', 'AC Maintenance']
+    categories: ['Dashboard']
   }), []);
 
   const DEFAULT_CAPTAIN = useMemo(() => ({
@@ -64,7 +64,8 @@ export const AdminLayout: React.FC = () => {
     email: 'captain@charvik.com',
     email_or_username: 'captain@charvik.com',
     phone_number: '9701055555',
-    role: 'Captain'
+    role: 'Captain',
+    categories: ['Dashboard']
   }), []);
 
   // Synchronous resolution guaranteeing that /admin opens Admin Dashboard and /operator opens Operator Dashboard
@@ -74,15 +75,31 @@ export const AdminLayout: React.FC = () => {
       const parsed = s ? JSON.parse(s) : null;
       const parsedRole = String(parsed?.role || '').toLowerCase();
       if (parsed && parsedRole) {
+        if (!parsed.categories || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+          try {
+            const rawCreds = localStorage.getItem('charvik_staff_credentials');
+            if (rawCreds) {
+              const list = JSON.parse(rawCreds);
+              const found = list.find((item: any) =>
+                String(item.id) === String(parsed.id) ||
+                String(item.email_or_username || '').toLowerCase() === String(parsed.email || parsed.email_or_username || '').toLowerCase()
+              );
+              if (found && Array.isArray(found.categories) && found.categories.length > 0) {
+                parsed.categories = found.categories;
+              }
+            }
+          } catch { }
+        }
+
         if (isOperatorPortal) {
           const isOp = parsedRole.includes('operator') || parsedRole.includes('support') || parsedRole.includes('manager');
           if (isOp) return parsed;
-          return DEFAULT_OPERATOR;
+          return { ...DEFAULT_OPERATOR, ...(parsed || {}) };
         }
         if (isCaptainPortal) {
           const isCap = parsedRole.includes('captain');
           if (isCap) return parsed;
-          return DEFAULT_CAPTAIN;
+          return { ...DEFAULT_CAPTAIN, ...(parsed || {}) };
         }
         if (isAdminPortal) {
           const isAdm = parsedRole.includes('admin');
@@ -306,7 +323,7 @@ export const AdminLayout: React.FC = () => {
       location.pathname === '/admin/dashboard';
 
     if (!isDashboardRoute && !isAdmin) {
-      if (isOperator) {
+      if (isOperator || isCaptain) {
         const rawActiveCats = Array.isArray(activeUser?.categories)
           ? activeUser.categories
           : typeof activeUser?.categories === 'string'
@@ -320,7 +337,7 @@ export const AdminLayout: React.FC = () => {
             : [];
         const userCats: string[] = rawActiveCats.length > 0
           ? rawActiveCats.map((c: any) => String(c || '').trim()).filter(Boolean)
-          : ALL_CATEGORY_NAMES;
+          : ['Dashboard'];
 
         const isAllowed = isRouteAllowedForCategories(location.pathname, userCats);
         if (!isAllowed) {
@@ -337,9 +354,67 @@ export const AdminLayout: React.FC = () => {
     return <Navigate to="/captain/login" replace />;
   }
 
+  if (isCaptainPortal && !isAdmin) {
+    const isDashboardRoute =
+      location.pathname === '/captain' ||
+      location.pathname === '/captain/' ||
+      location.pathname === '/captain/dashboard';
+
+    if (!isDashboardRoute) {
+      const rawActiveCats = Array.isArray(activeUser?.categories)
+        ? activeUser.categories
+        : typeof activeUser?.categories === 'string'
+          ? (function () {
+            try {
+              return JSON.parse(activeUser.categories);
+            } catch {
+              return [];
+            }
+          })()
+          : [];
+      const userCats: string[] = rawActiveCats.length > 0
+        ? rawActiveCats.map((c: any) => String(c || '').trim()).filter(Boolean)
+        : ['Dashboard'];
+
+      const isAllowed = isRouteAllowedForCategories(location.pathname, userCats);
+      if (!isAllowed) {
+        return <Navigate to="/captain/dashboard" replace />;
+      }
+    }
+  }
+
   // Supporter / Operator Portal: Operator or Admin
   if (isOperatorPortal && !isOperator && !isAdmin) {
     return <Navigate to="/operator/login" replace />;
+  }
+
+  if (isOperatorPortal && !isAdmin) {
+    const isDashboardRoute =
+      location.pathname === '/operator' ||
+      location.pathname === '/operator/' ||
+      location.pathname === '/operator/dashboard';
+
+    if (!isDashboardRoute) {
+      const rawActiveCats = Array.isArray(activeUser?.categories)
+        ? activeUser.categories
+        : typeof activeUser?.categories === 'string'
+          ? (function () {
+            try {
+              return JSON.parse(activeUser.categories);
+            } catch {
+              return [];
+            }
+          })()
+          : [];
+      const userCats: string[] = rawActiveCats.length > 0
+        ? rawActiveCats.map((c: any) => String(c || '').trim()).filter(Boolean)
+        : ['Dashboard'];
+
+      const isAllowed = isRouteAllowedForCategories(location.pathname, userCats);
+      if (!isAllowed) {
+        return <Navigate to="/operator/dashboard" replace />;
+      }
+    }
   }
 
   const isDashboard =

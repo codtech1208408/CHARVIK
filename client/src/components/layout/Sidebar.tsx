@@ -83,34 +83,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
     left: number;
   } | null>(null);
 
-  const DEFAULT_OPERATOR_CATEGORIES = ['Route Management', 'Trip Management', 'AC Maintenance'];
-  const [operatorCategories, setOperatorCategories] = useState<string[]>(DEFAULT_OPERATOR_CATEGORIES);
+  const [operatorCategories, setOperatorCategories] = useState<string[]>(['Dashboard']);
 
   useEffect(() => {
     let isMounted = true;
     api.getStaffCredentials().then((list) => {
       if (!isMounted) return;
-      const op = (list || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.status === 'Active') ||
-        (list || []).find((s: any) => s.role === 'Support Staff' || s.role === 'Operator');
-      if (op) {
+      const targetUser = user || (function () {
+        try {
+          const s = localStorage.getItem('charvik_user');
+          return s ? JSON.parse(s) : null;
+        } catch { return null; }
+      })();
+
+      const matched = (list || []).find((s: any) =>
+        targetUser && (
+          String(s.id) === String(targetUser.id) ||
+          String(s.email_or_username || '').toLowerCase() === String(targetUser.email || targetUser.email_or_username || '').toLowerCase()
+        )
+      ) || (list || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.status === 'Active');
+
+      if (matched) {
         let cats: string[] = [];
-        if (Array.isArray(op.categories)) {
-          cats = op.categories;
-        } else if (typeof op.categories === 'string') {
+        if (Array.isArray(matched.categories)) {
+          cats = matched.categories;
+        } else if (typeof matched.categories === 'string') {
           try {
-            const parsed = JSON.parse(op.categories);
+            const parsed = JSON.parse(matched.categories);
             if (Array.isArray(parsed)) cats = parsed;
           } catch { }
         }
-        if (cats.length > 0) {
-          setOperatorCategories(cats);
-        }
+        setOperatorCategories(cats.length > 0 ? cats : ['Dashboard']);
       }
     }).catch(() => { });
     return () => {
       isMounted = false;
     };
-  }, [location.pathname]);
+  }, [location.pathname, user]);
 
   // Close flyout on global click or Escape key
   useEffect(() => {
@@ -149,14 +158,38 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Listen for dynamic tab changes (from admin or localStorage)
   const [tabsVersion, setTabsVersion] = useState(0);
   useEffect(() => {
-    const handleTabsUpdated = () => setTabsVersion((v) => v + 1);
+    const handleTabsUpdated = () => {
+      setTabsVersion((v) => v + 1);
+      // Also reload operator categories from localStorage if present
+      try {
+        const rawCreds = localStorage.getItem('charvik_staff_credentials');
+        if (rawCreds) {
+          const list = JSON.parse(rawCreds);
+          const target = user || (() => {
+            const s = localStorage.getItem('charvik_user');
+            return s ? JSON.parse(s) : null;
+          })();
+          const matched = (list || []).find((s: any) =>
+            target && (
+              String(s.id) === String(target.id) ||
+              String(s.email_or_username || '').toLowerCase() === String(target.email || target.email_or_username || '').toLowerCase()
+            )
+          );
+          if (matched && Array.isArray(matched.categories)) {
+            setOperatorCategories(matched.categories.length > 0 ? matched.categories : ['Dashboard']);
+          }
+        }
+      } catch { }
+    };
     window.addEventListener('charvik_tabs_updated', handleTabsUpdated);
+    window.addEventListener('charvik_permissions_updated', handleTabsUpdated);
     window.addEventListener('storage', handleTabsUpdated);
     return () => {
       window.removeEventListener('charvik_tabs_updated', handleTabsUpdated);
+      window.removeEventListener('charvik_permissions_updated', handleTabsUpdated);
       window.removeEventListener('storage', handleTabsUpdated);
     };
-  }, []);
+  }, [user]);
 
   // Main Admin Navigation Tabs (single source of truth with moduleCategories.ts)
   const adminNavItems: NavItemLeaf[] = useMemo(() => getAdminNavItems(), [tabsVersion]);
@@ -254,7 +287,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     name: 'NEELAM HARISH',
     email: 'harish@charvik.com',
     role: 'Operator',
-    categories: ['Route Management', 'Task Management', 'AC Maintenance']
+    categories: ['Dashboard']
   };
 
   const DEFAULT_ADMIN = {
@@ -275,9 +308,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const handleOpenOperator = (e?: React.MouseEvent) => {
     e?.preventDefault();
-    localStorage.setItem('charvik_user', JSON.stringify(DEFAULT_OPERATOR));
+    let opUser = { ...DEFAULT_OPERATOR };
+    try {
+      const rawCreds = localStorage.getItem('charvik_staff_credentials');
+      if (rawCreds) {
+        const list = JSON.parse(rawCreds);
+        const found = (list || []).find((s: any) =>
+          String(s.name || '').toUpperCase().includes('HARISH') ||
+          s.role === 'Support Staff' ||
+          s.role === 'Operator'
+        );
+        if (found) {
+          opUser = {
+            id: found.id || 7,
+            name: found.name || 'NEELAM HARISH',
+            email: found.email_or_username || 'harish@charvik.com',
+            role: found.role || 'Operator',
+            categories: Array.isArray(found.categories) && found.categories.length > 0 ? found.categories : ['Dashboard']
+          };
+        }
+      }
+    } catch { }
+    localStorage.setItem('charvik_user', JSON.stringify(opUser));
     localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
-    if (setUser) setUser(DEFAULT_OPERATOR);
+    if (setUser) setUser(opUser);
     navigate('/operator/dashboard');
   };
 
@@ -292,6 +346,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
         const parsed = s ? JSON.parse(s) : null;
         const parsedRole = String(parsed?.role || '').toLowerCase();
         if (parsed && (parsedRole.includes('operator') || parsedRole.includes('support') || parsedRole.includes('manager'))) {
+          if (!parsed.categories || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+            try {
+              const rawCreds = localStorage.getItem('charvik_staff_credentials');
+              if (rawCreds) {
+                const list = JSON.parse(rawCreds);
+                const found = (list || []).find((item: any) =>
+                  String(item.id) === String(parsed.id) ||
+                  String(item.email_or_username || '').toLowerCase() === String(parsed.email || parsed.email_or_username || '').toLowerCase()
+                );
+                if (found && Array.isArray(found.categories) && found.categories.length > 0) {
+                  parsed.categories = found.categories;
+                }
+              }
+            } catch { }
+          }
           return parsed;
         }
       } catch { }
@@ -334,63 +403,80 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const showCaptainNav = isCaptain || (isCaptainUser && !isAdmin && !location.pathname.startsWith('/admin'));
 
   // Filter adminNavItems by granular category & subtab permissions for non-superadmin users
-  const filteredAdminNavItems = useMemo(() => {
+  const filteredNavItems = useMemo(() => {
     if (isAdmin) {
       return adminNavItems;
     }
 
     let rawCats: string[] = [];
-    if (Array.isArray(activeUser?.categories)) {
+    if (Array.isArray(activeUser?.categories) && activeUser.categories.length > 0) {
       rawCats = activeUser.categories;
     } else if (typeof activeUser?.categories === 'string') {
       try {
         const parsed = JSON.parse(activeUser.categories);
-        if (Array.isArray(parsed)) rawCats = parsed;
+        if (Array.isArray(parsed) && parsed.length > 0) rawCats = parsed;
       } catch { }
-    } else if (operatorCategories.length > 0) {
+    }
+    if (rawCats.length === 0 && Array.isArray(user?.categories) && user.categories.length > 0) {
+      rawCats = user.categories;
+    }
+    if (rawCats.length === 0 && operatorCategories.length > 0) {
       rawCats = operatorCategories;
     }
-
     if (rawCats.length === 0) {
-      return adminNavItems;
+      rawCats = ['Dashboard'];
     }
 
     const normalizedCats = rawCats.map((c) => String(c).toLowerCase().trim());
 
     return adminNavItems
       .map((item) => {
-        const itemLabelLower = (item.label || item.name || '').toLowerCase();
-        const hasParentAccess = normalizedCats.includes(itemLabelLower) || itemLabelLower === 'dashboard';
+        const itemLabelLower = (item.label || item.name || '').toLowerCase().trim();
+        const hasParentDirectAccess = normalizedCats.includes(itemLabelLower);
 
-        if (item.subItems && item.subItems.length > 0) {
-          const allowedSubs = item.subItems.filter((sub) => {
-            const subLabelLower = sub.label.toLowerCase();
-            return hasParentAccess || normalizedCats.includes(subLabelLower);
-          });
-
-          if (allowedSubs.length > 0 || hasParentAccess) {
+        // Dashboard tab
+        if (itemLabelLower === 'dashboard') {
+          if (normalizedCats.includes('dashboard') || normalizedCats.length === 0) {
             return {
               ...item,
-              subItems: allowedSubs.length > 0 ? allowedSubs : item.subItems
+              route: isOperatorPortal
+                ? '/operator/dashboard'
+                : isCaptain
+                  ? '/captain/dashboard'
+                  : '/admin/dashboard',
+              activeRoutes: ['/admin/dashboard', '/operator/dashboard', '/captain/dashboard']
             };
           }
           return null;
         }
 
-        if (hasParentAccess) {
+        // Top-level categories with sub-items (e.g. Employee Management, Vehicle Maintenance, etc.)
+        if (item.subItems && item.subItems.length > 0) {
+          const allowedSubs = item.subItems.filter((sub) => {
+            const subLabelLower = sub.label.toLowerCase().trim();
+            return normalizedCats.includes(subLabelLower) || hasParentDirectAccess;
+          });
+
+          if (allowedSubs.length > 0) {
+            return {
+              ...item,
+              subItems: allowedSubs
+            };
+          }
+          return null;
+        }
+
+        // Single modules without sub-items (Service Partners, Website Inquiries, Donations)
+        if (hasParentDirectAccess) {
           return item;
         }
 
         return null;
       })
       .filter(Boolean) as NavItemLeaf[];
-  }, [adminNavItems, isAdmin, activeUser, operatorCategories]);
+  }, [adminNavItems, isAdmin, activeUser, user, operatorCategories, isOperatorPortal, isCaptain]);
 
-  const navItems = showCaptainNav
-    ? captainNavItems
-    : isOperatorPortal
-      ? supporterNavItems
-      : filteredAdminNavItems;
+  const navItems = filteredNavItems;
 
   // Active status helper
   const isTabActive = (item: NavItemLeaf) => {

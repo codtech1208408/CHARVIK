@@ -57,7 +57,7 @@ export const SupportDashboard: React.FC = () => {
       name: 'NEELAM HARISH',
       email: 'harish@charvik.com',
       role: 'Operator',
-      categories: ['Route Management', 'Task Management', 'AC Maintenance']
+      categories: ['Dashboard']
     };
   })();
   const isAdmin = false;
@@ -82,11 +82,11 @@ export const SupportDashboard: React.FC = () => {
   const [schedules, setSchedules] = useState<any[]>([]);
   const [repairs, setRepairs] = useState<any[]>([]);
   const [recentKm, setRecentKm] = useState<any[]>([]);
-  const [operatorCategories, setOperatorCategories] = useState<string[]>(['Route Management', 'Task Management', 'AC Maintenance']);
+  const [operatorCategories, setOperatorCategories] = useState<string[]>(['Dashboard']);
   const [operatorName, setOperatorName] = useState<string>('');
 
   // Active module tab in Support Dashboard
-  const [activeTab, setActiveTab] = useState<'daily-km' | 'maintenance' | 'complaints' | 'bus-condition' | 'fleet-tracking'>('maintenance');
+  const [activeTab, setActiveTab] = useState<'daily-km' | 'maintenance' | 'complaints' | 'bus-condition' | 'fleet-tracking' | 'none'>('none');
 
   // Daily KM Quick Entry State
   const [kmBusId, setKmBusId] = useState('');
@@ -129,8 +129,21 @@ export const SupportDashboard: React.FC = () => {
         api.getStaffCredentials().catch(() => [])
       ]);
 
-      const op = (staffRes || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.status === 'Active') ||
-                 (staffRes || []).find((s: any) => s.role === 'Support Staff' || s.role === 'Operator');
+      const loggedUser = user || (function () {
+        try {
+          const s = localStorage.getItem('charvik_user');
+          return s ? JSON.parse(s) : null;
+        } catch { return null; }
+      })();
+
+      const op = (staffRes || []).find((s: any) =>
+        loggedUser && (
+          String(s.id) === String(loggedUser.id) ||
+          String(s.email_or_username || '').toLowerCase() === String(loggedUser.email || loggedUser.email_or_username || '').toLowerCase()
+        )
+      ) || (staffRes || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.status === 'Active') ||
+      (staffRes || []).find((s: any) => s.role === 'Support Staff' || s.role === 'Operator');
+
       if (op) {
         setOperatorName(op.name);
         let cats: string[] = [];
@@ -142,9 +155,7 @@ export const SupportDashboard: React.FC = () => {
             if (Array.isArray(parsed)) cats = parsed;
           } catch {}
         }
-        if (cats.length > 0) {
-          setOperatorCategories(cats);
-        }
+        setOperatorCategories(cats.length > 0 ? cats : ['Dashboard']);
       }
 
       setData(dashRes);
@@ -278,12 +289,11 @@ export const SupportDashboard: React.FC = () => {
   ).length;
 
   // Filter permitted categories for the Operator (Never use Admin's 9 categories)
-  const DEFAULT_OP_CATS = ['Route Management', 'Task Management', 'AC Maintenance'];
-  const effectiveUserCats = (!isAdmin && Array.isArray(user?.categories) && user.categories.length > 0)
+  const effectiveUserCats = (Array.isArray(user?.categories) && user.categories.length > 0)
     ? user.categories
     : operatorCategories.length > 0
     ? operatorCategories
-    : DEFAULT_OP_CATS;
+    : ['Dashboard'];
 
   const userCats = effectiveUserCats.map((c: any) => String(c || '').trim()).filter(Boolean);
   const mappedUserCats = userCats.map((c: string) => mapCategoryToCurrentTab(c).toLowerCase());
@@ -294,12 +304,31 @@ export const SupportDashboard: React.FC = () => {
   });
 
   const hasRouteManagement = userCats.some(c => c.toLowerCase() === 'route management');
-  const hasTaskManagement = userCats.some(c => c.toLowerCase() === 'task management');
+  const hasTaskManagement = userCats.some(c => c.toLowerCase() === 'task management' || c.toLowerCase() === 'trip management');
   const hasAcMaintenance = userCats.some(c => c.toLowerCase() === 'ac maintenance');
   const hasTyreMaintenance = userCats.some(c => c.toLowerCase() === 'tyre maintenance');
-  const hasDailyKm = userCats.some(c => c.toLowerCase() === 'mileage & fueling');
-  const hasCheckup = userCats.some(c => c.toLowerCase() === 'daily vehicle checkup');
-  const hasVehicles = userCats.some(c => c.toLowerCase() === 'vehicle registration');
+  const hasDailyKm = userCats.some(c => c.toLowerCase() === 'mileage & fueling' || c.toLowerCase() === 'daily kilometers');
+  const hasCheckup = userCats.some(c => c.toLowerCase() === 'daily vehicle checkup' || c.toLowerCase() === 'bus condition');
+  const hasVehicles = userCats.some(c => c.toLowerCase() === 'vehicle registration' || c.toLowerCase() === 'vehicles');
+  const hasComplaints = userCats.some(c => c.toLowerCase() === 'complaints' || c.toLowerCase().includes('complaint'));
+  const hasEmployeeRegistration = userCats.some(c => c.toLowerCase() === 'employee registration');
+  const hasAnyOperationsModule = hasAcMaintenance || hasTyreMaintenance || hasRouteManagement || hasTaskManagement || hasDailyKm || hasCheckup || hasVehicles || hasComplaints || hasEmployeeRegistration;
+
+  useEffect(() => {
+    if (hasAcMaintenance || hasTyreMaintenance) {
+      setActiveTab('maintenance');
+    } else if (hasRouteManagement || hasTaskManagement) {
+      setActiveTab('fleet-tracking');
+    } else if (hasDailyKm) {
+      setActiveTab('daily-km');
+    } else if (hasCheckup) {
+      setActiveTab('bus-condition');
+    } else if (hasComplaints) {
+      setActiveTab('complaints');
+    } else {
+      setActiveTab('none');
+    }
+  }, [hasAcMaintenance, hasTyreMaintenance, hasRouteManagement, hasTaskManagement, hasDailyKm, hasCheckup, hasComplaints]);
 
   return (
     <div className="space-y-6 pb-12">
@@ -337,13 +366,15 @@ export const SupportDashboard: React.FC = () => {
                 <span>Return to Admin Dashboard</span>
               </button>
 
-              <button
-                onClick={() => navigate('/operator/employee-registration')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all cursor-pointer"
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                <span>Employee Registration</span>
-              </button>
+              {hasEmployeeRegistration && (
+                <button
+                  onClick={() => navigate('/operator/employee-registration')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-all cursor-pointer"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  <span>Employee Registration</span>
+                </button>
+              )}
 
               {(hasTaskManagement || hasRouteManagement) && (
                 <button
@@ -448,87 +479,91 @@ export const SupportDashboard: React.FC = () => {
       {/* =========================================================================
           MODULE NAVIGATION TABS (Support Capabilities)
          ========================================================================= */}
-      <div className="border-b border-slate-200">
-        <nav className="flex space-x-2 sm:space-x-4 overflow-x-auto pb-1" aria-label="Tabs">
-          {(hasAcMaintenance || hasTyreMaintenance) && (
-            <button
-              onClick={() => setActiveTab('maintenance')}
-              className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
-                activeTab === 'maintenance'
-                  ? 'bg-[#142B4A] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <CalendarDays className="w-3.5 h-3.5" />
-              <span>Maintenance Schedule</span>
-            </button>
-          )}
+      {hasAnyOperationsModule && (
+        <div className="border-b border-slate-200">
+          <nav className="flex space-x-2 sm:space-x-4 overflow-x-auto pb-1" aria-label="Tabs">
+            {(hasAcMaintenance || hasTyreMaintenance) && (
+              <button
+                onClick={() => setActiveTab('maintenance')}
+                className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
+                  activeTab === 'maintenance'
+                    ? 'bg-[#142B4A] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <CalendarDays className="w-3.5 h-3.5" />
+                <span>Maintenance Schedule</span>
+              </button>
+            )}
 
-          {(hasRouteManagement || hasTaskManagement) && (
-            <button
-              onClick={() => setActiveTab('fleet-tracking')}
-              className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
-                activeTab === 'fleet-tracking'
-                  ? 'bg-[#142B4A] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Navigation className="w-3.5 h-3.5" />
-              <span>Live Fleet & Route Tracking</span>
-            </button>
-          )}
+            {(hasRouteManagement || hasTaskManagement) && (
+              <button
+                onClick={() => setActiveTab('fleet-tracking')}
+                className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
+                  activeTab === 'fleet-tracking'
+                    ? 'bg-[#142B4A] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Live Fleet & Route Tracking</span>
+              </button>
+            )}
 
-          {hasDailyKm && (
-            <button
-              onClick={() => setActiveTab('daily-km')}
-              className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
-                activeTab === 'daily-km'
-                  ? 'bg-[#142B4A] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Gauge className="w-3.5 h-3.5" />
-              <span>Daily KM Logging</span>
-            </button>
-          )}
+            {hasDailyKm && (
+              <button
+                onClick={() => setActiveTab('daily-km')}
+                className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
+                  activeTab === 'daily-km'
+                    ? 'bg-[#142B4A] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <Gauge className="w-3.5 h-3.5" />
+                <span>Daily KM Logging</span>
+              </button>
+            )}
 
-          {hasCheckup && (
-            <button
-              onClick={() => setActiveTab('bus-condition')}
-              className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
-                activeTab === 'bus-condition'
-                  ? 'bg-[#142B4A] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Bus Cleanliness & Inspection</span>
-            </button>
-          )}
+            {hasCheckup && (
+              <button
+                onClick={() => setActiveTab('bus-condition')}
+                className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
+                  activeTab === 'bus-condition'
+                    ? 'bg-[#142B4A] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Bus Cleanliness & Inspection</span>
+              </button>
+            )}
 
-          {(hasVehicles || complaints.length > 0) && (
-            <button
-              onClick={() => setActiveTab('complaints')}
-              className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
-                activeTab === 'complaints'
-                  ? 'bg-[#142B4A] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <AlertTriangle className="w-3.5 h-3.5" />
-              <span>Complaints & Defects ({complaints.length})</span>
-            </button>
-          )}
+            {hasComplaints && (
+              <button
+                onClick={() => setActiveTab('complaints')}
+                className={`py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 ${
+                  activeTab === 'complaints'
+                    ? 'bg-[#142B4A] text-white shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                }`}
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                <span>Complaints & Defects ({complaints.length})</span>
+              </button>
+            )}
 
-          <button
-            onClick={() => navigate('/operator/employee-registration')}
-            className="py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 cursor-pointer"
-          >
-            <UserPlus className="w-3.5 h-3.5 text-blue-600" />
-            <span>Employee Registration</span>
-          </button>
-        </nav>
-      </div>
+            {hasEmployeeRegistration && (
+              <button
+                onClick={() => navigate('/operator/employee-registration')}
+                className="py-2 px-3.5 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all shrink-0 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5 text-blue-600" />
+                <span>Employee Registration</span>
+              </button>
+            )}
+          </nav>
+        </div>
+      )}
 
       {/* =========================================================================
           PERMITTED CATEGORIES & ADMIN MODULES (Strictly Filtered)
@@ -544,13 +579,15 @@ export const SupportDashboard: React.FC = () => {
               Only modules authorized by Administrator for this operator account are displayed here. All records sync live with the Admin database.
             </p>
           </div>
-          <button
-            onClick={() => navigate('/operator/employee-registration')}
-            className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer w-fit"
-          >
-            <UserPlus className="w-3.5 h-3.5" />
-            <span>Register New Employee</span>
-          </button>
+          {hasEmployeeRegistration && (
+            <button
+              onClick={() => navigate('/operator/employee-registration')}
+              className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer w-fit"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Register New Employee</span>
+            </button>
+          )}
         </div>
 
         {permittedModules.length === 0 ? (
@@ -590,10 +627,22 @@ export const SupportDashboard: React.FC = () => {
         )}
       </div>
 
+      {!hasAnyOperationsModule && (
+        <div className="p-6 rounded-2xl bg-gradient-to-r from-blue-50/80 via-indigo-50/60 to-sky-50/80 border border-blue-200/90 text-center space-y-2 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-white border border-blue-200 text-blue-600 flex items-center justify-center mx-auto shadow-xs">
+            <ShieldCheck className="w-6 h-6 text-blue-600" />
+          </div>
+          <h4 className="text-sm font-bold text-[#142B4A]">Authorized Dashboard Overview Mode</h4>
+          <p className="text-xs text-slate-600 max-w-xl mx-auto leading-relaxed">
+            You are authorized for <strong className="text-blue-700">Dashboard Overview</strong>. Real-time fleet metrics, active coaches, and live statistics are displayed above. If you require access to operational subtabs (such as Route Management, Trip Tasks, Maintenance, KM Logging, or Employee Registration), please contact the Super Admin.
+          </p>
+        </div>
+      )}
+
       {/* =========================================================================
           TAB 1: COMPLAINTS & DEFECTS MANAGEMENT
          ========================================================================= */}
-      {activeTab === 'complaints' && (
+      {hasComplaints && activeTab === 'complaints' && (
         <div className="space-y-4">
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
@@ -689,7 +738,7 @@ export const SupportDashboard: React.FC = () => {
       {/* =========================================================================
           TAB 2: DAILY KM LOGGING
          ========================================================================= */}
-      {activeTab === 'daily-km' && (
+      {hasDailyKm && activeTab === 'daily-km' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
             <h4 className="text-base font-bold text-[#142B4A] mb-1">Quick Daily KM Log</h4>
@@ -832,7 +881,7 @@ export const SupportDashboard: React.FC = () => {
       {/* =========================================================================
           TAB 3: PREVENTIVE MAINTENANCE SCHEDULE
          ========================================================================= */}
-      {activeTab === 'maintenance' && (
+      {(hasAcMaintenance || hasTyreMaintenance) && activeTab === 'maintenance' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -891,7 +940,7 @@ export const SupportDashboard: React.FC = () => {
       {/* =========================================================================
           TAB 4: BUS CONDITION CHECKLIST
          ========================================================================= */}
-      {activeTab === 'bus-condition' && (
+      {hasCheckup && activeTab === 'bus-condition' && (
         <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -946,7 +995,7 @@ export const SupportDashboard: React.FC = () => {
       {/* =========================================================================
           TAB 5: LIVE FLEET & STAFF TRACKING (VIEW ONLY FOR SUPPORT)
          ========================================================================= */}
-      {activeTab === 'fleet-tracking' && (
+      {(hasRouteManagement || hasTaskManagement) && activeTab === 'fleet-tracking' && (
         <div className="space-y-4">
           <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
             <div className="flex items-center justify-between mb-4">
