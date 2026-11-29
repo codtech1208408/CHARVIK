@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   FileText,
   Plus,
@@ -121,6 +122,7 @@ const EXPENSE_CATEGORIES = [
 ];
 
 export const VyshnaviTravels: React.FC = () => {
+  const navigate = useNavigate();
   const { success, error } = useToast();
 
   // Active Tab: 'records' | 'transactions'
@@ -1705,7 +1707,13 @@ export const VyshnaviTravels: React.FC = () => {
           {/* Quick Export & Printout Options */}
           <button
             type="button"
-            onClick={() => navigate('/admin/letter-pad?company=vyshnavi')}
+            onClick={() => {
+              try {
+                navigate('/admin/letter-pad?company=vyshnavi');
+              } catch {
+                window.location.href = '/admin/letter-pad?company=vyshnavi';
+              }
+            }}
             className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-900 text-xs font-black shadow-md shadow-amber-900/15 cursor-pointer transition-all"
             title="Open Official Letter Pad for Vyshnavi Travels"
           >
