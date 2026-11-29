@@ -1933,7 +1933,6 @@ export const VyshnaviTravels: React.FC = () => {
                     <th className="py-3.5 px-4">Date</th>
                     <th className="py-3.5 px-4">Billed To (Client)</th>
                     <th className="py-3.5 px-4">Vehicle No</th>
-                    <th className="py-3.5 px-4 text-center">Staff Count</th>
                     <th className="py-3.5 px-4 text-right">Total Amount</th>
                     <th className="py-3.5 px-4 text-right">Received</th>
                     <th className="py-3.5 px-4 text-right">Balance Due</th>
@@ -1944,13 +1943,13 @@ export const VyshnaviTravels: React.FC = () => {
                 <tbody className="divide-y divide-slate-100 text-xs">
                   {loadingRecords ? (
                     <tr>
-                      <td colSpan={11} className="py-12 text-center text-slate-400 font-medium">
+                      <td colSpan={10} className="py-12 text-center text-slate-400 font-medium">
                         Loading Vyshnavi Travels records...
                       </td>
                     </tr>
                   ) : filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={11} className="py-12 text-center text-slate-400 font-medium">
+                      <td colSpan={10} className="py-12 text-center text-slate-400 font-medium">
                         No billing & service records found. Click <strong>Add Record</strong> to generate one.
                       </td>
                     </tr>
@@ -1977,12 +1976,6 @@ export const VyshnaviTravels: React.FC = () => {
                                 {rec.period_month}
                               </span>
                             )}
-                          </td>
-                          <td className="py-3.5 px-4 text-center">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[11px]">
-                              <Users className="w-3 h-3 text-slate-500" />
-                              {rec.total_staff_count || (rec.items?.length ?? 1)}
-                            </span>
                           </td>
                           <td className="py-3.5 px-4 text-right font-black text-slate-900">
                             ₹{(rec.total_amount || 0).toLocaleString('en-IN')}
@@ -2421,7 +2414,7 @@ export const VyshnaviTravels: React.FC = () => {
         isOpen={isRecordModalOpen}
         onClose={() => setIsRecordModalOpen(false)}
         title={editingRecord ? 'Edit Billing & Service Record' : 'Add New Billing & Service Record'}
-        subtitle="Add service rows, staff counts, salary amounts, and billing details manually."
+        subtitle="Add service rows, amounts, and billing details manually."
         size="xl"
       >
         <form onSubmit={handleSaveRecord} className="space-y-6">
@@ -2584,9 +2577,8 @@ export const VyshnaviTravels: React.FC = () => {
                 <thead>
                   <tr className="bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     <th className="py-2.5 px-3 w-14 text-center">S. No.</th>
-                    <th className="py-2.5 px-3 min-w-[240px]">Particulars (Service Details &amp; Period) *</th>
-                    <th className="py-2.5 px-3 w-28 text-center">Staff Count</th>
-                    <th className="py-2.5 px-3 w-36 text-right">Amount (₹) *</th>
+                    <th className="py-2.5 px-3 min-w-[260px]">Particulars (Service Details &amp; Period) *</th>
+                    <th className="py-2.5 px-3 w-40 text-right">Amount (₹) *</th>
                     <th className="py-2.5 px-3 w-12 text-center"></th>
                   </tr>
                 </thead>
@@ -2604,18 +2596,8 @@ export const VyshnaviTravels: React.FC = () => {
                           className="w-full px-3 py-2 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 leading-relaxed resize-y"
                         />
                       </td>
-                      <td className="py-2.5 px-3 text-center align-top pt-3">
-                        <input
-                          type="number"
-                          min="1"
-                          required
-                          value={item.staff_count ?? 1}
-                          onChange={(e) => handleUpdateServiceRow(idx, 'staff_count', parseInt(e.target.value) || 1)}
-                          className="w-16 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                        />
-                      </td>
                       <td className="py-2.5 px-3 text-right align-top pt-3">
-                        <div className="relative inline-block w-36">
+                        <div className="relative inline-block w-40">
                           <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₹</span>
                           <input
                             type="number"
@@ -2644,9 +2626,6 @@ export const VyshnaviTravels: React.FC = () => {
                   <tr className="bg-slate-50/80 font-black text-xs border-t border-slate-200">
                     <td colSpan={2} className="py-3 px-3 text-right uppercase tracking-wider text-slate-700">
                       Total:
-                    </td>
-                    <td className="py-3 px-3 text-center text-blue-900 font-black">
-                      {calculatedTotalStaff} Staff
                     </td>
                     <td className="py-3 px-3 text-right text-[#142B4A] text-sm font-black">
                       ₹{calculatedTotalAmount.toLocaleString('en-IN')}
@@ -4471,7 +4450,6 @@ export const VyshnaviTravels: React.FC = () => {
                             <th style={{ backgroundColor: '#b9d8ff', color: '#0f172a', border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'center', fontWeight: '900', fontSize: reportOrientation === 'landscape' ? '10px' : '8.5px' }}>Date</th>
                             <th style={{ backgroundColor: '#b9d8ff', color: '#0f172a', border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'center', fontWeight: '900', fontSize: reportOrientation === 'landscape' ? '10px' : '8.5px' }}>Billed To (Client)</th>
                             <th style={{ backgroundColor: '#b9d8ff', color: '#0f172a', border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'center', fontWeight: '900', fontSize: reportOrientation === 'landscape' ? '10px' : '8.5px' }}>Vehicle / Period</th>
-                            <th style={{ backgroundColor: '#b9d8ff', color: '#0f172a', border: '1.5px solid #1e3a8a', padding: '9px 5px', textAlign: 'center', fontWeight: '900', fontSize: reportOrientation === 'landscape' ? '10px' : '8.5px' }}>Staff</th>
                             <th style={{ backgroundColor: '#b9d8ff', color: '#0f172a', border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'right', fontWeight: '900', fontSize: reportOrientation === 'landscape' ? '10px' : '8.5px' }}>Invoiced (₹)</th>
                             <th style={{ backgroundColor: '#b9d8ff', color: '#0f172a', border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'right', fontWeight: '900', fontSize: reportOrientation === 'landscape' ? '10px' : '8.5px' }}>Received (₹)</th>
                             <th style={{ backgroundColor: '#b9d8ff', color: '#0f172a', border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'right', fontWeight: '900', fontSize: reportOrientation === 'landscape' ? '10px' : '8.5px' }}>Balance Due (₹)</th>
@@ -4488,7 +4466,6 @@ export const VyshnaviTravels: React.FC = () => {
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.record_date}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontWeight: '700', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.bill_to_name}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{(rec.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(rec.vehicle_number)) ? rec.vehicle_number : (rec.vehicle_number || 'AP16TV1234')}</td>
-                                <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'center', fontWeight: 'bold', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.total_staff_count || rec.items?.length || 1}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 900, fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.total_amount || 0).toLocaleString('en-IN')}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 'bold', color: '#047857', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.received_amount || 0).toLocaleString('en-IN')}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 'bold', color: '#b91c1c', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.balance_amount || 0).toLocaleString('en-IN')}</td>
@@ -4499,7 +4476,7 @@ export const VyshnaviTravels: React.FC = () => {
                         </tbody>
                         <tfoot>
                           <tr style={{ backgroundColor: '#f1f5f9', borderTop: '2.5px solid #1e3a8a', borderBottom: '2px solid #1e3a8a' }}>
-                            <td colSpan={6} style={{ border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'right', fontWeight: 900, textTransform: 'uppercase', fontSize: reportOrientation === 'landscape' ? '11px' : '9.5px' }}>Grand Totals:</td>
+                            <td colSpan={5} style={{ border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'right', fontWeight: 900, textTransform: 'uppercase', fontSize: reportOrientation === 'landscape' ? '11px' : '9.5px' }}>Grand Totals:</td>
                             <td style={{ border: '1.5px solid #1e3a8a', padding: '9px 6px', textAlign: 'right', fontWeight: 900, fontSize: reportOrientation === 'landscape' ? '11px' : '9.5px' }}>
                               ₹{filteredRecords.reduce((acc, r) => acc + (Number(r.total_amount) || 0), 0).toLocaleString('en-IN')}
                             </td>
