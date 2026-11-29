@@ -52,7 +52,17 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const filteredOptions = options.filter((opt) => {
+  const validOptions = (options || []).filter(
+    (opt) =>
+      opt &&
+      typeof opt.label === 'string' &&
+      opt.label.trim() !== '' &&
+      opt.value !== undefined &&
+      opt.value !== null &&
+      String(opt.value).trim() !== ''
+  );
+
+  const filteredOptions = validOptions.filter((opt) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     const lMatch = opt.label.toLowerCase().includes(q);

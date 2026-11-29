@@ -51,7 +51,16 @@ export function mergeSeedCollection<T extends { id?: any; service_number?: any; 
     if (!item) continue;
     const key = String(item.id ?? item.service_number ?? item.bus_number ?? item.registration_number ?? item.organization_name ?? item.employee_code ?? JSON.stringify(item));
     const current = map.get(key) || ({} as T);
-    map.set(key, { ...current, ...item });
+    const merged: any = { ...current };
+    for (const prop of Object.keys(item)) {
+      const val = (item as any)[prop];
+      if (val !== '' && val !== null && val !== undefined) {
+        merged[prop] = val;
+      } else if (merged[prop] === undefined) {
+        merged[prop] = val;
+      }
+    }
+    map.set(key, merged);
   }
   return Array.from(map.values());
 }
@@ -2576,6 +2585,19 @@ export const api = {
     // Always ensure all sample fleet vehicles from seed data are seamlessly available
     buses = mergeSeedCollection(buses, BASE_FLEET_BUSES);
     buses = mergeSeedCollection(buses, BASE_FLEET_MAINTENANCE_BUSES);
+
+    // Clean and validate buses: ensure no bus has empty registration_number/bus_number
+    buses = buses
+      .map((b) => {
+        if ((!b.registration_number || !b.registration_number.trim()) && (!b.bus_number || !b.bus_number.trim())) {
+          const seedMatch = BASE_FLEET_BUSES.find((s) => String(s.id) === String(b.id));
+          if (seedMatch) {
+            return { ...b, registration_number: seedMatch.registration_number, bus_number: seedMatch.bus_number };
+          }
+        }
+        return b;
+      })
+      .filter((b) => b && (b.registration_number?.trim() || b.bus_number?.trim()));
 
     setLocalCollection('buses', buses);
     return buses;

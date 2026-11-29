@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
+import { supabase } from '../services/supabase';
 import {
   Calendar,
   IndianRupee,
@@ -193,7 +194,7 @@ export function computeCustomerFinancials(
   const txPrincipal = txs
     .filter((t) => t.type && t.type.toLowerCase().includes('principal'))
     .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-  const totalPrincipalPaid = Math.min(loanAmt, (customer.principalPaid || 0) + txPrincipal);
+  const totalPrincipalPaid = Math.min(loanAmt, Math.max(customer.principalPaid || 0, txPrincipal));
   const principalRemaining = Math.max(0, loanAmt - totalPrincipalPaid);
 
   // Calculate elapsed months since disbursement/startDate
@@ -227,7 +228,7 @@ export function computeCustomerFinancials(
         (t.type.toLowerCase().includes('interest') || t.type.toLowerCase().includes('month of interest'))
     )
     .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
-  const totalInterestPaid = (customer.interestPaid || 0) + txInterest;
+  const totalInterestPaid = Math.max(customer.interestPaid || 0, txInterest);
 
   // Total interest accrued over elapsed months
   const totalInterestAccrued = Math.round(monthsElapsed * monthlyInterest);
@@ -248,40 +249,112 @@ export function computeCustomerFinancials(
   };
 }
 
+export const SEED_TRANSACTIONS: FinanceTransaction[] = [
+  {
+    id: 1,
+    date: '14 Nov 2026',
+    customerName: 'Ramesh Kumar',
+    type: 'Collection (Interest)',
+    amount: 10000,
+    mode: 'UPI',
+    notes: 'Monthly interest installment received via PhonePe'
+  },
+  {
+    id: 2,
+    date: '14 Nov 2026',
+    customerName: 'Suresh Reddy',
+    type: 'Collection (Principal)',
+    amount: 50000,
+    mode: 'Bank',
+    notes: 'Principal repayment tranche via NEFT transfer'
+  },
+  {
+    id: 3,
+    date: '14 Nov 2026',
+    customerName: 'Anil Verma',
+    type: 'Loan Given',
+    amount: 200000,
+    mode: 'Cash',
+    notes: 'Commercial vehicle expansion financing disbursement'
+  }
+];
+
+export function reconcileCustomerTransactions(custs: FinanceCustomer[], currentTxs: FinanceTransaction[]): FinanceTransaction[] {
+  const result = [...currentTxs];
+  for (const c of custs) {
+    if (!c || !c.name) continue;
+    const cName = c.name.trim().toLowerCase();
+    const cCode = (c.customerCode || '').trim().toLowerCase();
+    const loanAmt = Number(c.loanAmount) || 0;
+    if (loanAmt > 0) {
+      const hasLoanTx = result.some((t) => {
+        const tName = (t.customerName || '').trim().toLowerCase();
+        const matchesCust = (tName && tName === cName) || (cCode && tName.includes(cCode));
+        return matchesCust && t.type && t.type.toLowerCase().includes('loan given');
+      });
+      if (!hasLoanTx) {
+        result.push({
+          id: `tx-loan-${c.id || Date.now()}`,
+          date: formatDisplayDate(c.startDate || '2026-11-28'),
+          customerName: c.name.trim(),
+          type: 'Loan Given',
+          amount: loanAmt,
+          mode: (c.disbursementMode as any) || 'Bank',
+          notes: `Sanctioned loan @ ${c.interestRate || 2}% / mo, tenure: ${c.loanTermMonths || 12} mos`
+        });
+      }
+    }
+    const principalPaid = Number(c.principalPaid) || 0;
+    if (principalPaid > 0) {
+      const existingPrinPaid = result
+        .filter((t) => {
+          const tName = (t.customerName || '').trim().toLowerCase();
+          const matchesCust = (tName && tName === cName) || (cCode && tName.includes(cCode));
+          return matchesCust && t.type && t.type.toLowerCase().includes('principal');
+        })
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+      const diff = principalPaid - existingPrinPaid;
+      if (diff > 0) {
+        result.unshift({
+          id: `tx-prin-${c.id || Date.now()}`,
+          date: formatDisplayDate(c.startDate || '2026-11-28'),
+          customerName: c.name.trim(),
+          type: 'Collection (Principal)',
+          amount: diff,
+          mode: 'UPI',
+          notes: 'Principal repayment installment'
+        });
+      }
+    }
+    const interestPaid = Number(c.interestPaid) || 0;
+    if (interestPaid > 0) {
+      const existingInterestPaid = result
+        .filter((t) => {
+          const tName = (t.customerName || '').trim().toLowerCase();
+          const matchesCust = (tName && tName === cName) || (cCode && tName.includes(cCode));
+          return matchesCust && t.type && (t.type.toLowerCase().includes('interest') || t.type.toLowerCase().includes('month of interest'));
+        })
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+      const diff = interestPaid - existingInterestPaid;
+      if (diff > 0) {
+        result.unshift({
+          id: `tx-int-${c.id || Date.now()}`,
+          date: formatDisplayDate(c.startDate || '2026-11-28'),
+          customerName: c.name.trim(),
+          type: 'Collection (Interest)',
+          amount: diff,
+          mode: 'UPI',
+          notes: 'Interest installment'
+        });
+      }
+    }
+  }
+  return result;
+}
+
 export const ChandrikaFinance: React.FC = () => {
   const navigate = useNavigate();
   const { success, error: toastError } = useToast();
-
-  // Transactions State (seeded with the user's reference image data)
-  const [transactions, setTransactions] = useState<FinanceTransaction[]>([
-    {
-      id: 1,
-      date: '14 Nov 2026',
-      customerName: 'Ramesh Kumar',
-      type: 'Collection (Interest)',
-      amount: 10000,
-      mode: 'UPI',
-      notes: 'Monthly interest installment received via PhonePe'
-    },
-    {
-      id: 2,
-      date: '14 Nov 2026',
-      customerName: 'Suresh Reddy',
-      type: 'Collection (Principal)',
-      amount: 50000,
-      mode: 'Bank',
-      notes: 'Principal repayment tranche via NEFT transfer'
-    },
-    {
-      id: 3,
-      date: '14 Nov 2026',
-      customerName: 'Anil Verma',
-      type: 'Loan Given',
-      amount: 200000,
-      mode: 'Cash',
-      notes: 'Commercial vehicle expansion financing disbursement'
-    }
-  ]);
 
   // Customers State (Initialized from localStorage or default seed)
   const SEED_CUSTOMERS: FinanceCustomer[] = [
@@ -365,8 +438,8 @@ export const ChandrikaFinance: React.FC = () => {
       guarantorPhone: '9848077665',
       ref1Name: 'K. Mohan',
       ref1Phone: '9848033445',
-      principalPaid: 450000,
-      outstanding: 350000
+      principalPaid: 500000,
+      outstanding: 300000
     },
     {
       id: 3,
@@ -413,6 +486,50 @@ export const ChandrikaFinance: React.FC = () => {
     } catch { }
     return SEED_CUSTOMERS;
   });
+
+  // Transactions State (persisted and reconciled with borrowers)
+  const [transactions, setTransactions] = useState<FinanceTransaction[]>(() => {
+    let list: FinanceTransaction[] = [];
+    try {
+      const saved = localStorage.getItem('charvik_chandrika_finance_transactions');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) list = parsed;
+      }
+    } catch { }
+    if (list.length === 0) list = [...SEED_TRANSACTIONS];
+    return reconcileCustomerTransactions(customers, list);
+  });
+
+  // Persist transactions to localStorage & cloud backup
+  useEffect(() => {
+    try {
+      localStorage.setItem('charvik_chandrika_finance_transactions', JSON.stringify(transactions));
+    } catch { }
+    try {
+      supabase.from('application_settings').upsert({
+        key: 'cloud_sync_chandrika_finance_transactions',
+        value: JSON.stringify(transactions.slice(0, 300)),
+        description: 'Cloud backup for chandrika_finance_transactions',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' }).then(() => {}).catch(() => {});
+    } catch { }
+  }, [transactions]);
+
+  // Persist customers to localStorage & cloud backup
+  useEffect(() => {
+    try {
+      localStorage.setItem('charvik_chandrika_finance_customers', JSON.stringify(customers));
+    } catch { }
+    try {
+      supabase.from('application_settings').upsert({
+        key: 'cloud_sync_chandrika_finance_customers',
+        value: JSON.stringify(customers),
+        description: 'Cloud backup for chandrika_finance_customers',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' }).then(() => {}).catch(() => {});
+    } catch { }
+  }, [customers]);
 
   const [customerCount, setCustomerCount] = useState<number>(() => {
     return Math.max(48, customers.length + 45);
@@ -842,16 +959,16 @@ export const ChandrikaFinance: React.FC = () => {
       otherDocFile: customerForm.otherDocFile,
       kycStatus: customerForm.kycStatus,
 
-      // Default loan terms (to be disbursed via '+ Loan / Amount Given')
-      loanAmount: 0,
-      interestRate: 2.0,
-      repaymentFrequency: 'Monthly',
-      loanTermMonths: 12,
-      startDate: new Date().toISOString().split('T')[0],
-      disbursementMode: 'Cash',
-      securityType: 'None',
-      securityDetails: '',
-      securityDoc: '',
+      // Default loan terms (or initial sanctioned amount)
+      loanAmount: parseFloat((customerForm as any).loanAmount || '0') || 0,
+      interestRate: parseFloat((customerForm as any).interestRate || '2.0') || 2.0,
+      repaymentFrequency: (customerForm as any).repaymentFrequency || 'Monthly',
+      loanTermMonths: parseInt((customerForm as any).loanTermMonths || '12', 10) || 12,
+      startDate: (customerForm as any).startDate || new Date().toISOString().split('T')[0],
+      disbursementMode: (customerForm as any).disbursementMode || 'Cash',
+      securityType: (customerForm as any).securityType || 'None',
+      securityDetails: (customerForm as any).securityDetails || '',
+      securityDoc: (customerForm as any).securityDoc || '',
 
       // Bank
       bankName: customerForm.bankName.trim(),
@@ -877,8 +994,25 @@ export const ChandrikaFinance: React.FC = () => {
 
       // Balances
       principalPaid: 0,
-      outstanding: 0
+      outstanding: parseFloat((customerForm as any).loanAmount || '0') || 0
     };
+
+    const initialLoanAmt = parseFloat((customerForm as any).loanAmount || '0') || 0;
+    if (initialLoanAmt > 0) {
+      setTransactions((prev) => [
+        {
+          id: `tx-loan-${newCustomer.id}`,
+          date: formatDisplayDate(newCustomer.startDate),
+          customerName: newCustomer.name,
+          type: 'Loan Given',
+          amount: initialLoanAmt,
+          mode: (newCustomer.disbursementMode as any) || 'Cash',
+          notes: `Sanctioned loan @ ${newCustomer.interestRate}% / mo, tenure: ${newCustomer.loanTermMonths} mos`
+        },
+        ...prev
+      ]);
+      setTotalLoanGiven((prev) => prev + initialLoanAmt);
+    }
 
     setCustomers((prev) => [newCustomer, ...prev]);
     setCustomerCount((prev) => prev + 1);

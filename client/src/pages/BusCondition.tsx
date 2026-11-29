@@ -241,10 +241,21 @@ export const BusCondition: React.FC = () => {
   }, [routes, formData.route_trip]);
 
   const busSearchOptions: SearchOption[] = React.useMemo(() => {
-    return buses.map((b) => ({
-      value: String(b.id),
-      label: (b.registration_number || b.bus_number || '').split('(')[0].trim().toUpperCase()
-    }));
+    const seen = new Set<string>();
+    const opts: SearchOption[] = [];
+    buses.forEach((b) => {
+      const reg = (b.registration_number || b.bus_number || '').split('(')[0].trim().toUpperCase();
+      const busIdStr = String(b.id);
+      if (reg && !seen.has(busIdStr)) {
+        seen.add(busIdStr);
+        opts.push({
+          value: busIdStr,
+          label: reg,
+          sublabel: [b.make, b.model].filter(Boolean).join(' ') || undefined
+        });
+      }
+    });
+    return opts;
   }, [buses]);
 
   const handleOpenAdd = () => {
@@ -1077,11 +1088,13 @@ export const BusCondition: React.FC = () => {
             className="w-full text-sm py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 outline-none"
           >
             <option value="">All Fleet Buses</option>
-            {buses.map((b) => (
-              <option key={b.id} value={b.id}>
-                {(b.registration_number || b.bus_number || '').split('(')[0].trim().toUpperCase()}
-              </option>
-            ))}
+            {buses
+              .filter((b) => (b.registration_number || b.bus_number || '').trim())
+              .map((b) => (
+                <option key={b.id} value={b.id}>
+                  {(b.registration_number || b.bus_number || '').split('(')[0].trim().toUpperCase()}
+                </option>
+              ))}
           </select>
         </div>
       </div>

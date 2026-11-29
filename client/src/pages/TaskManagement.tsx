@@ -278,10 +278,15 @@ export const TaskManagement: React.FC = () => {
   const captains = useMemo(() => employees.filter((e) => e.role === 'Captain'), [employees]);
 
   const busSearchOptions: SearchOption[] = useMemo(() => {
-    return buses.map((b) => ({
-      value: b.registration_number,
-      label: b.registration_number
-    }));
+    return buses
+      .filter((b) => (b.registration_number || b.bus_number || '').trim())
+      .map((b) => {
+        const reg = (b.registration_number || b.bus_number || '').split('(')[0].trim().toUpperCase();
+        return {
+          value: reg,
+          label: reg
+        };
+      });
   }, [buses]);
 
   const driverSearchOptions: SearchOption[] = useMemo(() => {
