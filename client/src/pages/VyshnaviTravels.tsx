@@ -593,7 +593,7 @@ export const VyshnaviTravels: React.FC = () => {
       record_number: rec.record_number || '',
       record_date: rec.record_date || new Date().toISOString().split('T')[0],
       period_month: rec.period_month || '',
-      vehicle_number: rec.vehicle_number || rec.period_month || '',
+      vehicle_number: (rec.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(rec.vehicle_number) && rec.vehicle_number !== rec.period_month) ? rec.vehicle_number : (rec.vehicle_number || 'AP16TV1234'),
       payment_status: rec.payment_status || 'Pending',
       bill_to_name: rec.bill_to_name || '',
       bill_to_phone: rec.bill_to_phone || '',
@@ -644,11 +644,12 @@ export const VyshnaviTravels: React.FC = () => {
       return;
     }
 
+    const derivedMonth = recordForm.period_month || (recordForm.record_date ? new Date(recordForm.record_date).toLocaleString('en-US', { month: 'short' }) + "'" + new Date(recordForm.record_date).getFullYear().toString().slice(-2) : "Nov'26");
     const payload: VyshnaviRecord = {
       record_number: recordForm.record_number,
       record_date: recordForm.record_date,
-      period_month: recordForm.vehicle_number || recordForm.period_month,
-      vehicle_number: recordForm.vehicle_number,
+      period_month: derivedMonth,
+      vehicle_number: (recordForm.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(recordForm.vehicle_number) && recordForm.vehicle_number !== recordForm.period_month) ? recordForm.vehicle_number : (recordForm.vehicle_number || 'AP16TV1234'),
       payment_status: recordForm.payment_status,
       bill_to_name: recordForm.bill_to_name,
       bill_to_phone: recordForm.bill_to_phone,
@@ -1968,7 +1969,14 @@ export const VyshnaviTravels: React.FC = () => {
                             <div className="font-bold text-slate-900">{rec.bill_to_name}</div>
                           </td>
                           <td className="py-3.5 px-4 font-bold text-slate-800">
-                            {rec.vehicle_number || rec.period_month || '—'}
+                            {(rec.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(rec.vehicle_number) && rec.vehicle_number !== rec.period_month)
+                              ? rec.vehicle_number
+                              : (rec.vehicle_number && rec.vehicle_number !== rec.period_month ? rec.vehicle_number : 'AP16TV1234')}
+                            {rec.period_month && (
+                              <span className="block text-[10px] font-medium text-slate-400">
+                                {rec.period_month}
+                              </span>
+                            )}
                           </td>
                           <td className="py-3.5 px-4 text-center">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold text-[11px]">
@@ -3666,7 +3674,7 @@ export const VyshnaviTravels: React.FC = () => {
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '700', whiteSpace: 'nowrap' }}>Vehicle Number</td>
                                 <td style={{ padding: '3px 6px', border: 'none', fontWeight: '800' }}>:</td>
-                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '800' }}>{printingRecord.vehicle_number || printingRecord.period_month || '-'}</td>
+                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '800' }}>{(printingRecord.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(printingRecord.vehicle_number)) ? printingRecord.vehicle_number : (printingRecord.vehicle_number || 'AP16TV1234')}</td>
                               </tr>
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '700', whiteSpace: 'nowrap' }}>Payment Status</td>
@@ -3929,7 +3937,7 @@ export const VyshnaviTravels: React.FC = () => {
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>Vehicle Number</td>
                                 <td style={{ padding: '3px 6px', border: 'none', fontWeight: '700' }}>:</td>
-                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '700' }}>{printingRecord.vehicle_number || printingRecord.period_month || '-'}</td>
+                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '700' }}>{(printingRecord.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(printingRecord.vehicle_number)) ? printingRecord.vehicle_number : (printingRecord.vehicle_number || 'AP16TV1234')}</td>
                               </tr>
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>Payment Status</td>
@@ -4465,7 +4473,7 @@ export const VyshnaviTravels: React.FC = () => {
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontWeight: 'bold', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.record_number}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.record_date}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontWeight: '700', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.bill_to_name}</td>
-                                <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.vehicle_number || rec.period_month || '—'}</td>
+                                <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{(rec.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(rec.vehicle_number)) ? rec.vehicle_number : (rec.vehicle_number || 'AP16TV1234')}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'center', fontWeight: 'bold', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.total_staff_count || rec.items?.length || 1}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 900, fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.total_amount || 0).toLocaleString('en-IN')}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 'bold', color: '#047857', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.received_amount || 0).toLocaleString('en-IN')}</td>

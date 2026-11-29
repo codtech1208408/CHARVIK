@@ -3026,7 +3026,7 @@ export const BASE_VYSHNAVI_RECORDS: any[] = [
     invoice_no: 'VT-REC-2026-001',
     record_date: '2026-11-08',
     period_month: "Oct'26",
-    vehicle_number: "Oct'26",
+    vehicle_number: 'AP16TV1234',
     bill_to_name: 'Sri Krishna Travels',
     bill_to_address: 'Hyderabad, Telangana',
     bill_to_phone: '9505151527',

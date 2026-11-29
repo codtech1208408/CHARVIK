@@ -3574,14 +3574,25 @@ export const api = {
           }
         ];
       }
+      const rawVeh = (r.vehicle_number || '').trim();
+      const cleanVeh = (rawVeh && rawVeh !== r.period_month) ? rawVeh : (rawVeh || 'AP16TV1234');
       return {
         ...r,
+        vehicle_number: cleanVeh,
         items: Array.isArray(items) ? items : [],
         items_json: JSON.stringify(Array.isArray(items) ? items : [])
       };
     };
 
-    // 1. Live Supabase fetch
+    let deletedIds = new Set<string>();
+    try {
+      const existingDeleted = JSON.parse(localStorage.getItem('charvik_deleted_vyshnavi_records') || '[]');
+      if (Array.isArray(existingDeleted)) {
+        deletedIds = new Set(existingDeleted.map((id: any) => String(id)));
+      }
+    } catch { }
+
+    // 1. Live Supabase fetch (table or application_settings cloud backup)
     try {
       const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
       const { data: remoteTable } = await Promise.race([
@@ -3601,7 +3612,16 @@ export const api = {
       }
     } catch { }
 
-    // 2. Localhost server merge (if running on localhost)
+    // 2. Read local cache and merge so newly added local records are never overwritten
+    try {
+      const cached = localStorage.getItem('charvik_vyshnavi_records_cache');
+      if (cached) {
+        const localList: VyshnaviRecord[] = JSON.parse(cached).map(parseRecordItems);
+        records = mergeSeedCollection(localList, records);
+      }
+    } catch { }
+
+    // 3. Localhost server merge (if running on localhost)
     const isLocalHost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
     if (isLocalHost) {
       try {
@@ -3616,16 +3636,12 @@ export const api = {
       } catch { }
     }
 
-    // 3. Fallback only if no records anywhere
-    if (!records || records.length === 0) {
-      try {
-        const cached = localStorage.getItem('charvik_vyshnavi_records_cache');
-        if (cached) records = JSON.parse(cached).map(parseRecordItems);
-      } catch { }
-    }
     if (!records || records.length === 0) {
       records = BASE_VYSHNAVI_RECORDS.map(parseRecordItems);
     }
+
+    // Filter out deleted items
+    records = records.filter((r) => r && !deletedIds.has(String(r.id)));
 
     if (params?.status && params.status !== 'All') {
       records = records.filter((r) => r.payment_status === params.status);
@@ -3636,80 +3652,158 @@ export const api = {
         (r) =>
           (r.record_number || '').toLowerCase().includes(s) ||
           (r.bill_to_name || '').toLowerCase().includes(s) ||
+          (r.vehicle_number || '').toLowerCase().includes(s) ||
           (r.period_month || '').toLowerCase().includes(s)
       );
     }
     records = records.map(parseRecordItems);
-    localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(records));
-    setLocalCollection('vyshnavi_service_records', records);
+    try {
+      localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(records));
+      setLocalCollection('vyshnavi_service_records', records);
+    } catch { }
     return records;
   },
 
   createVyshnaviRecord: async (data: any) => {
-    const payload = {
+    const rawVeh = (data.vehicle_number || '').trim();
+    const cleanVeh = (rawVeh && rawVeh !== data.period_month) ? rawVeh : (rawVeh || 'AP16TV1234');
+    const newEntry: VyshnaviRecord = {
+      id: data.id || Date.now(),
       ...data,
+      vehicle_number: cleanVeh,
+      period_month: data.period_month || (data.record_date ? new Date(data.record_date).toLocaleString('en-US', { month: 'short' }) + "'" + new Date(data.record_date).getFullYear().toString().slice(-2) : "Nov'26"),
       items: data.items || [],
       items_json: JSON.stringify(data.items || [])
     };
+
+    // 1. Immediately persist to local cache and state
+    let list: VyshnaviRecord[] = [];
     try {
-      const res = await request<any>('/vyshnavi/records', {
-        method: 'POST',
-        body: JSON.stringify(payload)
-      });
-      localStorage.removeItem('charvik_vyshnavi_records_cache');
-      return res;
-    } catch {
       const cached = localStorage.getItem('charvik_vyshnavi_records_cache');
-      const list: VyshnaviRecord[] = cached ? JSON.parse(cached) : [...BASE_VYSHNAVI_RECORDS];
-      const newEntry: VyshnaviRecord = {
-        id: Date.now(),
-        ...payload
-      };
-      list.unshift(newEntry);
-      localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(list));
-      return { success: true, record: newEntry };
+      list = cached ? JSON.parse(cached) : [...BASE_VYSHNAVI_RECORDS];
+    } catch {
+      list = [...BASE_VYSHNAVI_RECORDS];
     }
+    list = [newEntry, ...list.filter((r) => String(r.id) !== String(newEntry.id) && r.record_number !== newEntry.record_number)];
+    try {
+      localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(list));
+      setLocalCollection('vyshnavi_service_records', list);
+    } catch { }
+
+    // 2. Persist to Supabase cloud sync backup immediately
+    try {
+      await supabase.from('application_settings').upsert({
+        key: 'cloud_sync_vyshnavi_service_records',
+        value: JSON.stringify(list.slice(0, 100)),
+        description: 'Cloud backup for vyshnavi_service_records',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' });
+    } catch (e) {
+      console.warn('Supabase backup note:', e);
+    }
+
+    // 3. Forward to backend API if reachable
+    try {
+      await request<any>('/vyshnavi/records', {
+        method: 'POST',
+        body: JSON.stringify(newEntry)
+      });
+    } catch { }
+
+    return { success: true, record: newEntry };
   },
 
   updateVyshnaviRecord: async (id: number | string, data: any) => {
-    const payload = {
-      ...data,
-      items: data.items || [],
-      items_json: JSON.stringify(data.items || [])
-    };
+    let list: VyshnaviRecord[] = [];
     try {
-      const res = await request<any>(`/vyshnavi/records/${id}`, {
-        method: 'PUT',
-        body: JSON.stringify(payload)
-      });
-      localStorage.removeItem('charvik_vyshnavi_records_cache');
-      return res;
-    } catch {
       const cached = localStorage.getItem('charvik_vyshnavi_records_cache');
-      const list: VyshnaviRecord[] = cached ? JSON.parse(cached) : [...BASE_VYSHNAVI_RECORDS];
-      const idx = list.findIndex((r) => String(r.id) === String(id));
-      if (idx >= 0) {
-        list[idx] = { ...list[idx], ...payload };
-        localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(list));
-      }
-      return { success: true };
+      list = cached ? JSON.parse(cached) : [...BASE_VYSHNAVI_RECORDS];
+    } catch {
+      list = [...BASE_VYSHNAVI_RECORDS];
     }
+    const idx = list.findIndex((r) => String(r.id) === String(id));
+    const rawVeh = (data.vehicle_number || (idx >= 0 ? list[idx].vehicle_number : '') || '').trim();
+    const cleanVeh = (rawVeh && rawVeh !== data.period_month) ? rawVeh : (rawVeh || 'AP16TV1234');
+    const updatedRecord = {
+      ...(idx >= 0 ? list[idx] : {}),
+      ...data,
+      id,
+      vehicle_number: cleanVeh,
+      items: data.items || (idx >= 0 ? list[idx].items : []),
+      items_json: JSON.stringify(data.items || (idx >= 0 ? list[idx].items : []))
+    };
+    if (idx >= 0) {
+      list[idx] = updatedRecord;
+    } else {
+      list.unshift(updatedRecord);
+    }
+    try {
+      localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(list));
+      setLocalCollection('vyshnavi_service_records', list);
+    } catch { }
+
+    try {
+      await supabase.from('application_settings').upsert({
+        key: 'cloud_sync_vyshnavi_service_records',
+        value: JSON.stringify(list.slice(0, 100)),
+        description: 'Cloud backup for vyshnavi_service_records',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' });
+    } catch (e) {
+      console.warn('Supabase backup note:', e);
+    }
+
+    try {
+      await request<any>(`/vyshnavi/records/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify(updatedRecord)
+      });
+    } catch { }
+
+    return { success: true, record: updatedRecord };
   },
 
   deleteVyshnaviRecord: async (id: number | string) => {
     try {
-      const res = await request<any>(`/vyshnavi/records/${id}`, {
+      const delKey = 'charvik_deleted_vyshnavi_records';
+      const existingDeleted = JSON.parse(localStorage.getItem(delKey) || '[]');
+      if (!existingDeleted.includes(String(id))) {
+        existingDeleted.push(String(id));
+        localStorage.setItem(delKey, JSON.stringify(existingDeleted));
+      }
+    } catch { }
+
+    let list: VyshnaviRecord[] = [];
+    try {
+      const cached = localStorage.getItem('charvik_vyshnavi_records_cache');
+      list = cached ? JSON.parse(cached) : [...BASE_VYSHNAVI_RECORDS];
+    } catch {
+      list = [...BASE_VYSHNAVI_RECORDS];
+    }
+    list = list.filter((r) => String(r.id) !== String(id));
+    try {
+      localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(list));
+      setLocalCollection('vyshnavi_service_records', list);
+    } catch { }
+
+    try {
+      await supabase.from('application_settings').upsert({
+        key: 'cloud_sync_vyshnavi_service_records',
+        value: JSON.stringify(list.slice(0, 100)),
+        description: 'Cloud backup for vyshnavi_service_records',
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'key' });
+    } catch (e) {
+      console.warn('Supabase backup note:', e);
+    }
+
+    try {
+      await request<any>(`/vyshnavi/records/${id}`, {
         method: 'DELETE'
       });
-      localStorage.removeItem('charvik_vyshnavi_records_cache');
-      return res;
-    } catch {
-      const cached = localStorage.getItem('charvik_vyshnavi_records_cache');
-      let list: VyshnaviRecord[] = cached ? JSON.parse(cached) : [...BASE_VYSHNAVI_RECORDS];
-      list = list.filter((r) => String(r.id) !== String(id));
-      localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(list));
-      return { success: true };
-    }
+    } catch { }
+
+    return { success: true };
   },
 
   // Vyshnavi Travels Income & Expense Transactions
