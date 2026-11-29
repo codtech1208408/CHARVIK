@@ -249,35 +249,7 @@ export function computeCustomerFinancials(
   };
 }
 
-export const SEED_TRANSACTIONS: FinanceTransaction[] = [
-  {
-    id: 1,
-    date: '14 Nov 2026',
-    customerName: 'Ramesh Kumar',
-    type: 'Collection (Interest)',
-    amount: 10000,
-    mode: 'UPI',
-    notes: 'Monthly interest installment received via PhonePe'
-  },
-  {
-    id: 2,
-    date: '14 Nov 2026',
-    customerName: 'Suresh Reddy',
-    type: 'Collection (Principal)',
-    amount: 50000,
-    mode: 'Bank',
-    notes: 'Principal repayment tranche via NEFT transfer'
-  },
-  {
-    id: 3,
-    date: '14 Nov 2026',
-    customerName: 'Anil Verma',
-    type: 'Loan Given',
-    amount: 200000,
-    mode: 'Cash',
-    notes: 'Commercial vehicle expansion financing disbursement'
-  }
-];
+export const SEED_TRANSACTIONS: FinanceTransaction[] = [];
 
 export function reconcileCustomerTransactions(custs: FinanceCustomer[], currentTxs: FinanceTransaction[]): FinanceTransaction[] {
   const result = [...currentTxs];
@@ -356,148 +328,50 @@ export const ChandrikaFinance: React.FC = () => {
   const navigate = useNavigate();
   const { success, error: toastError } = useToast();
 
-  // Customers State (Initialized from localStorage or default seed)
-  const SEED_CUSTOMERS: FinanceCustomer[] = [
-    {
-      id: 1,
-      customerCode: 'CF-1001',
-      name: 'Ramesh Kumar',
-      fatherName: 'K. Satyanarayana',
-      gender: 'Male',
-      dob: '1988-05-12',
-      phone: '9848012345',
-      altPhone: '9848054321',
-      email: 'ramesh.kumar@gmail.com',
-      address: 'H.No 4-22, Agamaiah Nagar, Vanasthalipuram',
-      city: 'Hyderabad',
-      state: 'Telangana',
-      pincode: '500070',
-      occupation: 'Fleet Transport Contractor',
-      monthlyIncome: 75000,
-      aadhaarNumber: '7845 1290 3412',
-      panNumber: 'ABCDE1234F',
-      kycStatus: 'Verified',
-      loanAmount: 500000,
-      interestRate: 2.0,
-      repaymentFrequency: 'Monthly',
-      loanTermMonths: 12,
-      startDate: '2026-05-10',
-      disbursementMode: 'Bank',
-      securityType: 'Promissory Note',
-      securityDetails: 'Original signed promissory note and stamp paper',
-      bankName: 'Kotak Mahindra Bank',
-      accountHolderName: 'Ramesh Kumar',
-      accountNumber: '2848153146',
-      ifscCode: 'KKBK0007460',
-      branch: 'Vanasthalipuram, Hyderabad',
-      upiId: '9848012345@ybl',
-      guarantorName: 'M. Srinivas Rao',
-      guarantorRelation: 'Brother',
-      guarantorPhone: '9848099887',
-      guarantorAadhaar: '6543 2109 8765',
-      guarantorAddress: 'L.B. Nagar, Hyderabad',
-      ref1Name: 'G. Krishna',
-      ref1Phone: '9848011223',
-      internalRemarks: 'Existing borrower with good credit repayment history',
-      principalPaid: 200000,
-      outstanding: 300000
-    },
-    {
-      id: 2,
-      customerCode: 'CF-1002',
-      name: 'Suresh Reddy',
-      fatherName: 'S. Narsimha Reddy',
-      gender: 'Male',
-      dob: '1985-09-24',
-      phone: '9848098765',
-      address: 'Plot 18, Bank Colony, Hayathnagar',
-      city: 'Hyderabad',
-      state: 'Telangana',
-      pincode: '500071',
-      occupation: 'Commercial Vehicle Owner',
-      monthlyIncome: 90000,
-      aadhaarNumber: '8912 3456 7890',
-      panNumber: 'FGHIJ5678K',
-      kycStatus: 'Verified',
-      loanAmount: 800000,
-      interestRate: 2.0,
-      repaymentFrequency: 'Monthly',
-      loanTermMonths: 24,
-      startDate: '2026-06-15',
-      disbursementMode: 'Bank',
-      securityType: 'Cheque',
-      securityDetails: 'SBI blank signed guarantee cheque No. 392011',
-      bankName: 'State Bank of India',
-      accountHolderName: 'Suresh Reddy',
-      accountNumber: '30492817263',
-      ifscCode: 'SBIN0004567',
-      branch: 'L.B. Nagar',
-      upiId: '9848098765@sbi',
-      guarantorName: 'V. Prabhakar',
-      guarantorRelation: 'Colleague',
-      guarantorPhone: '9848077665',
-      ref1Name: 'K. Mohan',
-      ref1Phone: '9848033445',
-      principalPaid: 500000,
-      outstanding: 300000
-    },
-    {
-      id: 3,
-      customerCode: 'CF-1003',
-      name: 'Anil Verma',
-      fatherName: 'R. Ram Verma',
-      gender: 'Male',
-      dob: '1992-02-18',
-      phone: '9848045678',
-      address: 'Flat 302, Sai Residency, Dilsukhnagar',
-      city: 'Hyderabad',
-      state: 'Telangana',
-      pincode: '500060',
-      occupation: 'Automobile Workshop Proprietor',
-      monthlyIncome: 60000,
-      aadhaarNumber: '4567 8901 2345',
-      panNumber: 'KLMNO9012P',
-      kycStatus: 'Verified',
-      loanAmount: 200000,
-      interestRate: 2.0,
-      repaymentFrequency: 'Monthly',
-      loanTermMonths: 6,
-      startDate: '2026-11-14',
-      disbursementMode: 'Cash',
-      securityType: 'Promissory Note',
-      bankName: 'HDFC Bank',
-      accountHolderName: 'Anil Verma',
-      accountNumber: '50100234567890',
-      ifscCode: 'HDFC0001234',
-      branch: 'Dilsukhnagar',
-      upiId: 'anilverma@okaxis',
-      principalPaid: 0,
-      outstanding: 200000
-    }
-  ];
+  // Customers State (Cleaned of all dummy data; persists real user-added borrowers)
+  const SEED_CUSTOMERS: FinanceCustomer[] = [];
 
   const [customers, setCustomers] = useState<FinanceCustomer[]>(() => {
     try {
       const saved = localStorage.getItem('charvik_chandrika_finance_customers');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          // Filter out dummy/seed borrowers
+          const realCustomers = parsed.filter(c => 
+            c.customerCode !== 'CF-1001' && 
+            c.customerCode !== 'CF-1002' && 
+            c.customerCode !== 'CF-1003' &&
+            c.name !== 'Ramesh Kumar' && 
+            c.name !== 'Suresh Reddy' && 
+            c.name !== 'Anil Verma'
+          );
+          return realCustomers;
+        }
       }
     } catch { }
-    return SEED_CUSTOMERS;
+    return [];
   });
 
-  // Transactions State (persisted and reconciled with borrowers)
+  // Transactions State (Cleaned of all dummy data; persists real user-added transactions)
   const [transactions, setTransactions] = useState<FinanceTransaction[]>(() => {
     let list: FinanceTransaction[] = [];
     try {
       const saved = localStorage.getItem('charvik_chandrika_finance_transactions');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) list = parsed;
+        if (Array.isArray(parsed)) {
+          // Filter out dummy/seed transactions
+          list = parsed.filter(t => 
+            !String(t.id).startsWith('tx-') &&
+            t.customerName !== 'Ramesh Kumar' &&
+            t.customerName !== 'Suresh Reddy' &&
+            t.customerName !== 'Anil Verma' &&
+            t.id !== 1 && t.id !== 2 && t.id !== 3
+          );
+        }
       }
     } catch { }
-    if (list.length === 0) list = [...SEED_TRANSACTIONS];
     return reconcileCustomerTransactions(customers, list);
   });
 

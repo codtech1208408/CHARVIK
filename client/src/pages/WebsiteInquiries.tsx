@@ -119,7 +119,7 @@ export const WebsiteInquiries: React.FC = () => {
       const deletedIds = getDeletedIds();
       const res = await api.getInquiries();
       if (Array.isArray(res)) {
-        const valid = res.filter((x: any) => x && !deletedIds.has(String(x.id)) && x?.is_archived !== 1);
+        const valid = res.filter((x: any) => x && !deletedIds.has(String(x.id)) && x?.is_archived !== 1 && x.name !== 'Raghavendra Rao' && x.name !== 'Priyanka Sharma');
         setInquiries(valid);
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(valid));

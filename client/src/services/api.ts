@@ -256,15 +256,7 @@ function syncRemoteCollection<T extends { id?: any; is_archived?: number; regist
 // Backward compatibility alias
 const mergeWithLocal = syncRemoteCollection;
 
-export const BASE_INCOME_EXPENSE_TRANSACTIONS = [
-  { id: 1, transaction_type: 'Income', date: '2026-11-05', category: 'Trip Advance / Booking', amount: 45000, payment_mode: 'Bank Transfer', party_name: 'Sri Krishna Logistics', vehicle_number: 'AP16TV1234', reference_no: 'NEFT-2026110501', description: 'Intercity corporate booking advance' },
-  { id: 2, transaction_type: 'Expense', date: '2026-11-06', category: 'Diesel / Fuel', amount: 14800, payment_mode: 'UPI', party_name: 'HPCL Highway Petrol Bunk', vehicle_number: 'AP16TC4567', reference_no: 'UPI-9928172', description: '160 Litres Diesel top-up for Vizag route' },
-  { id: 3, transaction_type: 'Income', date: '2026-11-07', category: 'Passenger Fare', amount: 22500, payment_mode: 'Cash', party_name: 'Counter Ticket Collection', vehicle_number: 'HR55X1200', reference_no: 'CASH-8812', description: 'Daily express passenger ticket collection' },
-  { id: 4, transaction_type: 'Expense', date: '2026-11-07', category: 'Toll & Taxes (FASTag)', amount: 4500, payment_mode: 'Online', party_name: 'NHAI FASTag Portal', vehicle_number: 'DL01A1024', reference_no: 'NET-882910', description: 'Monthly highway FASTag wallet recharge' },
-  { id: 5, transaction_type: 'Income', date: '2026-11-08', category: 'Client Settlement', amount: 85000, payment_mode: 'Bank Transfer', party_name: 'Infosys Fleet Services', vehicle_number: 'AP16TV1234', reference_no: 'RTGS-772911', description: 'Monthly corporate staff transport contract retainer' },
-  { id: 6, transaction_type: 'Expense', date: '2026-11-08', category: 'Tyres & Wheel Service', amount: 18000, payment_mode: 'UPI', party_name: 'Sri Balaji Tyres & Alignment', vehicle_number: 'HR55X1200', reference_no: 'UPI-661902', description: 'Front axle tyre rotation and wheel balancing' },
-  { id: 7, transaction_type: 'Expense', date: '2026-11-09', category: 'Driver Bata / Daily Allowance', amount: 3500, payment_mode: 'Cash', party_name: 'Driver Akhil & Crew', vehicle_number: 'AP16TC4567', reference_no: 'VCH-0921', description: 'Round-trip duty bata and meal allowance' }
-];
+export const BASE_INCOME_EXPENSE_TRANSACTIONS: any[] = [];
 
 export function computeIncomeExpenseSummary(txList: any[]) {
   let totalInc = 0;
@@ -3891,8 +3883,8 @@ export const api = {
       records = BASE_VYSHNAVI_RECORDS.map(parseRecordItems);
     }
 
-    // Filter out deleted items
-    records = records.filter((r) => r && !deletedIds.has(String(r.id)));
+    // Filter out dummy seed records & deleted items
+    records = records.filter((r) => r && !deletedIds.has(String(r.id)) && r.record_number !== 'VT-REC-2026-001' && r.record_number !== 'VT-REC-2026-002' && r.bill_to_name !== 'Sri Krishna Travels');
 
     if (params?.status && params.status !== 'All') {
       records = records.filter((r) => r.payment_status === params.status);
@@ -4117,8 +4109,13 @@ export const api = {
       transactions = [...BASE_VYSHNAVI_TRANSACTIONS];
     }
 
-    // Filter out deleted items
-    transactions = transactions.filter((t) => t && !deletedIds.has(String(t.id)));
+    // Filter out dummy seed transactions & deleted items
+    transactions = transactions.filter((t) => 
+      t && 
+      !deletedIds.has(String(t.id)) &&
+      t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 &&
+      t.party_name !== 'Sri Krishna Travels'
+    );
 
     if (params?.type && params.type !== 'All') {
       transactions = transactions.filter((t) => (t.transaction_type || '').toLowerCase() === params.type!.toLowerCase());
@@ -4322,6 +4319,19 @@ export const api = {
     if (!list || list.length === 0) {
       list = [...BASE_INCOME_EXPENSE_TRANSACTIONS];
     }
+
+    // Filter out dummy seed transactions
+    list = list.filter((t: any) =>
+      t &&
+      t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 && t.id !== 6 && t.id !== 7 &&
+      t.party_name !== 'Sri Krishna Logistics' &&
+      t.party_name !== 'HPCL Highway Petrol Bunk' &&
+      t.party_name !== 'Counter Ticket Collection' &&
+      t.party_name !== 'NHAI FASTag Portal' &&
+      t.party_name !== 'Infosys Fleet Services' &&
+      t.party_name !== 'Sri Balaji Tyres & Alignment' &&
+      t.party_name !== 'Driver Akhil & Crew'
+    );
 
     setLocalCollection('income_expenses', list);
     const summary = computeIncomeExpenseSummary(list);
@@ -4838,6 +4848,9 @@ export const api = {
       const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
       if (cached) {
         list = JSON.parse(cached);
+        if (Array.isArray(list)) {
+          list = list.filter(r => r && r.job_card_no !== 'CSC/VM/2026/001' && r.job_card_no !== 'CSC/VM/2026/002');
+        }
       } else {
         list = [...BASE_VEHICLE_MAINTENANCE_JOB_CARDS];
         localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(list));

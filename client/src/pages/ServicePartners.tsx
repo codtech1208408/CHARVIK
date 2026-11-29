@@ -42,80 +42,7 @@ export interface ServicePartner {
   createdAt?: string;
 }
 
-const INITIAL_SERVICE_PARTNERS: ServicePartner[] = [
-  {
-    id: 'SP-101',
-    name: 'Sri Sai Auto Works',
-    contactPerson: 'Rakesh',
-    mobile: '+91 98765 43210',
-    alternateMobile: '+91 98765 43211',
-    category: 'Mechanical',
-    location: 'Bengaluru',
-    address: 'Plot 44, Peenya Industrial Area, Bengaluru, Karnataka',
-    status: 'Active',
-    notes: 'Engine overhaul, suspension overhaul, brakes and clutch works'
-  },
-  {
-    id: 'SP-102',
-    name: 'Vijaya Electricals',
-    contactPerson: 'Manoj',
-    mobile: '+91 99876 54321',
-    alternateMobile: '+91 99876 54322',
-    category: 'Electrical',
-    location: 'Hyderabad',
-    address: 'Near Autonagar Gate, Vanasthalipuram, Hyderabad, Telangana',
-    status: 'Active',
-    notes: 'Wiring harness, alternator, starter motor, LED display boards'
-  },
-  {
-    id: 'SP-103',
-    name: 'Cool Air AC Service',
-    contactPerson: 'Suresh',
-    mobile: '+91 90123 45678',
-    alternateMobile: '+91 90123 45679',
-    category: 'AC / HVAC',
-    location: 'Chennai',
-    address: 'Koyambedu Bus Terminal Road, Chennai, Tamil Nadu',
-    status: 'Active',
-    notes: 'Bus AC compressor gas charging, blower fan repair, duct cleaning'
-  },
-  {
-    id: 'SP-104',
-    name: 'Om Bus Service Point',
-    contactPerson: 'Pradeep',
-    mobile: '+91 98450 66778',
-    alternateMobile: '+91 98450 66779',
-    category: 'Mechanical',
-    location: 'Pune',
-    address: 'Wakad Highway Bypass, Pune, Maharashtra',
-    status: 'Active',
-    notes: 'Emergency breakdown mechanical assistance 24/7'
-  },
-  {
-    id: 'SP-105',
-    name: 'S N Electro Works',
-    contactPerson: 'Naveen',
-    mobile: '+91 96012 33445',
-    alternateMobile: '+91 96012 33446',
-    category: 'Electrical',
-    location: 'Vijayawada',
-    address: 'Bhavanipuram Auto Nagar, Vijayawada, Andhra Pradesh',
-    status: 'Active',
-    notes: 'Battery bank maintenance, sensor calibrations, inverter repairs'
-  },
-  {
-    id: 'SP-106',
-    name: 'Smart AC Solutions',
-    contactPerson: 'Arun',
-    mobile: '+91 91009 88776',
-    alternateMobile: '+91 91009 88777',
-    category: 'AC / HVAC',
-    location: 'Coimbatore',
-    address: 'Gandhipuram Central, Coimbatore, Tamil Nadu',
-    status: 'Active',
-    notes: 'Subros & Denso bus AC maintenance specialists'
-  }
-];
+const INITIAL_SERVICE_PARTNERS: ServicePartner[] = [];
 
 export const ServicePartners: React.FC = () => {
   const { success, error } = useToast();
@@ -123,9 +50,14 @@ export const ServicePartners: React.FC = () => {
   const [partners, setPartners] = useState<ServicePartner[]>(() => {
     try {
       const saved = localStorage.getItem('charvik_service_partners');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((p: any) => !String(p.id).startsWith('SP-10'));
+        }
+      }
     } catch { }
-    return INITIAL_SERVICE_PARTNERS;
+    return [];
   });
 
   // Filter states

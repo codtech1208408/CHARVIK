@@ -506,7 +506,7 @@ export const CaptainAuditRecord: React.FC = () => {
         api.getOrganizers().catch(() => [])
       ]);
 
-      setRecords(Array.isArray(auditData) ? auditData : []);
+      setRecords(Array.isArray(auditData) ? auditData.filter((r: any) => !String(r.id).startsWith('aud-') && !String(r.id).startsWith('audit-') && r.id !== 1 && r.id !== 2) : []);
       setBuses(Array.isArray(busData) ? busData : []);
       setRoutes(Array.isArray(routeData) ? routeData : []);
       setEmployees(Array.isArray(empData) ? empData : []);

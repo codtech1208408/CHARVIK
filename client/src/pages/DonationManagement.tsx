@@ -120,7 +120,11 @@ export const DonationManagement: React.FC = () => {
         api.getEmployees()
       ]);
 
-      const formattedDonations = (donationsRes || []).map((d: any) => ({
+      const formattedDonations = (donationsRes || []).filter((d: any) =>
+        d && d.donor_name !== 'Dr. K. S. Murthy' &&
+        d.donor_name !== 'Venkateswara Logistics Trust' &&
+        d.donor_name !== 'Ramesh Babu & Family'
+      ).map((d: any) => ({
         ...d,
         amount: Number(d.amount) || 0,
         proof_images: Array.isArray(d.proof_images)

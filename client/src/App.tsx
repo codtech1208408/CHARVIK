@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
@@ -56,6 +56,160 @@ import { BusRating } from './pages/BusRating';
 import { LetterPad } from './pages/LetterPad';
 
 export function App() {
+  // Global automatic sanitizer: purges all dummy / seed mock records across all tabs
+  useEffect(() => {
+    try {
+      // 1. Purge dummy Chandrika Finance customers
+      const cfCust = localStorage.getItem('charvik_chandrika_finance_customers');
+      if (cfCust) {
+        const parsed = JSON.parse(cfCust);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((c: any) =>
+            c.customerCode !== 'CF-1001' &&
+            c.customerCode !== 'CF-1002' &&
+            c.customerCode !== 'CF-1003' &&
+            c.name !== 'Ramesh Kumar' &&
+            c.name !== 'Suresh Reddy' &&
+            c.name !== 'Anil Verma'
+          );
+          localStorage.setItem('charvik_chandrika_finance_customers', JSON.stringify(cleaned));
+        }
+      }
+
+      // 2. Purge dummy Chandrika Finance transactions
+      const cfTx = localStorage.getItem('charvik_chandrika_finance_transactions');
+      if (cfTx) {
+        const parsed = JSON.parse(cfTx);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((t: any) =>
+            !String(t.id).startsWith('tx-') &&
+            t.customerName !== 'Ramesh Kumar' &&
+            t.customerName !== 'Suresh Reddy' &&
+            t.customerName !== 'Anil Verma' &&
+            t.id !== 1 && t.id !== 2 && t.id !== 3
+          );
+          localStorage.setItem('charvik_chandrika_finance_transactions', JSON.stringify(cleaned));
+        }
+      }
+
+      // 3. Purge dummy Vyshnavi service records (Sri Krishna Travels)
+      const vyshRec = localStorage.getItem('charvik_vyshnavi_records_cache');
+      if (vyshRec) {
+        const parsed = JSON.parse(vyshRec);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((r: any) =>
+            r && r.record_number !== 'VT-REC-2026-001' &&
+            r.record_number !== 'VT-REC-2026-002' &&
+            r.bill_to_name !== 'Sri Krishna Travels'
+          );
+          localStorage.setItem('charvik_vyshnavi_records_cache', JSON.stringify(cleaned));
+        }
+      }
+
+      // 4. Purge dummy Vyshnavi transactions
+      const vyshTx = localStorage.getItem('charvik_vyshnavi_transactions_cache');
+      if (vyshTx) {
+        const parsed = JSON.parse(vyshTx);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((t: any) =>
+            t && t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 &&
+            t.party_name !== 'Sri Krishna Travels'
+          );
+          localStorage.setItem('charvik_vyshnavi_transactions_cache', JSON.stringify(cleaned));
+        }
+      }
+
+      // 5. Purge dummy Fleet-wide Income/Expense transactions
+      const incExp = localStorage.getItem('charvik_income_expenses_cache');
+      if (incExp) {
+        const parsed = JSON.parse(incExp);
+        if (parsed && Array.isArray(parsed.transactions)) {
+          const cleaned = parsed.transactions.filter((t: any) =>
+            t && t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 && t.id !== 6 && t.id !== 7 &&
+            t.party_name !== 'Sri Krishna Logistics' &&
+            t.party_name !== 'HPCL Highway Petrol Bunk' &&
+            t.party_name !== 'Counter Ticket Collection' &&
+            t.party_name !== 'NHAI FASTag Portal' &&
+            t.party_name !== 'Infosys Fleet Services' &&
+            t.party_name !== 'Sri Balaji Tyres & Alignment' &&
+            t.party_name !== 'Driver Akhil & Crew'
+          );
+          localStorage.setItem('charvik_income_expenses_cache', JSON.stringify({
+            transactions: cleaned,
+            summary: {
+              totalIncome: cleaned.reduce((s: number, x: any) => x.transaction_type === 'Income' ? s + (Number(x.amount) || 0) : s, 0),
+              totalExpense: cleaned.reduce((s: number, x: any) => x.transaction_type !== 'Income' ? s + (Number(x.amount) || 0) : s, 0),
+              netBalance: cleaned.reduce((s: number, x: any) => x.transaction_type === 'Income' ? s + (Number(x.amount) || 0) : s - (Number(x.amount) || 0), 0),
+              count: cleaned.length
+            }
+          }));
+        }
+      }
+
+      // 6. Purge dummy official letter records
+      const letters = localStorage.getItem('charvik_official_letter_records');
+      if (letters) {
+        const parsed = JSON.parse(letters);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((l: any) =>
+            l.id !== 'LET-1001' && l.id !== 'LET-1002' && l.id !== 'LET-1003' && !String(l.id).startsWith('demo-')
+          );
+          localStorage.setItem('charvik_official_letter_records', JSON.stringify(cleaned));
+        }
+      }
+
+      // 7. Purge dummy bus ratings
+      const ratings = localStorage.getItem('charvik_bus_ratings');
+      if (ratings) {
+        const parsed = JSON.parse(ratings);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((r: any) => !String(r.id).startsWith('BR-10'));
+          localStorage.setItem('charvik_bus_ratings', JSON.stringify(cleaned));
+        }
+      }
+
+      // 8. Purge dummy service partners
+      const partners = localStorage.getItem('charvik_service_partners');
+      if (partners) {
+        const parsed = JSON.parse(partners);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((p: any) => !String(p.id).startsWith('SP-10'));
+          localStorage.setItem('charvik_service_partners', JSON.stringify(cleaned));
+        }
+      }
+
+      // 9. Purge dummy mileage & fueling records
+      const fuels = localStorage.getItem('charvik_mileage_fueling_records_v2');
+      if (fuels) {
+        const parsed = JSON.parse(fuels);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((e: any) => e.id !== 'fuel-1' && e.id !== 'fuel-2');
+          localStorage.setItem('charvik_mileage_fueling_records_v2', JSON.stringify(cleaned));
+        }
+      }
+
+      // 10. Purge dummy vehicle maintenance job cards
+      const jc = localStorage.getItem('charvik_vehicle_job_cards_cache');
+      if (jc) {
+        const parsed = JSON.parse(jc);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((r: any) => r && r.job_card_no !== 'CSC/VM/2026/001' && r.job_card_no !== 'CSC/VM/2026/002');
+          localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(cleaned));
+        }
+      }
+
+      // 11. Purge dummy website inquiries
+      const inq = localStorage.getItem('charvik_website_inquiries_v1');
+      if (inq) {
+        const parsed = JSON.parse(inq);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((w: any) => w && w.name !== 'Raghavendra Rao' && w.name !== 'Priyanka Sharma');
+          localStorage.setItem('charvik_website_inquiries_v1', JSON.stringify(cleaned));
+        }
+      }
+    } catch { }
+  }, []);
+
   return (
     <BrowserRouter>
       <AuthProvider>

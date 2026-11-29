@@ -49,55 +49,24 @@ export interface FuelingEntry {
 
 const STORAGE_KEY = 'charvik_mileage_fueling_records_v2';
 
-const INITIAL_FUELING_ENTRIES: FuelingEntry[] = [
-  {
-    id: 'fuel-1',
-    date: '2026-10-30',
-    vehicle_number: 'AR11CD0808',
-    route: 'Ponnur -> Hyderabad Airport',
-    last_fuel_km: 10000,
-    end_trip_km: 20000,
-    total_km: 10000,
-    fuel_liters: 500,
-    mileage_km_l: 20.0,
-    fuel_cost: 0,
-    station: 'HP Highway Fuel Depot',
-    remarks: 'Full tank refueled after round trip completion',
-    created_at: '2026-10-30T10:00:00Z'
-  },
-  {
-    id: 'fuel-2',
-    date: '2026-10-31',
-    vehicle_number: 'AP16TV1234',
-    route: 'Chirala -> Hyderabad',
-    last_fuel_km: 142000,
-    end_trip_km: 142850,
-    total_km: 850,
-    fuel_liters: 170,
-    mileage_km_l: 5.0,
-    fuel_cost: 16150,
-    station: 'IndianOil Express Way Station',
-    remarks: 'Regular route service fueling',
-    created_at: '2026-10-31T06:30:00Z'
-  }
-];
+const INITIAL_FUELING_ENTRIES: FuelingEntry[] = [];
 
 export const DailyKilometers: React.FC = () => {
   const { success, error } = useToast();
   const { user } = useAuth();
 
-  // Fueling entries store (persistent in localStorage)
+  // Fueling entries store (persistent in localStorage; cleaned of dummy entries)
   const [entries, setEntries] = useState<FuelingEntry[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          return parsed.filter((e: any) => e.id !== 'fuel-1' && e.id !== 'fuel-2');
+        }
       }
-      return INITIAL_FUELING_ENTRIES;
-    } catch {
-      return INITIAL_FUELING_ENTRIES;
-    }
+    } catch { }
+    return [];
   });
 
   const [buses, setBuses] = useState<any[]>([]);

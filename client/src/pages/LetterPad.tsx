@@ -105,59 +105,7 @@ const COMPANIES: Record<CompanyKey, CompanyConfig> = {
   }
 };
 
-const INITIAL_SAVED_LETTERS: LetterRecord[] = [
-  {
-    id: 'LET-1001',
-    company: 'charvik',
-    companyName: 'CHARVIK STAFFING & CONSULTANCY',
-    date: '21-11-2026',
-    serialNumber: 'CSC/2026/0001',
-    title: 'Staffing Deployment Order for Interstate Fleet Operations',
-    respectTo: 'The Managing Director, Yolobus Private Limited / Sri Krishna Travels',
-    matter: `Dear Sir/Madam,
-
-This is to officially certify that Charvik Staffing Consultancy has provisioned and deployed 69 heavy commercial vehicle drivers, 6 maintenance helpers, and 40 fleet captains for active duty across South India intercity transit routes for the scheduled service period.
-
-All personnel have successfully cleared statutory background verification, commercial driving fitness checks, and route orientation. We request your operational team to accept duty rosters and facilitate trip authorizations accordingly.
-
-For any operational inquiries or duty adjustments, our operations helpline (9505151527) remains accessible 24/7.`,
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: 'LET-1002',
-    company: 'vyshnavi',
-    companyName: 'VYSHNAVI TRAVELS',
-    date: '21-11-2026',
-    serialNumber: 'VT/2026/0001',
-    title: 'Intercity Bus Service Clearance & Route Authorization',
-    respectTo: 'The Regional Transport Authority (RTA) / Highway Toll Authority',
-    matter: `Respected Authority,
-
-Sub: Intercity Passenger Coach Route Operation Clearance.
-
-This letter confirms that Vyshnavi Travels bus coach bearing registration number TS 08 UA 5678 (Scania Metrolink HD) is operating on an authorized scheduled passenger route between Hyderabad and Bengaluru.
-
-All vehicle passenger permits, commercial comprehensive insurance coverage, speed governor certificates, and driver license endorsements are valid and in full compliance with Central Motor Vehicles Rules (CMVR). Kindly extend clearance at toll plazas and passenger checkpoints.`,
-    createdAt: new Date().toISOString()
-  },
-  {
-    id: 'LET-1003',
-    company: 'chandrika',
-    companyName: 'CHANDRIKA FINANCE',
-    date: '21-11-2026',
-    serialNumber: 'CF/2026/0001',
-    title: 'Loan Disbursement & Repayment Settlement Certificate',
-    respectTo: 'Ramesh Kumar (Customer ID: CF-CUST-802)',
-    matter: `Dear Customer,
-
-We are pleased to inform you that your commercial finance facility with Chandrika Finance has been approved and disbursed. 
-
-All terms regarding daily and monthly collection schedules, interest accruals, and prompt repayment benefits have been explained and acknowledged. Please ensure that collection receipts are preserved for account reconciliations.
-
-We thank you for choosing Chandrika Finance as your trusted financial partner.`,
-    createdAt: new Date().toISOString()
-  }
-];
+const INITIAL_SAVED_LETTERS: LetterRecord[] = [];
 
 // ── Vector Top Corner Swooshes ──
 const CharvikTopSwoosh: React.FC = () => (
@@ -346,16 +294,24 @@ export const LetterPad: React.FC = () => {
   // Dynamic Charvik Company Details state
   const [companyDetails, setCompanyDetails] = useState<CharvikCompanyDetails>(getSavedCharvikCompanyDetails);
 
-  // Saved records state
+  // Saved records state (Cleaned of all dummy letters)
   const [savedRecords, setSavedRecords] = useState<LetterRecord[]>(() => {
     try {
       const saved = localStorage.getItem('charvik_official_letter_records');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          const realLetters = parsed.filter(l =>
+            l.id !== 'LET-1001' &&
+            l.id !== 'LET-1002' &&
+            l.id !== 'LET-1003' &&
+            !String(l.id).startsWith('demo-')
+          );
+          return realLetters;
+        }
       }
     } catch {}
-    return INITIAL_SAVED_LETTERS;
+    return [];
   });
 
   // Current editing state

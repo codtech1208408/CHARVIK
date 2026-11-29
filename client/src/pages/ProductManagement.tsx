@@ -95,134 +95,52 @@ const DEFAULT_CATALOG_PRODUCTS: CatalogProduct[] = [
   { id: 'cat-4', name: 'Heavy Duty 24V Alternator Belt', part_number: 'BLT-24V-HD', category: 'Spare Part' }
 ];
 
-const INITIAL_SEED_PRODUCTS: ProductItem[] = [
-  {
-    id: 'prod-1',
-    name: 'Heavy Duty Front Brake Pads (Set)',
-    part_number: 'BP-001',
-    category: 'Spare Part',
-    received_date: '2026-10-25',
-    quantity_received: 20,
-    used_quantity: 4,
-    stock_quantity: 16,
-    photo: 'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=500&auto=format&fit=crop&q=60',
-    notes: 'Premium ceramic brake pads for Tata & Ashok Leyland fleet',
-    created_at: '2026-10-25T10:00:00Z'
-  },
-  {
-    id: 'prod-2',
-    name: 'Castrol VECTON 15W-40 CK-4 Engine Oil',
-    part_number: 'OIL-15W40',
-    category: 'Spare Part',
-    received_date: '2026-10-26',
-    quantity_received: 15,
-    used_quantity: 3,
-    stock_quantity: 12,
-    photo: 'https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=500&auto=format&fit=crop&q=60',
-    notes: '20L sealed buckets for heavy diesel engine servicing',
-    created_at: '2026-10-26T11:30:00Z'
-  },
-  {
-    id: 'prod-3',
-    name: 'Fleetguard Primary Fuel Water Separator Filter',
-    part_number: 'FS-19732',
-    category: 'Spare Part',
-    received_date: '2026-10-27',
-    quantity_received: 24,
-    used_quantity: 6,
-    stock_quantity: 18,
-    photo: '',
-    notes: 'OEM replacement fuel filter cartridges',
-    created_at: '2026-10-27T09:15:00Z'
-  },
-  {
-    id: 'prod-4',
-    name: 'Heavy Duty 24V Alternator Belt',
-    part_number: 'BLT-24V-HD',
-    category: 'Spare Part',
-    received_date: '2026-10-28',
-    quantity_received: 10,
-    used_quantity: 10,
-    stock_quantity: 0,
-    photo: '',
-    notes: 'High tensile alternator drive belts',
-    created_at: '2026-10-28T14:20:00Z'
-  }
-];
+const INITIAL_SEED_PRODUCTS: ProductItem[] = [];
 
-const INITIAL_SEED_USAGE: VehicleUsageRecord[] = [
-  {
-    id: 'use-1',
-    product_id: 'prod-1',
-    product_name: 'Heavy Duty Front Brake Pads (Set)',
-    part_number: 'BP-001',
-    vehicle_number: 'AP16TV1234',
-    usage_date: '2026-10-28',
-    quantity_used: 2,
-    odometer_km: '142850',
-    remarks: 'Front axle brake pads replacement during scheduled overhaul',
-    photo: '',
-    created_at: '2026-10-28T16:00:00Z'
-  },
-  {
-    id: 'use-2',
-    product_id: 'prod-2',
-    product_name: 'Castrol VECTON 15W-40 CK-4 Engine Oil',
-    part_number: 'OIL-15W40',
-    vehicle_number: 'AP16TV5678',
-    usage_date: '2026-10-29',
-    quantity_used: 1,
-    odometer_km: '98400',
-    remarks: 'Routine 40,000 KM engine oil top-up and filter change',
-    photo: '',
-    created_at: '2026-10-29T10:30:00Z'
-  },
-  {
-    id: 'use-3',
-    product_id: 'prod-3',
-    product_name: 'Fleetguard Primary Fuel Water Separator Filter',
-    part_number: 'FS-19732',
-    vehicle_number: 'TS09UB4545',
-    usage_date: '2026-10-30',
-    quantity_used: 2,
-    odometer_km: '115200',
-    remarks: 'Replaced clogged fuel filter after long route',
-    photo: '',
-    created_at: '2026-10-30T14:45:00Z'
-  }
-];
+const INITIAL_SEED_USAGE: VehicleUsageRecord[] = [];
 
 export const ProductManagement: React.FC = () => {
   const { success, error } = useToast();
   const { user } = useAuth();
   const location = useLocation();
 
-  // 1. Products List State (Persistent in localStorage so all created products remain)
+  // 1. Products List State (Persistent in localStorage; purged of dummy data)
   const [products, setProducts] = useState<ProductItem[]>(() => {
     try {
       const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          const realProducts = parsed.filter(p =>
+            p.id !== 'prod-1' &&
+            p.id !== 'prod-2' &&
+            p.id !== 'prod-3' &&
+            p.id !== 'prod-4'
+          );
+          return realProducts;
+        }
       }
-      return INITIAL_SEED_PRODUCTS;
-    } catch {
-      return INITIAL_SEED_PRODUCTS;
-    }
+    } catch { }
+    return [];
   });
 
-  // 2. Vehicle Usage History State (Persistent in localStorage)
+  // 2. Vehicle Usage History State (Persistent in localStorage; purged of dummy data)
   const [usageHistory, setUsageHistory] = useState<VehicleUsageRecord[]>(() => {
     try {
       const saved = localStorage.getItem(USAGE_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed)) {
+          const realUsage = parsed.filter(u =>
+            u.id !== 'use-1' &&
+            u.id !== 'use-2' &&
+            u.id !== 'use-3'
+          );
+          return realUsage;
+        }
       }
-      return INITIAL_SEED_USAGE;
-    } catch {
-      return INITIAL_SEED_USAGE;
-    }
+    } catch { }
+    return [];
   });
 
   // 3. Vehicles list from API

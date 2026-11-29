@@ -48,78 +48,7 @@ export interface BusRatingRecord {
   createdAt?: string;
 }
 
-const INITIAL_RATINGS: BusRatingRecord[] = [
-  {
-    id: 'BR-101',
-    travelDate: '2026-11-17',
-    operator: 'SR Travels',
-    tripBusNo: 'SR1234',
-    pnrNumber: 'PNR784562',
-    origin: 'Bengaluru',
-    destination: 'Hyderabad',
-    customerName: 'Ramesh',
-    phoneNumber: '98765 43210',
-    calledByAgent: 'Lokesh',
-    rating: 5,
-    complaintsRemarks: 'Good service, bus clean'
-  },
-  {
-    id: 'BR-102',
-    travelDate: '2026-11-17',
-    operator: 'Vaishnavi Travels',
-    tripBusNo: 'VT7788',
-    pnrNumber: 'PNR659321',
-    origin: 'Chennai',
-    destination: 'Bengaluru',
-    customerName: 'Sujatha',
-    phoneNumber: '90123 45678',
-    calledByAgent: 'Anil',
-    rating: 4,
-    complaintsRemarks: 'AC cooling low'
-  },
-  {
-    id: 'BR-103',
-    travelDate: '2026-11-16',
-    operator: 'YoloBus',
-    tripBusNo: 'YB2255',
-    pnrNumber: 'PNR472189',
-    origin: 'Hyderabad',
-    destination: 'Vijayawada',
-    customerName: 'Kiran',
-    phoneNumber: '93456 78901',
-    calledByAgent: 'Rajesh',
-    rating: 5,
-    complaintsRemarks: 'Excellent driving'
-  },
-  {
-    id: 'BR-104',
-    travelDate: '2026-11-16',
-    operator: 'SR Travels',
-    tripBusNo: 'SR9901',
-    pnrNumber: 'PNR336780',
-    origin: 'Bengaluru',
-    destination: 'Mysuru',
-    customerName: 'Mahesh',
-    phoneNumber: '99887 65432',
-    calledByAgent: 'Lokesh',
-    rating: 3,
-    complaintsRemarks: 'Delay in departure'
-  },
-  {
-    id: 'BR-105',
-    travelDate: '2026-11-15',
-    operator: 'Charvik Travels',
-    tripBusNo: 'CT4477',
-    pnrNumber: 'PNR998221',
-    origin: 'Pune',
-    destination: 'Goa',
-    customerName: 'Deepak',
-    phoneNumber: '91234 56789',
-    calledByAgent: 'Suresh',
-    rating: 4,
-    complaintsRemarks: 'Clean bus, polite staff'
-  }
-];
+const INITIAL_RATINGS: BusRatingRecord[] = [];
 
 const KNOWN_OPERATORS = [
   'SR Travels',
@@ -181,9 +110,14 @@ export const BusRating: React.FC = () => {
   const [records, setRecords] = useState<BusRatingRecord[]>(() => {
     try {
       const saved = localStorage.getItem('charvik_bus_ratings');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter((r: any) => !String(r.id).startsWith('BR-10'));
+        }
+      }
     } catch { }
-    return INITIAL_RATINGS;
+    return [];
   });
 
   // Automatic Service and Vehicle Options
@@ -469,19 +403,18 @@ export const BusRating: React.FC = () => {
 
   // Overall KPI statistics
   const kpis = useMemo(() => {
-    const totalRatings = 256 + records.length - INITIAL_RATINGS.length;
+    const totalRatings = records.length;
     const complaintsCount = records.filter(
       (r) =>
         r.rating <= 3 ||
         /delay|slow|cold|ac|complaint|bad|rude|broken|issue/i.test(r.complaintsRemarks)
-    ).length + 15;
+    ).length;
 
-    const avgRating = (
-      (records.reduce((acc, curr) => acc + curr.rating, 0) + 256 * 4.3) /
-      (records.length + 256)
-    ).toFixed(1);
+    const avgRating = records.length > 0 ? (
+      (records.reduce((acc, curr) => acc + curr.rating, 0)) / records.length
+    ).toFixed(1) : '0.0';
 
-    const operatorsCount = Math.max(12, new Set(records.map((r) => r.operator)).size);
+    const operatorsCount = new Set(records.map((r) => r.operator)).size;
 
     return {
       totalRatings,

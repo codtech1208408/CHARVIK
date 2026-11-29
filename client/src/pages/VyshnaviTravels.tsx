@@ -230,17 +230,14 @@ export const VyshnaviTravels: React.FC = () => {
   const [parties, setParties] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem('vyshnavi_custom_parties');
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          return parsed.filter(p => p !== 'Sri Krishna Travels');
+        }
+      }
     } catch { }
-    return [
-      'Sri Krishna Travels',
-      'Indian Oil',
-      'HPCL Fuel Depot',
-      'Passenger Cash Counter',
-      'TSRTC Transit Retainer',
-      'Infosys Fleet Services',
-      'Sri Balaji Tyres & Alignment'
-    ];
+    return [];
   });
   const [isPartyManagerOpen, setIsPartyManagerOpen] = useState(false);
   const [newPartyName, setNewPartyName] = useState('');
