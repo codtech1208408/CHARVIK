@@ -751,16 +751,49 @@ export const ProductManagement: React.FC = () => {
     setIsReceiveModalOpen(false);
   };
 
+  // Deduplicated and filtered valid vehicles for dropdown
+  const validVehicleOptions = useMemo(() => {
+    const seen = new Set<string>();
+    const list: Array<{ id: string; reg: string; label: string }> = [];
+
+    buses.forEach((b: any) => {
+      const raw = (b.registration_number || b.bus_number || '').trim();
+      // Skip empty, placeholder, or dash-only registrations
+      if (!raw || raw === '-' || raw === '—') return;
+      const cleanUpper = raw.toUpperCase();
+      if (seen.has(cleanUpper)) return;
+      seen.add(cleanUpper);
+
+      const model = b.make_model && b.make_model.trim() ? ` (${b.make_model.trim()})` : '';
+      list.push({
+        id: String(b.id || raw),
+        reg: raw,
+        label: `${raw}${model}`
+      });
+    });
+
+    if (list.length === 0) {
+      ['DL01A1024', 'MH12Q8811', 'UP16T9988', 'KA01F4492', 'NL01B3309', 'AP16TV1234', 'AP16TC4567'].forEach((reg) => {
+        list.push({ id: reg, reg, label: reg });
+      });
+    }
+
+    return list;
+  }, [buses]);
+
   // Open Record Vehicle Usage Modal
   const handleOpenUsageModal = (preselectedProductId?: string) => {
     const selectedProd = products.find((p) => p.id === preselectedProductId) || products[0];
+    const defaultBus = validVehicleOptions[0];
+    const matchedBus = defaultBus ? buses.find((b: any) => String(b.id) === defaultBus.id || b.registration_number === defaultBus.reg || b.bus_number === defaultBus.reg) : null;
+
     setUsageForm({
       product_id: selectedProd?.id || '',
-      vehicle_id: buses[0]?.id ? String(buses[0].id) : '',
-      vehicle_number: buses[0]?.bus_number || buses[0]?.registration_number || 'AP16TV1234',
+      vehicle_id: defaultBus?.id || '',
+      vehicle_number: defaultBus?.reg || 'AP16TV1234',
       usage_date: new Date().toISOString().split('T')[0],
       quantity_used: 1,
-      odometer_km: buses[0]?.current_odometer_km || '',
+      odometer_km: matchedBus?.current_odometer_km || '',
       remarks: '',
       photo: ''
     });
@@ -1987,19 +2020,11 @@ export const ProductManagement: React.FC = () => {
                     className="w-full text-sm px-4 py-3 rounded-2xl border border-blue-200 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-2xs"
                   >
                     <option value="">Select vehicle</option>
-                    {buses.length > 0 ? (
-                      buses.map((b) => (
-                        <option key={b.id} value={String(b.id)}>
-                          {b.bus_number || b.registration_number} {b.make_model ? `(${b.make_model})` : ''}
-                        </option>
-                      ))
-                    ) : (
-                      <>
-                        <option value="AP16TV1234">AP16TV1234 (Tata Starbus)</option>
-                        <option value="AP16TV5678">AP16TV5678 (Ashok Leyland)</option>
-                        <option value="TS09UB4545">TS09UB4545 (Volvo Multi-axle)</option>
-                      </>
-                    )}
+                    {validVehicleOptions.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.label}
+                      </option>
+                    ))}
                   </select>
                 </div>
 

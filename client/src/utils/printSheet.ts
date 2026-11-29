@@ -132,7 +132,12 @@ export function printSheet(optionsOrHtml: PrintOptions | string, legacyOptions?:
 
   const primaryColor = isVyshnavi ? '#004b93' : '#000000';
   const outerBorder = isVyshnavi ? '2.5px solid #004b93' : '2px solid #000000';
-  const logoSrc = isVyshnavi ? '/vyshnavi-logo.png' : '/charvik-print-logo.png';
+  const origin = typeof window !== 'undefined' && window.location.origin ? window.location.origin : '';
+  const logoSrc = isVyshnavi ? `${origin}/vyshnavi-logo.png` : `${origin}/charvik-print-logo.png`;
+  if (typeof window !== 'undefined' && logoSrc) {
+    const preload = new Image();
+    preload.src = logoSrc;
+  }
   const logoAlt = isVyshnavi ? 'Vyshnavi Travels' : 'CHARVIK Staffing & Consultancy';
   const companyPhone = isVyshnavi ? '+91 9000202241' : (comp.company_phone || '+91 9505151527');
   const companyEmail = isVyshnavi ? 'vyshnavitravels@yahoo.com' : (comp.company_email || 'charvikstaffingconsultancy@gmail.com');
@@ -144,6 +149,7 @@ export function printSheet(optionsOrHtml: PrintOptions | string, legacyOptions?:
     <html lang="en">
     <head>
       <meta charset="UTF-8">
+      <base href="${origin}/">
       <title>${title} - Official Print Document</title>
       ${existingStyles}
       <style>
@@ -317,7 +323,7 @@ export function printSheet(optionsOrHtml: PrintOptions | string, legacyOptions?:
                 src="${logoSrc}"
                 alt="${logoAlt}"
                 style="height: 52px; max-height: 58px; width: auto; max-width: 260px; display: block; object-fit: contain;"
-                onerror="this.src='/logo-brand.png'"
+                onerror="this.onerror=null; this.src='${origin}/charvik-invoice-logo.png';"
               />
             </div>
             <div style="border-left: 2px solid ${primaryColor}; height: 42px; margin: 0 4px; flex-shrink: 0;"></div>
@@ -413,12 +419,9 @@ export function printSheet(optionsOrHtml: PrintOptions | string, legacyOptions?:
         }
       };
 
-      const imgs = doc.getElementsByTagName('img');
-      let loadedCount = 0;
-      const totalImgs = imgs.length;
-
-      if (totalImgs === 0) {
-        setTimeout(triggerPrint, 250);
+      const imgs = Array.from(doc.getElementsByTagName('img'));
+      if (imgs.length === 0) {
+        setTimeout(triggerPrint, 300);
       } else {
         let isPrinted = false;
         const safeTrigger = () => {
@@ -427,22 +430,27 @@ export function printSheet(optionsOrHtml: PrintOptions | string, legacyOptions?:
             triggerPrint();
           }
         };
-        for (let i = 0; i < totalImgs; i++) {
-          if (imgs[i].complete) {
-            loadedCount++;
-            if (loadedCount === totalImgs) setTimeout(safeTrigger, 200);
-          } else {
-            imgs[i].onload = () => {
-              loadedCount++;
-              if (loadedCount === totalImgs) setTimeout(safeTrigger, 200);
-            };
-            imgs[i].onerror = () => {
-              loadedCount++;
-              if (loadedCount === totalImgs) setTimeout(safeTrigger, 200);
-            };
+
+        // Use modern HTMLImageElement.decode() to guarantee bitmap is ready for printing
+        const decodePromises = imgs.map((img) => {
+          if (img.decode) {
+            return img.decode().catch(() => {});
           }
-        }
-        setTimeout(safeTrigger, 500);
+          return new Promise<void>((resolve) => {
+            if (img.complete && img.naturalWidth > 0) resolve();
+            else {
+              img.onload = () => resolve();
+              img.onerror = () => resolve();
+            }
+          });
+        });
+
+        Promise.all(decodePromises).then(() => {
+          setTimeout(safeTrigger, 250);
+        });
+
+        // Hard timeout fallback
+        setTimeout(safeTrigger, 1000);
       }
       return;
     }
