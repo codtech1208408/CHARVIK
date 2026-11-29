@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../services/api';
+import { Modal } from '../common/Modal';
 import {
   ALL_MODULE_CATEGORIES,
   ALL_CATEGORY_NAMES,
@@ -306,13 +307,36 @@ export const Sidebar: React.FC<SidebarProps> = ({
     navigate('/admin/dashboard');
   };
 
-  const handleOpenOperator = (e?: React.MouseEvent) => {
+  const [showOperatorSelectModal, setShowOperatorSelectModal] = useState(false);
+  const [availableOperators, setAvailableOperators] = useState<any[]>([]);
+
+  const selectAndLaunchOperator = (found: any) => {
+    const opUser = {
+      id: found.id || 7,
+      name: found.name,
+      email: found.email_or_username || 'operator@charvik.com',
+      role: 'Operator',
+      categories: Array.isArray(found.categories) && found.categories.length > 0 ? found.categories : ['Dashboard']
+    };
+    localStorage.setItem('charvik_user', JSON.stringify(opUser));
+    localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+    if (setUser) setUser(opUser);
+    setShowOperatorSelectModal(false);
+    navigate('/operator/dashboard');
+  };
+
+  const handleOpenOperator = async (e?: React.MouseEvent) => {
     e?.preventDefault();
     try {
       let list: any[] = [];
       const rawCreds = localStorage.getItem('charvik_staff_credentials');
       if (rawCreds) {
-        list = JSON.parse(rawCreds);
+        try { list = JSON.parse(rawCreds); } catch { }
+      }
+      if (!list || list.length === 0) {
+        try {
+          list = await api.getStaffCredentials();
+        } catch { }
       }
       const operatorAccounts = (list || []).filter((s: any) =>
         (s.role === 'Support Staff' || s.role === 'Operator') &&
@@ -327,18 +351,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         return;
       }
 
-      const found = operatorAccounts[0];
-      const opUser = {
-        id: found.id || 7,
-        name: found.name,
-        email: found.email_or_username || 'harish@charvik.com',
-        role: 'Operator',
-        categories: Array.isArray(found.categories) && found.categories.length > 0 ? found.categories : ['Dashboard']
-      };
-      localStorage.setItem('charvik_user', JSON.stringify(opUser));
-      localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
-      if (setUser) setUser(opUser);
-      navigate('/operator/dashboard');
+      if (operatorAccounts.length === 1) {
+        selectAndLaunchOperator(operatorAccounts[0]);
+        return;
+      }
+
+      // If multiple operator accounts exist, let Admin pick which one to monitor
+      setAvailableOperators(operatorAccounts);
+      setShowOperatorSelectModal(true);
     } catch {
       navigate('/admin/employee-registration?tab=operators');
     }
@@ -804,6 +824,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <span className="text-[10px] font-bold">More</span>
         </button>
       </div>
+
+      {/* Operator Account Selection Modal for Admin */}
+      {showOperatorSelectModal && (
+        <Modal
+          isOpen={showOperatorSelectModal}
+          onClose={() => setShowOperatorSelectModal(false)}
+          title="Select Operator Dashboard to Monitor"
+          subtitle="Choose which operator dashboard you want to inspect"
+          maxWidth="max-w-md"
+        >
+          <div className="space-y-3 py-1">
+            {availableOperators.map((op) => {
+              const cats = Array.isArray(op.categories) ? op.categories : ['Dashboard'];
+              return (
+                <div
+                  key={op.id}
+                  className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 hover:border-blue-300 transition-all flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold text-sm flex items-center justify-center shrink-0">
+                      {(op.name || 'OP').slice(0, 2).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-bold text-sm text-[#142B4A] truncate">{op.name}</h4>
+                      <p className="text-xs text-slate-500 font-mono truncate">{op.email_or_username || op.phone_number}</p>
+                      <div className="flex items-center gap-1.5 mt-1">
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+                          {cats.length} Categories: {cats.slice(0, 2).join(', ')}{cats.length > 2 ? ` +${cats.length - 2}` : ''}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => selectAndLaunchOperator(op)}
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-all cursor-pointer shrink-0"
+                  >
+                    Monitor →
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </Modal>
+      )}
     </>
   );
 };

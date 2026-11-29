@@ -40,11 +40,17 @@ export const Navbar: React.FC<NavbarProps> = ({
         if (parsed && (parsedRole.includes('operator') || parsedRole.includes('support') || parsedRole.includes('manager'))) {
           if (parsed.name !== 'Support Staff Member') return parsed;
         }
+        const rawCreds = localStorage.getItem('charvik_staff_credentials');
+        if (rawCreds) {
+          const list = JSON.parse(rawCreds);
+          const activeOp = (list || []).find((x: any) => (x.role === 'Support Staff' || x.role === 'Operator') && x.status === 'Active' && x.name !== 'Support Staff Member');
+          if (activeOp) return activeOp;
+        }
       } catch { }
       return {
-        id: 7,
-        name: 'NEELAM HARISH',
-        email: 'harish@charvik.com',
+        id: 2,
+        name: 'Operator',
+        email: 'operator@charvik.com',
         role: 'Operator'
       };
     }
@@ -453,19 +459,42 @@ export const Navbar: React.FC<NavbarProps> = ({
               {!isCaptain && !isOperator && (
                 <>
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       setShowProfileMenu(false);
-                      const opUser = {
-                        id: 7,
-                        name: 'NEELAM HARISH',
-                        email: 'harish@charvik.com',
-                        role: 'Operator',
-                        categories: ['Route Management', 'Trip Management', 'AC Maintenance']
-                      };
-                      localStorage.setItem('charvik_user', JSON.stringify(opUser));
-                      localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
-                      if (setUser) setUser(opUser);
-                      navigate('/operator/dashboard');
+                      try {
+                        let list: any[] = [];
+                        const rawCreds = localStorage.getItem('charvik_staff_credentials');
+                        if (rawCreds) {
+                          try { list = JSON.parse(rawCreds); } catch { }
+                        }
+                        if (!list || list.length === 0) {
+                          try { list = await api.getStaffCredentials(); } catch { }
+                        }
+                        const ops = (list || []).filter((s: any) =>
+                          (s.role === 'Support Staff' || s.role === 'Operator') &&
+                          s.status === 'Active' &&
+                          s.name !== 'Support Staff Member' &&
+                          s.email_or_username !== 'supporter@charvik.com'
+                        );
+                        if (ops.length > 0) {
+                          const found = ops[0];
+                          const opUser = {
+                            id: found.id || 2,
+                            name: found.name,
+                            email: found.email_or_username || 'operator@charvik.com',
+                            role: 'Operator',
+                            categories: Array.isArray(found.categories) && found.categories.length > 0 ? found.categories : ['Dashboard']
+                          };
+                          localStorage.setItem('charvik_user', JSON.stringify(opUser));
+                          localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+                          if (setUser) setUser(opUser);
+                          navigate('/operator/dashboard');
+                        } else {
+                          navigate('/admin/employee-registration?tab=operators');
+                        }
+                      } catch {
+                        navigate('/operator/dashboard');
+                      }
                     }}
                     className="w-full text-left px-4 py-2 hover:bg-blue-50 text-blue-700 font-semibold flex items-center space-x-2 cursor-pointer"
                   >

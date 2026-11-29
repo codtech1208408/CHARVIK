@@ -84,6 +84,7 @@ export const SupportDashboard: React.FC = () => {
   const [recentKm, setRecentKm] = useState<any[]>([]);
   const [operatorCategories, setOperatorCategories] = useState<string[]>(['Dashboard']);
   const [operatorName, setOperatorName] = useState<string>('');
+  const [allOperators, setAllOperators] = useState<any[]>([]);
 
   // Active module tab in Support Dashboard
   const [activeTab, setActiveTab] = useState<'daily-km' | 'maintenance' | 'complaints' | 'bus-condition' | 'fleet-tracking' | 'none'>('none');
@@ -136,17 +137,21 @@ export const SupportDashboard: React.FC = () => {
         } catch { return null; }
       })();
 
-      const op = (staffRes || []).find((s: any) =>
-        loggedUser && (
-          String(s.id) === String(loggedUser.id) ||
-          String(s.email_or_username || '').toLowerCase() === String(loggedUser.email || loggedUser.email_or_username || '').toLowerCase()
-        )
-      ) || (staffRes || []).find((s: any) =>
+      const opList = (staffRes || []).filter((s: any) =>
         (s.role === 'Support Staff' || s.role === 'Operator') &&
         s.status === 'Active' &&
         s.name !== 'Support Staff Member' &&
         s.email_or_username !== 'supporter@charvik.com'
-      ) || (staffRes || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.name !== 'Support Staff Member');
+      );
+      setAllOperators(opList);
+
+      const op = opList.find((s: any) =>
+        loggedUser && (
+          String(s.id) === String(loggedUser.id) ||
+          String(s.email_or_username || '').toLowerCase() === String(loggedUser.email || loggedUser.email_or_username || '').toLowerCase() ||
+          String(s.name || '').toLowerCase() === String(loggedUser.name || '').toLowerCase()
+        )
+      ) || opList[0];
 
       if (op) {
         setOperatorName(op.name);
@@ -178,6 +183,30 @@ export const SupportDashboard: React.FC = () => {
       error(err.message || 'Failed to load support dashboard data');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSwitchOperator = (operatorId: string) => {
+    const target = allOperators.find((o) => String(o.id) === String(operatorId));
+    if (!target) return;
+    const cats = Array.isArray(target.categories) && target.categories.length > 0 ? target.categories : ['Dashboard'];
+    const opUser = {
+      id: target.id,
+      name: target.name,
+      email: target.email_or_username || target.email || '',
+      email_or_username: target.email_or_username || target.email || '',
+      role: 'Operator',
+      categories: cats
+    };
+    localStorage.setItem('charvik_user', JSON.stringify(opUser));
+    localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+    if (setUser) setUser(opUser);
+    setOperatorName(target.name);
+    setOperatorCategories(cats);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('charvik_permissions_updated', { detail: { id: target.id, categories: cats } }));
+      window.dispatchEvent(new CustomEvent('charvik_tabs_updated'));
+      window.dispatchEvent(new Event('storage'));
     }
   };
 
@@ -369,6 +398,24 @@ export const SupportDashboard: React.FC = () => {
                 <ArrowLeft className="w-3.5 h-3.5 text-blue-700" />
                 <span>Return to Admin Dashboard</span>
               </button>
+
+              {allOperators.length > 1 && (
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/20 backdrop-blur-md border border-white/25 shadow-xs">
+                  <Users className="w-3.5 h-3.5 text-white" />
+                  <span className="text-xs font-bold text-white">Monitor Operator:</span>
+                  <select
+                    value={allOperators.find(o => o.name === (operatorName || activeOperator.name) || String(o.id) === String(activeOperator.id))?.id || ''}
+                    onChange={(e) => handleSwitchOperator(e.target.value)}
+                    className="bg-white text-slate-900 font-bold text-xs py-1 px-2.5 rounded-lg border-0 outline-none cursor-pointer shadow-xs"
+                  >
+                    {allOperators.map((op) => (
+                      <option key={op.id} value={String(op.id)}>
+                        {op.name} ({op.email_or_username || op.phone_number})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
 
               {hasEmployeeRegistration && (
                 <button

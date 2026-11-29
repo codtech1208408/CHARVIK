@@ -165,11 +165,10 @@ export const EmployeeManagement: React.FC = () => {
           return (
             <div
               key={cat.id}
-              className={`rounded-xl border transition-all ${
-                isParentSelected || checkedSubsCount > 0
+              className={`rounded-xl border transition-all ${isParentSelected || checkedSubsCount > 0
                   ? 'bg-white border-blue-200 shadow-2xs'
                   : 'bg-white/90 border-slate-200/80 hover:border-slate-300'
-              }`}
+                }`}
             >
               <div className="flex items-center justify-between p-2.5 bg-slate-50/60 rounded-t-xl border-b border-slate-100">
                 <label className="flex items-center gap-2.5 cursor-pointer flex-1 select-none">
@@ -185,11 +184,10 @@ export const EmployeeManagement: React.FC = () => {
                     className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
                   />
                   <div
-                    className={`p-1.5 rounded-lg ${
-                      isParentSelected || checkedSubsCount > 0
+                    className={`p-1.5 rounded-lg ${isParentSelected || checkedSubsCount > 0
                         ? 'bg-blue-100/70 text-blue-700'
                         : 'bg-slate-100 text-slate-500'
-                    }`}
+                      }`}
                   >
                     <CatIcon className="w-4 h-4 shrink-0" />
                   </div>
@@ -201,13 +199,12 @@ export const EmployeeManagement: React.FC = () => {
                 {hasSubs ? (
                   <div className="flex items-center gap-2">
                     <span
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                        checkedSubsCount === subLabels.length
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checkedSubsCount === subLabels.length
                           ? 'bg-blue-100 text-blue-700'
                           : checkedSubsCount > 0
                             ? 'bg-amber-100 text-amber-800'
                             : 'bg-slate-100 text-slate-500'
-                      }`}
+                        }`}
                     >
                       {checkedSubsCount}/{subLabels.length} subtabs
                     </span>
@@ -235,11 +232,10 @@ export const EmployeeManagement: React.FC = () => {
                     return (
                       <label
                         key={sub.label + sub.route}
-                        className={`flex items-center gap-2 p-1.5 rounded-lg border text-xs cursor-pointer transition-all ${
-                          isSubChecked
+                        className={`flex items-center gap-2 p-1.5 rounded-lg border text-xs cursor-pointer transition-all ${isSubChecked
                             ? 'bg-blue-50/70 border-blue-200 text-blue-900 font-semibold shadow-2xs'
                             : 'bg-slate-50/40 border-slate-100 text-slate-600 hover:bg-slate-100/60'
-                        }`}
+                          }`}
                       >
                         <input
                           type="checkbox"
@@ -248,9 +244,8 @@ export const EmployeeManagement: React.FC = () => {
                           className="w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500 cursor-pointer"
                         />
                         <SubIcon
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isSubChecked ? (sub.iconColor || 'text-blue-600') : 'text-slate-400'
-                          }`}
+                          className={`w-3.5 h-3.5 shrink-0 ${isSubChecked ? (sub.iconColor || 'text-blue-600') : 'text-slate-400'
+                            }`}
                         />
                         <span className="truncate text-[11px] leading-tight select-none">
                           {sub.label}
@@ -328,7 +323,7 @@ export const EmployeeManagement: React.FC = () => {
   useEffect(() => {
     loadEmployees();
     loadStaffCredentials();
-    api.getBuses().then(setBuses).catch(() => {});
+    api.getBuses().then(setBuses).catch(() => { });
   }, [roleFilter, statusFilter]);
 
   useEffect(() => {
@@ -412,8 +407,8 @@ export const EmployeeManagement: React.FC = () => {
         newStaffRole === 'Captain'
           ? 'Captain (Employee)'
           : newStaffRole === 'Manager'
-          ? 'Manager (Employee)'
-          : 'Operator';
+            ? 'Manager (Employee)'
+            : 'Operator';
       success(`${accountTypeName} account created successfully! Login using ${identifier}`);
       setShowCreateStaffModal(false);
       setNewStaffName('');
@@ -640,11 +635,10 @@ export const EmployeeManagement: React.FC = () => {
       <div className="flex border-b border-slate-200">
         <button
           onClick={() => setPageView('biodata')}
-          className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
-            pageView === 'biodata'
+          className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'biodata'
               ? 'border-blue-600 text-blue-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <Users className="w-4 h-4" />
           <span>Staff Biodata Directory</span>
@@ -655,11 +649,10 @@ export const EmployeeManagement: React.FC = () => {
 
         <button
           onClick={() => setPageView('staff-accounts')}
-          className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${
-            pageView === 'staff-accounts'
+          className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'staff-accounts'
               ? 'border-blue-600 text-blue-600'
               : 'border-transparent text-slate-500 hover:text-slate-800'
-          }`}
+            }`}
         >
           <Key className="w-4 h-4" />
           <span>{isOperatorDashboard ? 'Employee Registration' : 'Operator Accounts'}</span>
@@ -671,227 +664,225 @@ export const EmployeeManagement: React.FC = () => {
 
       {pageView === 'biodata' ? (
         <>
-      {/* Header with Luxury Coach Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0747A6] via-[#0D6EFD] to-[#0099FF] p-6 text-white shadow-lg shadow-blue-500/20 flex flex-col md:flex-row md:items-center justify-between gap-5">
-        <div className="flex items-center space-x-4 relative z-10 max-w-xl">
-          <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30 shadow-inner shrink-0">
-            <Users className="w-7 h-7 text-white" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-xs">
-                Employee & Transport Staff
-              </h2>
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 shadow-xs flex items-center gap-1.5 backdrop-blur-xs">
-                <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
-                {employees.length} Crew Members
-              </span>
+          {/* Header with Luxury Coach Banner */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0747A6] via-[#0D6EFD] to-[#0099FF] p-6 text-white shadow-lg shadow-blue-500/20 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <div className="flex items-center space-x-4 relative z-10 max-w-xl">
+              <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30 shadow-inner shrink-0">
+                <Users className="w-7 h-7 text-white" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight drop-shadow-xs">
+                    Employee & Transport Staff
+                  </h2>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-400/25 text-emerald-100 border border-emerald-300/40 shadow-xs flex items-center gap-1.5 backdrop-blur-xs">
+                    <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+                    {employees.length} Crew Members
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-blue-100/90 font-medium mt-1">
+                  Centralized directory for Drivers, Helpers, and Captains with verified identity and duty records.
+                </p>
+              </div>
             </div>
-            <p className="text-xs sm:text-sm text-blue-100/90 font-medium mt-1">
-              Centralized directory for Drivers, Helpers, and Captains with verified identity and duty records.
-            </p>
+
+            {/* Real Bus Coach Banner Photo & Buttons */}
+            <div className="flex items-center gap-3.5 relative z-10 self-start md:self-auto flex-wrap sm:flex-nowrap">
+
+
+              <div className="flex items-center space-x-2">
+                {isOperatorDashboard && (
+                  <button
+                    onClick={() => {
+                      setPageView('staff-accounts');
+                      setNewStaffRole('Captain');
+                      setNewStaffCategories([...allSelectableItems]);
+                      setShowCreateStaffModal(true);
+                    }}
+                    className="inline-flex items-center px-4 py-2.5 bg-white text-blue-900 hover:bg-blue-50 text-xs font-black rounded-xl transition-all shadow-md gap-2 cursor-pointer"
+                  >
+                    <UserPlus className="w-4 h-4 text-blue-800" />
+                    <span>Create New Employee</span>
+                  </button>
+                )}
+                {isAdmin && (
+                  <>
+                    <button
+                      onClick={() => navigate('/admin/drivers/new')}
+                      className="inline-flex items-center px-3.5 py-2.5 bg-white text-blue-900 hover:bg-blue-50 text-xs font-black rounded-xl transition-all shadow-md gap-1.5 cursor-pointer"
+                    >
+                      <UserPlus className="w-4 h-4 text-blue-800" />
+                      <span>New Driver</span>
+                    </button>
+                    <button
+                      onClick={() => navigate('/admin/support-staff/new')}
+                      className="inline-flex items-center px-3.5 py-2.5 bg-white/20 hover:bg-white/30 border border-white/30 text-white text-xs font-bold rounded-xl transition-all shadow-xs gap-1.5 cursor-pointer"
+                    >
+                      <UserPlus className="w-4 h-4 text-white" />
+                      <span>New Helper</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Decorative soft glow */}
+            <div className="absolute -right-8 -top-8 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none" />
           </div>
-        </div>
 
-        {/* Real Bus Coach Banner Photo & Buttons */}
-        <div className="flex items-center gap-3.5 relative z-10 self-start md:self-auto flex-wrap sm:flex-nowrap">
-
-
-          <div className="flex items-center space-x-2">
-            {isOperatorDashboard && (
-              <button
-                onClick={() => {
-                  setPageView('staff-accounts');
-                  setNewStaffRole('Captain');
-                  setNewStaffCategories([...allSelectableItems]);
-                  setShowCreateStaffModal(true);
-                }}
-                className="inline-flex items-center px-4 py-2.5 bg-white text-blue-900 hover:bg-blue-50 text-xs font-black rounded-xl transition-all shadow-md gap-2 cursor-pointer"
-              >
-                <UserPlus className="w-4 h-4 text-blue-800" />
-                <span>Create New Employee</span>
-              </button>
-            )}
-            {isAdmin && (
-              <>
+          {/* Role Tabs and Search Bar */}
+          <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
+            {/* Role Category Tabs */}
+            <div className="flex items-center space-x-1.5 overflow-x-auto w-full md:w-auto">
+              {['All', 'Driver', 'Helper', 'Captain'].map((role) => (
                 <button
-                  onClick={() => navigate('/admin/drivers/new')}
-                  className="inline-flex items-center px-3.5 py-2.5 bg-white text-blue-900 hover:bg-blue-50 text-xs font-black rounded-xl transition-all shadow-md gap-1.5 cursor-pointer"
+                  key={role}
+                  onClick={() => setRoleFilter(role)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold shrink-0 transition-colors cursor-pointer ${roleFilter === role
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    }`}
                 >
-                  <UserPlus className="w-4 h-4 text-blue-800" />
-                  <span>New Driver</span>
+                  {role === 'All' ? 'All Staff' : `${role}s`}
                 </button>
-                <button
-                  onClick={() => navigate('/admin/support-staff/new')}
-                  className="inline-flex items-center px-3.5 py-2.5 bg-white/20 hover:bg-white/30 border border-white/30 text-white text-xs font-bold rounded-xl transition-all shadow-xs gap-1.5 cursor-pointer"
-                >
-                  <UserPlus className="w-4 h-4 text-white" />
-                  <span>New Helper</span>
-                </button>
-              </>
-            )}
+              ))}
+            </div>
+
+            {/* Search Input & Print */}
+            <div className="flex items-center gap-2 w-full md:w-auto">
+              <div className="relative flex-1 md:w-72">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  placeholder="Search by name, employee id, phone..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none"
+                />
+              </div>
+              <PrintButton
+                title={`Staff Biodata Directory (${roleFilter === 'All' ? 'All Roles' : roleFilter})`}
+                subtitle={`Total: ${filteredEmployees.length} Employees`}
+                targetId="employees-directory-table-wrap"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Decorative soft glow */}
-        <div className="absolute -right-8 -top-8 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-      </div>
-
-      {/* Role Tabs and Search Bar */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-3">
-        {/* Role Category Tabs */}
-        <div className="flex items-center space-x-1.5 overflow-x-auto w-full md:w-auto">
-          {['All', 'Driver', 'Helper', 'Captain'].map((role) => (
-            <button
-              key={role}
-              onClick={() => setRoleFilter(role)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold shrink-0 transition-colors cursor-pointer ${
-                roleFilter === role
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-              }`}
-            >
-              {role === 'All' ? 'All Staff' : `${role}s`}
-            </button>
-          ))}
-        </div>
-
-        {/* Search Input & Print */}
-        <div className="flex items-center gap-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search by name, employee id, phone..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-3 py-1.5 text-xs border border-slate-200 rounded-xl bg-slate-50 focus:bg-white outline-none"
-            />
-          </div>
-          <PrintButton
-            title={`Staff Biodata Directory (${roleFilter === 'All' ? 'All Roles' : roleFilter})`}
-            subtitle={`Total: ${filteredEmployees.length} Employees`}
-            targetId="employees-directory-table-wrap"
-          />
-        </div>
-      </div>
-
-      {/* Employees Table */}
-      <div id="employees-directory-table-wrap" className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm whitespace-nowrap">
-            <thead className="bg-gradient-to-r from-[#0B3A79] via-[#0E52A5] to-[#1E70EB] text-white uppercase font-bold tracking-wider text-xs border-b border-blue-900/30">
-              <tr>
-                <th className="py-2.5 px-3 w-14 text-center">S.NO</th>
-                <th className="py-2.5 px-3 min-w-[125px]">EMPLOYEE ID</th>
-                <th className="py-2.5 px-3 min-w-[160px]">Employee Name</th>
-                <th className="py-2.5 px-3 min-w-[90px]">Role</th>
-                <th className="py-2.5 px-3 min-w-[100px]">Worker Type & Salary</th>
-                <th className="py-2.5 px-3 min-w-[110px]">Phone Number</th>
-                <th className="py-2.5 px-3 min-w-[100px]">Joining Date</th>
-                <th className="py-2.5 px-3 min-w-[110px]">Licence Validity</th>
-                <th className="py-2.5 px-3 min-w-[90px]">Status</th>
-                <th className="py-2.5 px-3 text-center min-w-[95px]">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
-              {loading ? (
-                <tr>
-                  <td colSpan={10} className="py-16 text-center text-slate-400">
-                    <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                    Loading employee records...
-                  </td>
-                </tr>
-              ) : filteredEmployees.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="py-16 text-center text-slate-400">
-                    No employees found matching the filters.
-                  </td>
-                </tr>
-              ) : (
-                filteredEmployees.map((e, index) => (
-                  <tr key={e.id} className="hover:bg-slate-50/80 transition-colors">
-                    <td className="py-2 px-3 font-bold text-slate-500 text-center">{index + 1}</td>
-                    <td className="py-2 px-3 font-mono font-bold text-slate-900 tracking-wide">{formatEmployeeId(e.employee_code, e.role)}</td>
-                    <td className="py-2 px-3">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs uppercase shrink-0 shadow-2xs">
-                          {e.full_name.slice(0, 2)}
-                        </div>
-                        <span className="font-bold text-slate-900 text-[13px]">{e.full_name}</span>
-                      </div>
-                    </td>
-                    <td className="py-2 px-3">
-                      <span className="px-2.5 py-1 rounded-lg font-bold text-[11px] bg-slate-100 text-slate-800">
-                        {e.role}
-                      </span>
-                    </td>
-                    <td className="py-2 px-3">
-                      <div className="flex flex-col gap-1">
-                        <span className={`inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold w-fit ${
-                          e.employment_type === 'Temporary'
-                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                            : e.employment_type === 'Salary Based'
-                            ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        }`}>
-                          {e.employment_type === 'Temporary' ? 'Temporary' : e.employment_type === 'Salary Based' ? 'Salary Based' : 'Permanent'}
-                        </span>
-                        <span className="font-bold text-slate-900 text-xs">
-                          {e.salary ? `₹${Number(e.salary).toLocaleString('en-IN')}` : '₹0'}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="py-2 px-3 font-medium">{e.phone_number}</td>
-                    <td className="py-2 px-3 text-slate-500">{e.joining_date || '-'}</td>
-                    <td className="py-2 px-3">
-                      {e.licence_validity_date ? (
-                        <span className="font-semibold text-slate-800 font-mono">
-                          {e.licence_validity_date}
-                        </span>
-                      ) : (
-                        <span className="text-slate-400">-</span>
-                      )}
-                    </td>
-                    <td className="py-2 px-3">
-                      <Badge status={e.employment_status} />
-                    </td>
-                    <td className="py-2 px-3 text-center">
-                      <div className="flex items-center justify-center space-x-2">
-                        <button
-                          onClick={() => handleOpenProfile(e)}
-                          className="p-2 rounded-xl text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
-                          title="Open Full Biodata Profile"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleOpenEdit(e)}
-                          className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
-                          title="Edit Employee Biodata"
-                        >
-                          <Edit className="w-4 h-4" />
-                        </button>
-                        {/* Admin only: Delete / Archive Employee */}
-                        {isAdmin && (
-                          <button
-                            onClick={() => handleArchive(e)}
-                            className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                            title="Archive Employee Record"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
+          {/* Employees Table */}
+          <div id="employees-directory-table-wrap" className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm whitespace-nowrap">
+                <thead className="bg-gradient-to-r from-[#0B3A79] via-[#0E52A5] to-[#1E70EB] text-white uppercase font-bold tracking-wider text-xs border-b border-blue-900/30">
+                  <tr>
+                    <th className="py-2.5 px-3 w-14 text-center">S.NO</th>
+                    <th className="py-2.5 px-3 min-w-[125px]">EMPLOYEE ID</th>
+                    <th className="py-2.5 px-3 min-w-[160px]">Employee Name</th>
+                    <th className="py-2.5 px-3 min-w-[90px]">Role</th>
+                    <th className="py-2.5 px-3 min-w-[100px]">Worker Type & Salary</th>
+                    <th className="py-2.5 px-3 min-w-[110px]">Phone Number</th>
+                    <th className="py-2.5 px-3 min-w-[100px]">Joining Date</th>
+                    <th className="py-2.5 px-3 min-w-[110px]">Licence Validity</th>
+                    <th className="py-2.5 px-3 min-w-[90px]">Status</th>
+                    <th className="py-2.5 px-3 text-center min-w-[95px]">Actions</th>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
-      </>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-slate-700">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={10} className="py-16 text-center text-slate-400">
+                        <div className="w-7 h-7 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
+                        Loading employee records...
+                      </td>
+                    </tr>
+                  ) : filteredEmployees.length === 0 ? (
+                    <tr>
+                      <td colSpan={10} className="py-16 text-center text-slate-400">
+                        No employees found matching the filters.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredEmployees.map((e, index) => (
+                      <tr key={e.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="py-2 px-3 font-bold text-slate-500 text-center">{index + 1}</td>
+                        <td className="py-2 px-3 font-mono font-bold text-slate-900 tracking-wide">{formatEmployeeId(e.employee_code, e.role)}</td>
+                        <td className="py-2 px-3">
+                          <div className="flex items-center space-x-3">
+                            <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-xs uppercase shrink-0 shadow-2xs">
+                              {e.full_name.slice(0, 2)}
+                            </div>
+                            <span className="font-bold text-slate-900 text-[13px]">{e.full_name}</span>
+                          </div>
+                        </td>
+                        <td className="py-2 px-3">
+                          <span className="px-2.5 py-1 rounded-lg font-bold text-[11px] bg-slate-100 text-slate-800">
+                            {e.role}
+                          </span>
+                        </td>
+                        <td className="py-2 px-3">
+                          <div className="flex flex-col gap-1">
+                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold w-fit ${e.employment_type === 'Temporary'
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : e.employment_type === 'Salary Based'
+                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              }`}>
+                              {e.employment_type === 'Temporary' ? 'Temporary' : e.employment_type === 'Salary Based' ? 'Salary Based' : 'Permanent'}
+                            </span>
+                            <span className="font-bold text-slate-900 text-xs">
+                              {e.salary ? `₹${Number(e.salary).toLocaleString('en-IN')}` : '₹0'}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="py-2 px-3 font-medium">{e.phone_number}</td>
+                        <td className="py-2 px-3 text-slate-500">{e.joining_date || '-'}</td>
+                        <td className="py-2 px-3">
+                          {e.licence_validity_date ? (
+                            <span className="font-semibold text-slate-800 font-mono">
+                              {e.licence_validity_date}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">-</span>
+                          )}
+                        </td>
+                        <td className="py-2 px-3">
+                          <Badge status={e.employment_status} />
+                        </td>
+                        <td className="py-2 px-3 text-center">
+                          <div className="flex items-center justify-center space-x-2">
+                            <button
+                              onClick={() => handleOpenProfile(e)}
+                              className="p-2 rounded-xl text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
+                              title="Open Full Biodata Profile"
+                            >
+                              <Eye className="w-4 h-4" />
+                            </button>
+                            <button
+                              onClick={() => handleOpenEdit(e)}
+                              className="p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                              title="Edit Employee Biodata"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </button>
+                            {/* Admin only: Delete / Archive Employee */}
+                            {isAdmin && (
+                              <button
+                                onClick={() => handleArchive(e)}
+                                className="p-2 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                title="Archive Employee Record"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       ) : (
         /* Staff Login Accounts & Access Control Tab */
         <div className="space-y-6">
@@ -1018,143 +1009,142 @@ export const EmployeeManagement: React.FC = () => {
                       const roleDisplay = s.role === 'Support Staff' ? 'Operator' : s.role;
                       const assignedCats = Array.isArray(s.categories) ? s.categories : [];
                       return (
-                      <tr key={s.id} className="hover:bg-slate-50/50 transition-colors">
-                        <td className="py-2 px-3 font-bold text-slate-500 text-center">{index + 1}</td>
-                        <td className="py-2 px-3">
-                          <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-xs">
-                              {displayName?.slice(0, 2).toUpperCase() || 'ST'}
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="font-bold text-slate-900 block">{displayName}</span>
-                                {(s.role === 'Super Admin' || s.role === 'Admin') && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-100 text-blue-700 border border-blue-200">
-                                    Super Admin
-                                  </span>
-                                )}
+                        <tr key={s.id} className="hover:bg-slate-50/50 transition-colors">
+                          <td className="py-2 px-3 font-bold text-slate-500 text-center">{index + 1}</td>
+                          <td className="py-2 px-3">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-xs">
+                                {displayName?.slice(0, 2).toUpperCase() || 'ST'}
                               </div>
-                              <span className="text-[11px] text-slate-400">{s.email || s.username || s.email_or_username}</span>
+                              <div>
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-bold text-slate-900 block">{displayName}</span>
+                                  {(s.role === 'Super Admin' || s.role === 'Admin') && (
+                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-100 text-blue-700 border border-blue-200">
+                                      Super Admin
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-[11px] text-slate-400">{s.email || s.username || s.email_or_username}</span>
+                              </div>
                             </div>
-                          </div>
-                        </td>
+                          </td>
 
-                        <td className="py-2 px-3">
-                          <div className="font-mono text-slate-800 font-semibold bg-slate-100 px-2.5 py-1 rounded-lg w-fit text-[11px]">
-                            {s.username || s.email_or_username || s.phone_number || '—'}
-                          </div>
-                        </td>
+                          <td className="py-2 px-3">
+                            <div className="font-mono text-slate-800 font-semibold bg-slate-100 px-2.5 py-1 rounded-lg w-fit text-[11px]">
+                              {s.username || s.email_or_username || s.phone_number || '—'}
+                            </div>
+                          </td>
 
-                        <td className="py-2 px-3">
-                          {s.role === 'Super Admin' || s.role === 'Admin' ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                              <span>All Modules (Full Access)</span>
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleOpenEditCategories(s)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
-                              title="Click to view or edit dashboard category permissions"
-                            >
-                              <Layers className="w-3.5 h-3.5 text-blue-600" />
-                              <span>{assignedCats.length} / {allSelectableItems.length} Permissions</span>
-                            </button>
-                          )}
-                        </td>
-
-                        <td className="py-2 px-3">
-                          <Badge status={s.status === 'Active' ? 'Active' : 'Inactive'} />
-                        </td>
-
-                        <td className="py-2 px-3 text-center">
-                          <div className="flex items-center justify-center space-x-1.5">
-                            {/* Manage Categories / Permissions */}
+                          <td className="py-2 px-3">
                             {s.role === 'Super Admin' || s.role === 'Admin' ? (
-                              <span
-                                className="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 cursor-default"
-                                title="Super Admin has master access across all categories"
-                              >
-                                Full Access
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>All Modules (Full Access)</span>
                               </span>
                             ) : (
                               <button
+                                type="button"
                                 onClick={() => handleOpenEditCategories(s)}
-                                className="px-2 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1 cursor-pointer"
-                                title="Edit Dashboard Categories"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors cursor-pointer"
+                                title="Click to view or edit dashboard category permissions"
                               >
-                                <Sliders className="w-3.5 h-3.5" />
-                                <span>Categories</span>
+                                <Layers className="w-3.5 h-3.5 text-blue-600" />
+                                <span>{assignedCats.length} / {allSelectableItems.length} Permissions</span>
                               </button>
                             )}
+                          </td>
 
-                            {/* Open / Preview Operator Portal */}
-                            {s.role !== 'Super Admin' && (
+                          <td className="py-2 px-3">
+                            <Badge status={s.status === 'Active' ? 'Active' : 'Inactive'} />
+                          </td>
+
+                          <td className="py-2 px-3 text-center">
+                            <div className="flex items-center justify-center space-x-1.5">
+                              {/* Manage Categories / Permissions */}
+                              {s.role === 'Super Admin' || s.role === 'Admin' ? (
+                                <span
+                                  className="px-2 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200 cursor-default"
+                                  title="Super Admin has master access across all categories"
+                                >
+                                  Full Access
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => handleOpenEditCategories(s)}
+                                  className="px-2 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1 cursor-pointer"
+                                  title="Edit Dashboard Categories"
+                                >
+                                  <Sliders className="w-3.5 h-3.5" />
+                                  <span>Categories</span>
+                                </button>
+                              )}
+
+                              {/* Open / Preview Operator Portal */}
+                              {s.role !== 'Super Admin' && (
+                                <button
+                                  onClick={() => handleViewAsOperator(s)}
+                                  className="px-2 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 flex items-center gap-1 cursor-pointer"
+                                  title={`Open and inspect ${displayName}'s individual operator dashboard`}
+                                >
+                                  <Eye className="w-3.5 h-3.5 text-sky-600" />
+                                  <span>Portal</span>
+                                </button>
+                              )}
+
+                              {/* Toggle Enable/Disable Access Button */}
+                              {s.role !== 'Super Admin' && (
+                                <button
+                                  onClick={() => handleToggleStatus(s)}
+                                  className={`px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer border ${s.status === 'Active'
+                                      ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                    }`}
+                                  title={s.status === 'Active' ? 'Disable Account Access' : 'Enable Account Access'}
+                                >
+                                  {s.status === 'Active' ? (
+                                    <>
+                                      <ToggleRight className="w-3.5 h-3.5 text-rose-600" />
+                                      <span>Disable</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <ToggleLeft className="w-3.5 h-3.5 text-emerald-600" />
+                                      <span>Enable</span>
+                                    </>
+                                  )}
+                                </button>
+                              )}
+
+                              {/* Reset Password Button */}
                               <button
-                                onClick={() => handleViewAsOperator(s)}
-                                className="px-2 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 flex items-center gap-1 cursor-pointer"
-                                title={`Open and inspect ${displayName}'s individual operator dashboard`}
+                                onClick={() => {
+                                  setSelectedStaffForReset(s);
+                                  setResetPasswordVal('');
+                                  setShowResetStaffModal(true);
+                                }}
+                                className="px-2 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 flex items-center gap-1 cursor-pointer"
+                                title="Reset Login Password"
                               >
-                                <Eye className="w-3.5 h-3.5 text-sky-600" />
-                                <span>Portal</span>
+                                <Key className="w-3.5 h-3.5" />
+                                <span>Password</span>
                               </button>
-                            )}
 
-                            {/* Toggle Enable/Disable Access Button */}
-                            {s.role !== 'Super Admin' && (
-                              <button
-                                onClick={() => handleToggleStatus(s)}
-                                className={`px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer border ${
-                                  s.status === 'Active'
-                                    ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-                                }`}
-                                title={s.status === 'Active' ? 'Disable Account Access' : 'Enable Account Access'}
-                              >
-                                {s.status === 'Active' ? (
-                                  <>
-                                    <ToggleRight className="w-3.5 h-3.5 text-rose-600" />
-                                    <span>Disable</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <ToggleLeft className="w-3.5 h-3.5 text-emerald-600" />
-                                    <span>Enable</span>
-                                  </>
-                                )}
-                              </button>
-                            )}
-
-                            {/* Reset Password Button */}
-                            <button
-                              onClick={() => {
-                                setSelectedStaffForReset(s);
-                                setResetPasswordVal('');
-                                setShowResetStaffModal(true);
-                              }}
-                              className="px-2 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 flex items-center gap-1 cursor-pointer"
-                              title="Reset Login Password"
-                            >
-                              <Key className="w-3.5 h-3.5" />
-                              <span>Password</span>
-                            </button>
-
-                            {/* Delete/Revoke Button */}
-                            {isAdmin && s.role !== 'Super Admin' && (
-                              <button
-                                onClick={() => handleDeleteStaff(s)}
-                                className="p-1 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
-                                title="Revoke Account"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                              {/* Delete/Revoke Button */}
+                              {isAdmin && s.role !== 'Super Admin' && (
+                                <button
+                                  onClick={() => handleDeleteStaff(s)}
+                                  className="p-1 rounded-lg text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
+                                  title="Revoke Account"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
                   )}
                 </tbody>
               </table>
@@ -1186,11 +1176,10 @@ export const EmployeeManagement: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setNewStaffRole('Captain')}
-                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                    newStaffRole === 'Captain'
+                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${newStaffRole === 'Captain'
                       ? 'border-purple-500 bg-purple-50/80 text-purple-900 ring-2 ring-purple-200 shadow-xs'
                       : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     <Users className="w-4 h-4 text-purple-600" />
@@ -1204,11 +1193,10 @@ export const EmployeeManagement: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setNewStaffRole('Manager')}
-                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
-                    newStaffRole === 'Manager'
+                  className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${newStaffRole === 'Manager'
                       ? 'border-blue-500 bg-blue-50/80 text-blue-900 ring-2 ring-blue-200 shadow-xs'
                       : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
-                  }`}
+                    }`}
                 >
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-blue-600" />
@@ -1554,17 +1542,15 @@ export const EmployeeManagement: React.FC = () => {
             <div className="flex border-b border-slate-200 gap-2 pb-1 text-xs no-print">
               <button
                 onClick={() => setViewTab('sheet')}
-                className={`px-3 py-1.5 font-bold rounded-lg transition-all cursor-pointer ${
-                  viewTab === 'sheet' ? 'bg-[#142B4A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
-                }`}
+                className={`px-3 py-1.5 font-bold rounded-lg transition-all cursor-pointer ${viewTab === 'sheet' ? 'bg-[#142B4A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
               >
                 Official Biodata Sheet Format
               </button>
               <button
                 onClick={() => setViewTab('sections')}
-                className={`px-3 py-1.5 font-bold rounded-lg transition-all cursor-pointer ${
-                  viewTab === 'sections' ? 'bg-[#142B4A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
-                }`}
+                className={`px-3 py-1.5 font-bold rounded-lg transition-all cursor-pointer ${viewTab === 'sections' ? 'bg-[#142B4A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
               >
                 Tabular Section Breakdown
               </button>
@@ -1802,13 +1788,12 @@ export const EmployeeManagement: React.FC = () => {
                     <tr className="hover:bg-slate-50">
                       <td className="p-2.5 font-semibold pl-4 border-r border-black bg-slate-50/50">Worker Type</td>
                       <td className="p-2.5">
-                        <span className={`inline-flex px-2 py-0.5 rounded text-xs font-bold ${
-                          viewingProfile.employee.employment_type === 'Temporary'
+                        <span className={`inline-flex px-2 py-0.5 rounded text-xs font-bold ${viewingProfile.employee.employment_type === 'Temporary'
                             ? 'bg-amber-100 text-amber-800 border border-amber-300'
                             : viewingProfile.employee.employment_type === 'Salary Based'
-                            ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                        }`}>
+                              ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                              : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          }`}>
                           {viewingProfile.employee.employment_type === 'Temporary' ? 'Temporary Worker' : viewingProfile.employee.employment_type === 'Salary Based' ? 'Salary Based' : 'Permanent Worker'}
                         </span>
                       </td>
@@ -1819,13 +1804,13 @@ export const EmployeeManagement: React.FC = () => {
                           ? viewingProfile.employee.employment_type === 'Temporary'
                             ? 'Temporary Monthly Salary'
                             : viewingProfile.employee.employment_type === 'Salary Based'
-                            ? 'Salary Based Monthly Salary'
-                            : 'Permanent Monthly Salary'
+                              ? 'Salary Based Monthly Salary'
+                              : 'Permanent Monthly Salary'
                           : viewingProfile.employee.employment_type === 'Temporary'
                             ? 'Temporary Worker (Per Day Salary)'
                             : viewingProfile.employee.employment_type === 'Salary Based'
-                            ? 'Salary Based Worker (Monthly Salary)'
-                            : 'Permanent Worker (Per Day Salary)'}
+                              ? 'Salary Based Worker (Monthly Salary)'
+                              : 'Permanent Worker (Per Day Salary)'}
                       </td>
                       <td className="p-2.5 font-bold text-slate-900">
                         {viewingProfile.employee.salary ? `₹${Number(viewingProfile.employee.salary).toLocaleString('en-IN')}` : '₹0'}
@@ -1899,9 +1884,8 @@ export const EmployeeManagement: React.FC = () => {
                     <button
                       key={t.id}
                       onClick={() => setActiveTab(t.id as any)}
-                      className={`px-3 py-1.5 font-bold rounded-lg transition-colors cursor-pointer shrink-0 ${
-                        activeTab === t.id ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
-                      }`}
+                      className={`px-3 py-1.5 font-bold rounded-lg transition-colors cursor-pointer shrink-0 ${activeTab === t.id ? 'bg-blue-600 text-white' : 'text-slate-600 hover:bg-slate-100'
+                        }`}
                     >
                       {t.label}
                     </button>
@@ -2064,13 +2048,12 @@ export const EmployeeManagement: React.FC = () => {
                     <div className="grid grid-cols-2 gap-3 leading-relaxed">
                       <div>
                         <strong>Worker Type:</strong>{' '}
-                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${
-                          viewingProfile.employee.employment_type === 'Temporary'
+                        <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${viewingProfile.employee.employment_type === 'Temporary'
                             ? 'bg-amber-100 text-amber-800 border border-amber-300'
                             : viewingProfile.employee.employment_type === 'Salary Based'
-                            ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                        }`}>
+                              ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                              : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          }`}>
                           {viewingProfile.employee.employment_type === 'Temporary' ? 'Temporary Worker' : viewingProfile.employee.employment_type === 'Salary Based' ? 'Salary Based' : 'Permanent Worker'}
                         </span>
                       </div>
@@ -2118,9 +2101,8 @@ export const EmployeeManagement: React.FC = () => {
                 key={t.id}
                 type="button"
                 onClick={() => setEditTab(t.id as any)}
-                className={`px-3 py-1.5 font-bold rounded-lg transition-colors cursor-pointer shrink-0 ${
-                  editTab === t.id ? 'bg-[#142B4A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
-                }`}
+                className={`px-3 py-1.5 font-bold rounded-lg transition-colors cursor-pointer shrink-0 ${editTab === t.id ? 'bg-[#142B4A] text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
               >
                 {t.label}
               </button>
@@ -2685,7 +2667,7 @@ export const EmployeeManagement: React.FC = () => {
             <div className="space-y-4">
               <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                 <h4 className="text-xs font-bold text-[#142B4A] uppercase tracking-wider">Employment & Bus Allocation</h4>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-blue-50/70 border border-blue-200 rounded-xl">
                   <div>
                     <label className="block text-xs font-bold text-slate-800 mb-1">
@@ -2707,13 +2689,13 @@ export const EmployeeManagement: React.FC = () => {
                         ? editFormData.employment_type === 'Temporary'
                           ? 'Temporary Monthly Salary (₹) *'
                           : editFormData.employment_type === 'Salary Based'
-                          ? 'Salary Based Monthly Salary (₹) *'
-                          : 'Permanent Monthly Salary (₹) *'
+                            ? 'Salary Based Monthly Salary (₹) *'
+                            : 'Permanent Monthly Salary (₹) *'
                         : editFormData.employment_type === 'Temporary'
                           ? 'Temporary Worker (Per Day Salary) (₹) *'
                           : editFormData.employment_type === 'Salary Based'
-                          ? 'Salary Based Worker (Monthly Salary) (₹) *'
-                          : 'Permanent Worker (Per Day Salary) (₹) *'}
+                            ? 'Salary Based Worker (Monthly Salary) (₹) *'
+                            : 'Permanent Worker (Per Day Salary) (₹) *'}
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">₹</span>
