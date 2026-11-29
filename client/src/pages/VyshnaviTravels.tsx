@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   FileText,
   Plus,
@@ -123,10 +123,28 @@ const EXPENSE_CATEGORIES = [
 
 export const VyshnaviTravels: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { success, error } = useToast();
 
+  const tabParam = searchParams.get('tab');
   // Active Tab: 'records' | 'transactions'
-  const [activeTab, setActiveTab] = useState<'records' | 'transactions'>('records');
+  const [activeTab, setActiveTab] = useState<'records' | 'transactions'>(() => {
+    if (tabParam === 'transactions' || tabParam === 'ledger' || tabParam === 'income-expense') return 'transactions';
+    return 'records';
+  });
+
+  useEffect(() => {
+    if (tabParam === 'transactions' || tabParam === 'ledger' || tabParam === 'income-expense') {
+      setActiveTab('transactions');
+    } else if (tabParam === 'records') {
+      setActiveTab('records');
+    }
+  }, [tabParam]);
+
+  const handleSwitchTab = (tab: 'records' | 'transactions') => {
+    setActiveTab(tab);
+    setSearchParams({ tab });
+  };
 
   // Data States
   const [records, setRecords] = useState<VyshnaviRecord[]>([]);
@@ -683,10 +701,14 @@ export const VyshnaviTravels: React.FC = () => {
 
     try {
       if (editingRecord?.id) {
-        await api.updateVyshnaviRecord(editingRecord.id, payload);
+        const res = await api.updateVyshnaviRecord(editingRecord.id, payload);
+        const updated = res?.record || { ...editingRecord, ...payload };
+        setRecords((prev) => prev.map((r) => String(r.id) === String(editingRecord.id) ? updated : r));
         success('Record updated successfully');
       } else {
-        await api.createVyshnaviRecord(payload);
+        const res = await api.createVyshnaviRecord(payload);
+        const newRecord = res?.record || { id: Date.now(), ...payload };
+        setRecords((prev) => [newRecord, ...prev.filter((r) => String(r.id) !== String(newRecord.id))]);
         success('New record created successfully');
       }
       try {
@@ -711,6 +733,7 @@ export const VyshnaviTravels: React.FC = () => {
     if (!id) return;
     if (!window.confirm('Are you sure you want to delete this billing record?')) return;
     try {
+      setRecords((prev) => prev.filter((r) => String(r.id) !== String(id)));
       await api.deleteVyshnaviRecord(id);
       success('Record deleted');
       loadRecords();
@@ -786,10 +809,14 @@ export const VyshnaviTravels: React.FC = () => {
 
     try {
       if (editingTxn?.id) {
-        await api.updateVyshnaviTransaction(editingTxn.id, payload);
+        const res = await api.updateVyshnaviTransaction(editingTxn.id, payload);
+        const updated = res?.transaction || { ...editingTxn, ...payload };
+        setTransactions((prev) => prev.map((t) => String(t.id) === String(editingTxn.id) ? updated : t));
         success('Transaction updated');
       } else {
-        await api.createVyshnaviTransaction(payload);
+        const res = await api.createVyshnaviTransaction(payload);
+        const newEntry = res?.transaction || { id: Date.now(), ...payload };
+        setTransactions((prev) => [newEntry, ...prev.filter((t) => String(t.id) !== String(newEntry.id))]);
         success('Transaction recorded');
       }
       setIsTxnModalOpen(false);
@@ -804,6 +831,7 @@ export const VyshnaviTravels: React.FC = () => {
     if (!id) return;
     if (!window.confirm('Delete this transaction?')) return;
     try {
+      setTransactions((prev) => prev.filter((t) => String(t.id) !== String(id)));
       await api.deleteVyshnaviTransaction(id);
       success('Transaction deleted');
       loadTransactions();
@@ -1673,7 +1701,7 @@ export const VyshnaviTravels: React.FC = () => {
           <div className="bg-slate-100 p-1 rounded-2xl flex items-center border border-slate-200/60">
             <button
               type="button"
-              onClick={() => setActiveTab('records')}
+              onClick={() => handleSwitchTab('records')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeTab === 'records'
                 ? 'bg-white text-[#142B4A] shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
@@ -1689,7 +1717,7 @@ export const VyshnaviTravels: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setActiveTab('transactions')}
+              onClick={() => handleSwitchTab('transactions')}
               className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeTab === 'transactions'
                 ? 'bg-white text-[#142B4A] shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
