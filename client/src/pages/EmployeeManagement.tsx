@@ -63,7 +63,7 @@ export const EmployeeManagement: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
 
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const [companyDetails, setCompanyDetails] = useState<CharvikCompanyDetails>(getSavedCharvikCompanyDetails());
   const isAdmin = (user?.role || '').toLowerCase().includes('admin');
   const isOperatorDashboard = location.pathname.startsWith('/operator') || location.pathname.startsWith('/supporter') || !isAdmin;
@@ -501,6 +501,21 @@ export const EmployeeManagement: React.FC = () => {
     } catch (err: any) {
       error(err.message || 'Failed to delete account');
     }
+  };
+
+  const handleViewAsOperator = (staff: any) => {
+    const opUser = {
+      id: staff.id,
+      name: staff.name,
+      email: staff.email_or_username || staff.email || '',
+      email_or_username: staff.email_or_username || staff.email || '',
+      role: 'Operator',
+      categories: Array.isArray(staff.categories) && staff.categories.length > 0 ? staff.categories : ['Dashboard']
+    };
+    localStorage.setItem('charvik_user', JSON.stringify(opUser));
+    localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+    if (setUser) setUser(opUser);
+    navigate('/operator/dashboard');
   };
 
   const handleOpenProfile = async (emp: Employee) => {
@@ -1071,6 +1086,18 @@ export const EmployeeManagement: React.FC = () => {
                               >
                                 <Sliders className="w-3.5 h-3.5" />
                                 <span>Categories</span>
+                              </button>
+                            )}
+
+                            {/* Open / Preview Operator Portal */}
+                            {s.role !== 'Super Admin' && (
+                              <button
+                                onClick={() => handleViewAsOperator(s)}
+                                className="px-2 py-1 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 flex items-center gap-1 cursor-pointer"
+                                title={`Open and inspect ${displayName}'s individual operator dashboard`}
+                              >
+                                <Eye className="w-3.5 h-3.5 text-sky-600" />
+                                <span>Portal</span>
                               </button>
                             )}
 
