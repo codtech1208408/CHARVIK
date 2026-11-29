@@ -22,7 +22,9 @@ import {
 } from 'lucide-react';
 import { Modal } from '../components/common/Modal';
 import { useToast } from '../components/common/Toast';
+import { useAuth } from '../context/AuthContext';
 import { api } from '../services/api';
+import { supabase } from '../services/supabase';
 import { auditLogger } from '../services/auditLogger';
 import { PrintButton } from '../components/common/PrintButton';
 import { printSheet } from '../utils/printSheet';
@@ -82,6 +84,7 @@ const INITIAL_FUELING_ENTRIES: FuelingEntry[] = [
 
 export const DailyKilometers: React.FC = () => {
   const { success, error } = useToast();
+  const { user } = useAuth();
 
   // Fueling entries store (persistent in localStorage)
   const [entries, setEntries] = useState<FuelingEntry[]>(() => {
@@ -122,7 +125,30 @@ export const DailyKilometers: React.FC = () => {
     remarks: ''
   });
 
-  // Load buses and routes from API
+  // Route Options (dynamic from API or standard defaults)
+  const routeOptions = useMemo(() => {
+    const list: string[] = [];
+    if (Array.isArray(routes) && routes.length > 0) {
+      routes.forEach((r: any) => {
+        const name = `${r.service_number ? `${r.service_number} - ` : ''}${r.starting_city || ''} -> ${r.ending_city || ''}`.trim();
+        if (name && name !== '->' && !list.includes(name)) list.push(name);
+      });
+    }
+    const defaultList = [
+      'Ponnur -> Hyderabad Airport',
+      '3720 - Chirala -> Hyderabad',
+      '5703 - Visakhapatnam -> Chirala',
+      '2080 - Bengaluru -> Tirupati',
+      '3483 - Tirupati -> Hyderabad',
+      '2044 - Hyderabad -> Vijayawada'
+    ];
+    defaultList.forEach((d) => {
+      if (!list.includes(d)) list.push(d);
+    });
+    return list;
+  }, [routes]);
+
+  // Load buses, routes and cloud-synced fueling entries
   useEffect(() => {
     const loadAuxData = async () => {
       try {
@@ -132,6 +158,29 @@ export const DailyKilometers: React.FC = () => {
         ]);
         if (Array.isArray(busesData)) setBuses(busesData);
         if (Array.isArray(routesData)) setRoutes(routesData);
+
+        // Load remote fueling backup from Supabase application_settings
+        try {
+          const { data: appData } = await supabase
+            .from('application_settings')
+            .select('value')
+            .eq('key', 'cloud_sync_mileage_fueling')
+            .single();
+          if (appData && appData.value) {
+            const remoteEntries = JSON.parse(appData.value);
+            if (Array.isArray(remoteEntries) && remoteEntries.length > 0) {
+              setEntries((prev) => {
+                const map = new Map<string, FuelingEntry>();
+                remoteEntries.forEach((item: FuelingEntry) => map.set(item.id, item));
+                prev.forEach((item: FuelingEntry) => map.set(item.id, item));
+                const merged = Array.from(map.values());
+                merged.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+                return merged;
+              });
+            }
+          }
+        } catch { }
       } catch (err) {
         console.warn('Could not load buses or routes:', err);
       }
@@ -249,16 +298,16 @@ export const DailyKilometers: React.FC = () => {
   // Open Add Modal
   const handleOpenAdd = () => {
     setEditingEntry(null);
-    const defaultBus = buses[0]?.bus_number || buses[0]?.registration_number || 'AR11CD0808';
-    const defaultRoute = routes[0]
-      ? `${routes[0].starting_city} -> ${routes[0].ending_city}`
-      : 'Ponnur -> Hyderabad Airport';
+    const defaultBus = (buses[0]?.bus_number || buses[0]?.registration_number || 'AR11CD0808').split('(')[0].trim();
+    const prevEntry = entries.find((e) => (e.vehicle_number || '').trim().toUpperCase() === defaultBus.toUpperCase());
+    const matchedBus = buses.find((b: any) => (b.bus_number && b.bus_number === defaultBus) || (b.registration_number && b.registration_number === defaultBus));
+    const initialLastKm = prevEntry?.end_trip_km ?? matchedBus?.current_odometer_km ?? '';
 
     setFormData({
       vehicle_number: defaultBus,
       date: new Date().toISOString().split('T')[0],
-      route: defaultRoute,
-      last_fuel_km: '',
+      route: routeOptions[0] || 'Ponnur -> Hyderabad Airport',
+      last_fuel_km: initialLastKm,
       end_trip_km: '',
       fuel_liters: '',
       fuel_cost: '',
@@ -286,57 +335,52 @@ export const DailyKilometers: React.FC = () => {
   };
 
   // Save Record
-  const handleSaveRecord = (e: React.FormEvent) => {
+  const handleSaveRecord = async (e: React.FormEvent) => {
     e.preventDefault();
-    const isUserAdmin = Boolean(
-      user?.role?.toLowerCase()?.includes('admin') ||
-      (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin'))
-    );
 
     if (!formData.vehicle_number?.trim()) {
-      if (!isUserAdmin) {
-        error('Please select a vehicle.');
-        return;
-      }
-      formData.vehicle_number = 'AP16TV1234';
+      error('Please select a vehicle number.');
+      return;
     }
 
-    let last = Number(formData.last_fuel_km);
-    let end = Number(formData.end_trip_km);
-    let liters = Number(formData.fuel_liters);
+    if (!formData.route?.trim()) {
+      error('Please select a route.');
+      return;
+    }
+
+    const last = Number(formData.last_fuel_km);
+    const end = Number(formData.end_trip_km);
+    const liters = Number(formData.fuel_liters);
 
     if (isNaN(last) || last < 0) {
-      if (!isUserAdmin) {
-        error('Please enter valid Last Fuel KM.');
-        return;
-      }
-      last = 0;
+      error('Please enter valid Last Fuel KM (e.g. 10000).');
+      return;
     }
-    if (isNaN(end) || end < last) {
-      if (!isUserAdmin) {
-        error('End Trip KM must be greater than or equal to Last Fuel KM.');
-        return;
-      }
-      end = last;
+    if (isNaN(end) || end <= 0) {
+      error('Please enter valid End Trip KM (e.g. 20000).');
+      return;
+    }
+    if (end < last) {
+      error(`End Trip KM (${end.toLocaleString('en-IN')}) cannot be less than Last Fuel KM (${last.toLocaleString('en-IN')}).`);
+      return;
     }
     if (isNaN(liters) || liters <= 0) {
-      if (!isUserAdmin) {
-        error('Please enter valid Fuel Quantity in liters (greater than 0).');
-        return;
-      }
-      liters = 1;
+      error('Please enter valid Fuel Quantity in liters (greater than 0).');
+      return;
     }
 
     const totalKm = end - last;
     const mileage = parseFloat((totalKm / liters).toFixed(2));
     const cost = Number(formData.fuel_cost) || 0;
 
+    let updatedEntries: FuelingEntry[];
+
     if (editingEntry) {
       const updated: FuelingEntry = {
         ...editingEntry,
         vehicle_number: formData.vehicle_number.trim(),
         date: formData.date,
-        route: formData.route || 'General Fleet Route',
+        route: formData.route,
         last_fuel_km: last,
         end_trip_km: end,
         total_km: totalKm,
@@ -346,9 +390,10 @@ export const DailyKilometers: React.FC = () => {
         station: formData.station.trim() || undefined,
         remarks: formData.remarks.trim() || undefined
       };
-      setEntries(entries.map((item) => (item.id === editingEntry.id ? updated : item)));
+      updatedEntries = entries.map((item) => (item.id === editingEntry.id ? updated : item));
+      setEntries(updatedEntries);
       auditLogger.log({
-        user: 'Admin',
+        user: user?.full_name || 'Admin',
         module: 'Mileage & Fueling',
         action_type: 'Data Update',
         description: `Updated fueling entry for vehicle ${updated.vehicle_number} (${totalKm} KM, ${liters} L, ${mileage} KM/L)`
@@ -359,7 +404,7 @@ export const DailyKilometers: React.FC = () => {
         id: `fuel-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
         vehicle_number: formData.vehicle_number.trim(),
         date: formData.date,
-        route: formData.route || 'General Fleet Route',
+        route: formData.route,
         last_fuel_km: last,
         end_trip_km: end,
         total_km: totalKm,
@@ -370,25 +415,64 @@ export const DailyKilometers: React.FC = () => {
         remarks: formData.remarks.trim() || undefined,
         created_at: new Date().toISOString()
       };
-      setEntries([newEntry, ...entries]);
+      updatedEntries = [newEntry, ...entries];
+      setEntries(updatedEntries);
       auditLogger.log({
-        user: 'Admin',
+        user: user?.full_name || 'Admin',
         module: 'Mileage & Fueling',
         action_type: 'Data Update',
         description: `Logged new fueling for ${newEntry.vehicle_number}: ${liters}L pumped, ${totalKm} KM, mileage: ${mileage} KM/L`
       });
-      success(`Logged fueling record for ${newEntry.vehicle_number} (Mileage: ${mileage} KM/L)!`);
+      success(`Logged fueling for ${newEntry.vehicle_number} (${totalKm} KM, Mileage: ${mileage} KM/L)!`);
     }
 
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedEntries));
+    } catch { }
+
+    try {
+      supabase.from('application_settings').upsert({
+        key: 'cloud_sync_mileage_fueling',
+        value: JSON.stringify(updatedEntries.slice(0, 200)),
+        description: 'Cloud backup for mileage & fueling records',
+        updated_at: new Date().toISOString()
+      }).catch(() => { });
+    } catch { }
+
+    try {
+      const targetVeh = formData.vehicle_number.trim();
+      const matchedBus = buses.find((b: any) =>
+        (b.bus_number && b.bus_number.toUpperCase() === targetVeh.toUpperCase()) ||
+        (b.registration_number && b.registration_number.toUpperCase() === targetVeh.toUpperCase())
+      );
+      if (matchedBus && end > 0) {
+        api.updateBus(matchedBus.id, { current_odometer_km: end }).catch(() => { });
+        window.dispatchEvent(new CustomEvent('charvik_bus_km_updated', {
+          detail: { bus_id: matchedBus.id, vehicle_number: targetVeh, km: end }
+        }));
+      }
+    } catch { }
+
     setIsModalOpen(false);
+    setEditingEntry(null);
   };
 
   // Delete Record
   const handleDeleteRecord = (id: string, veh: string) => {
     if (window.confirm(`Are you sure you want to delete this fueling entry for ${veh}?`)) {
-      setEntries(entries.filter((e) => e.id !== id));
+      const updated = entries.filter((e) => e.id !== id);
+      setEntries(updated);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+        supabase.from('application_settings').upsert({
+          key: 'cloud_sync_mileage_fueling',
+          value: JSON.stringify(updated.slice(0, 200)),
+          description: 'Cloud backup for mileage & fueling records',
+          updated_at: new Date().toISOString()
+        }).catch(() => { });
+      } catch { }
       auditLogger.log({
-        user: 'Admin',
+        user: user?.full_name || 'Admin',
         module: 'Mileage & Fueling',
         action_type: 'Data Update',
         description: `Deleted fueling entry for ${veh}`
@@ -929,12 +1013,14 @@ export const DailyKilometers: React.FC = () => {
                     options={busSearchOptions}
                     value={(formData.vehicle_number || '').split('(')[0].trim()}
                     onChange={(veh) => {
-                      const matched = buses.find((b: any) => (b.bus_number && b.bus_number === veh) || (b.registration_number && b.registration_number === veh));
-                      const km = matched?.current_odometer_km || '';
+                      const cleanVeh = (veh || '').split('(')[0].trim();
+                      const prevEntry = entries.find((e) => (e.vehicle_number || '').trim().toUpperCase() === cleanVeh.toUpperCase());
+                      const matched = buses.find((b: any) => (b.bus_number && b.bus_number === cleanVeh) || (b.registration_number && b.registration_number === cleanVeh));
+                      const km = prevEntry?.end_trip_km ?? matched?.current_odometer_km ?? '';
                       setFormData((prev) => ({
                         ...prev,
-                        vehicle_number: veh,
-                        last_fuel_km: (!prev.last_fuel_km || prev.last_fuel_km === '' || prev.last_fuel_km === 0) ? km : prev.last_fuel_km
+                        vehicle_number: cleanVeh,
+                        last_fuel_km: km !== undefined && km !== null && km !== '' ? km : prev.last_fuel_km
                       }));
                     }}
                     allowCustom={true}
@@ -968,24 +1054,12 @@ export const DailyKilometers: React.FC = () => {
                   onChange={(e) => setFormData((prev) => ({ ...prev, route: e.target.value }))}
                   className="w-full text-sm px-4 py-3 rounded-2xl border border-blue-200 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer shadow-2xs"
                 >
-                  <option value="">Select route</option>
-                  {routes.length > 0 ? (
-                    routes.map((r: any) => {
-                      const label = `${r.service_number ? `${r.service_number} - ` : ''}${r.starting_city} -> ${r.ending_city}`;
-                      return (
-                        <option key={r.id} value={label}>
-                          {label}
-                        </option>
-                      );
-                    })
-                  ) : (
-                    <>
-                      <option value="Ponnur → Hyderabad Airport">Ponnur → Hyderabad Airport</option>
-                      <option value="3720 - Chirala → Hyderabad">3720 - Chirala → Hyderabad</option>
-                      <option value="5703 - Visakhapatnam → Chirala">5703 - Visakhapatnam → Chirala</option>
-                      <option value="Full Trip - Ponnur → Hyderabad Airport">Full Trip - Ponnur → Hyderabad Airport</option>
-                    </>
-                  )}
+                  <option value="">-- Select Route --</option>
+                  {routeOptions.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
                 </select>
               </div>
 
