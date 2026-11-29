@@ -2584,8 +2584,9 @@ export const VyshnaviTravels: React.FC = () => {
                 <thead>
                   <tr className="bg-slate-100/90 border-b border-slate-200 text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                     <th className="py-2.5 px-3 w-14 text-center">S. No.</th>
-                    <th className="py-2.5 px-3 min-w-[260px]">Particulars (Service Details &amp; Period) *</th>
-                    <th className="py-2.5 px-3 w-44 text-right">Amount (₹) *</th>
+                    <th className="py-2.5 px-3 min-w-[240px]">Particulars (Service Details &amp; Period) *</th>
+                    <th className="py-2.5 px-3 w-28 text-center">Staff Count</th>
+                    <th className="py-2.5 px-3 w-36 text-right">Amount (₹) *</th>
                     <th className="py-2.5 px-3 w-12 text-center"></th>
                   </tr>
                 </thead>
@@ -2601,6 +2602,16 @@ export const VyshnaviTravels: React.FC = () => {
                           onChange={(e) => handleUpdateServiceRow(idx, 'description', e.target.value)}
                           placeholder="Enter particulars (e.g. Route dropping/pickup services, driver salary, dates/period...)"
                           className="w-full px-3 py-2 bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 leading-relaxed resize-y"
+                        />
+                      </td>
+                      <td className="py-2.5 px-3 text-center align-top pt-3">
+                        <input
+                          type="number"
+                          min="1"
+                          required
+                          value={item.staff_count ?? 1}
+                          onChange={(e) => handleUpdateServiceRow(idx, 'staff_count', parseInt(e.target.value) || 1)}
+                          className="w-16 px-2 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-bold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
                         />
                       </td>
                       <td className="py-2.5 px-3 text-right align-top pt-3">
@@ -2633,6 +2644,9 @@ export const VyshnaviTravels: React.FC = () => {
                   <tr className="bg-slate-50/80 font-black text-xs border-t border-slate-200">
                     <td colSpan={2} className="py-3 px-3 text-right uppercase tracking-wider text-slate-700">
                       Total:
+                    </td>
+                    <td className="py-3 px-3 text-center text-blue-900 font-black">
+                      {calculatedTotalStaff} Staff
                     </td>
                     <td className="py-3 px-3 text-right text-[#142B4A] text-sm font-black">
                       ₹{calculatedTotalAmount.toLocaleString('en-IN')}
