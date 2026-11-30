@@ -69,9 +69,19 @@ export const EmployeeManagement: React.FC = () => {
   const isOperatorDashboard = location.pathname.startsWith('/operator') || location.pathname.startsWith('/supporter') || !isAdmin;
 
   // Main Page View Mode: Biodata Directory vs Staff Login Accounts
-  const [pageView, setPageView] = useState<'biodata' | 'staff-accounts'>(
-    isOperatorDashboard ? 'staff-accounts' : 'biodata'
-  );
+  const [pageView, setPageView] = useState<'biodata' | 'staff-accounts'>(() => {
+    if (isOperatorDashboard) return 'staff-accounts';
+    if (typeof window !== 'undefined' && (window.location.search.includes('tab=operators') || window.location.search.includes('tab=operator'))) {
+      return 'staff-accounts';
+    }
+    return 'biodata';
+  });
+
+  useEffect(() => {
+    if (location.search.includes('tab=operators') || location.search.includes('tab=operator')) {
+      setPageView('staff-accounts');
+    }
+  }, [location.search]);
 
   // Staff Login Credentials State
   const [staffCredentials, setStaffCredentials] = useState<any[]>([]);
@@ -422,7 +432,11 @@ export const EmployeeManagement: React.FC = () => {
       setNewStaffUsername('');
       setNewStaffPassword('');
       setNewStaffCategories([...allSelectableItems]);
-      loadStaffCredentials();
+      await loadStaffCredentials();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('charvik_tabs_updated'));
+        window.dispatchEvent(new Event('storage'));
+      }
     } catch (err: any) {
       error(err.message || 'Failed to create account');
     } finally {

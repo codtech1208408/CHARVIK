@@ -1895,19 +1895,58 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         const allCategoryNames = getAllCategoryAndSubItemNames();
         const credsMap = new Map<string, any>();
 
-        // Load deleted accounts blacklist so deleted accounts are never resurrected
+        // Load deleted accounts blacklist so old deleted mock records are not resurrected
         const deletedSet = new Set<string>();
         try {
           const rawDel = localStorage.getItem('charvik_deleted_staff_credentials');
           if (rawDel) {
             const parsedDel = JSON.parse(rawDel);
-            if (Array.isArray(parsedDel)) parsedDel.forEach((d) => deletedSet.add(String(d).toLowerCase()));
+            if (Array.isArray(parsedDel)) {
+              parsedDel.forEach((d) => {
+                const s = String(d).trim().toLowerCase();
+                if (s !== 'admin@charvik.com' && s !== '9505151527') {
+                  deletedSet.add(s);
+                }
+              });
+            }
           }
           const { data: cloudDel } = await supabase.from('application_settings').select('value').eq('key', 'deleted_staff_credentials').single();
           if (cloudDel && cloudDel.value) {
             const parsedDel = JSON.parse(cloudDel.value);
-            if (Array.isArray(parsedDel)) parsedDel.forEach((d) => deletedSet.add(String(d).toLowerCase()));
+            if (Array.isArray(parsedDel)) {
+              parsedDel.forEach((d) => {
+                const s = String(d).trim().toLowerCase();
+                if (s !== 'admin@charvik.com' && s !== '9505151527') {
+                  deletedSet.add(s);
+                }
+              });
+            }
           }
+        } catch { }
+
+        // NEVER blacklist any account that is actively present in Supabase cloud_sync_staff_credentials or administrators
+        try {
+          const { data: cloudCreds } = await supabase.from('application_settings').select('value').eq('key', 'cloud_sync_staff_credentials').single();
+          if (cloudCreds && cloudCreds.value) {
+            const parsed = JSON.parse(cloudCreds.value);
+            if (Array.isArray(parsed)) {
+              parsed.forEach((ac: any) => {
+                if (ac.id) deletedSet.delete(String(ac.id).toLowerCase());
+                if (ac.email_or_username) deletedSet.delete(String(ac.email_or_username).toLowerCase().trim());
+                if (ac.phone_number) deletedSet.delete(String(ac.phone_number).toLowerCase().trim());
+              });
+            }
+          }
+          const { data: admins } = await supabase.from('administrators').select('id, email_or_username, phone_number');
+          if (admins && admins.length > 0) {
+            admins.forEach((ad: any) => {
+              if (ad.id) deletedSet.delete(String(ad.id).toLowerCase());
+              if (ad.email_or_username) deletedSet.delete(String(ad.email_or_username).toLowerCase().trim());
+              if (ad.phone_number) deletedSet.delete(String(ad.phone_number).toLowerCase().trim());
+            });
+          }
+          // Clean localStorage blacklist in the browser
+          localStorage.setItem('charvik_deleted_staff_credentials', JSON.stringify(Array.from(deletedSet)));
         } catch { }
 
         const addCred = (c: any) => {
@@ -1918,10 +1957,10 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           const lookupKey = emailKey || phoneKey || idKey;
           if (!lookupKey) return;
 
-          if (deletedSet.has(idKey.toLowerCase()) || (emailKey && deletedSet.has(emailKey)) || (phoneKey && deletedSet.has(phoneKey))) {
+          if (emailKey === 'supporter@charvik.com' || c.name === 'Support Staff Member') {
             return;
           }
-          if (emailKey === 'supporter@charvik.com' || c.name === 'Support Staff Member') {
+          if (deletedSet.has(idKey.toLowerCase())) {
             return;
           }
 
@@ -1993,13 +2032,16 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           }
         } catch { }
 
-        // Extract unique accounts
+        // Extract unique accounts without duplicates
         const uniqueCreds: any[] = [];
         const seenIds = new Set<string>();
+        const seenEmails = new Set<string>();
         for (const account of credsMap.values()) {
           const idStr = String(account.id);
-          if (!seenIds.has(idStr)) {
+          const emailStr = String(account.email_or_username || account.phone_number || '').trim().toLowerCase();
+          if (!seenIds.has(idStr) && (!emailStr || !seenEmails.has(emailStr))) {
             seenIds.add(idStr);
+            if (emailStr) seenEmails.add(emailStr);
             uniqueCreds.push(account);
           }
         }
@@ -2074,6 +2116,20 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           }
           if (rec.phone_number) {
             localStorage.setItem(`charvik_custom_pwd_${rec.phone_number}`, passwordVal);
+          }
+
+          // Un-blacklist this account if previously deleted
+          const rawDel = localStorage.getItem('charvik_deleted_staff_credentials');
+          if (rawDel) {
+            const listDel = JSON.parse(rawDel);
+            if (Array.isArray(listDel)) {
+              const cleaned = listDel.filter(
+                (d) => String(d).toLowerCase() !== String(rec.email_or_username).toLowerCase() &&
+                       String(d).toLowerCase() !== String(rec.phone_number).toLowerCase() &&
+                       String(d) !== String(rec.id)
+              );
+              localStorage.setItem('charvik_deleted_staff_credentials', JSON.stringify(cleaned));
+            }
           }
         } catch { }
 
@@ -2208,7 +2264,6 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             try { delList = JSON.parse(rawDel); } catch { }
           }
           if (staffId && !delList.includes(String(staffId))) delList.push(String(staffId));
-          if (targetEmail && !delList.includes(targetEmail)) delList.push(targetEmail);
           localStorage.setItem('charvik_deleted_staff_credentials', JSON.stringify(delList));
 
           await supabase.from('application_settings').upsert({
