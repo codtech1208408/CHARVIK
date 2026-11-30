@@ -654,38 +654,40 @@ export const EmployeeManagement: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top View Mode Switcher (Staff Directory vs Staff Accounts) */}
-      <div className="flex border-b border-slate-200">
-        <button
-          onClick={() => setPageView('biodata')}
-          className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'biodata'
-            ? 'border-blue-600 text-blue-600'
-            : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-        >
-          <Users className="w-4 h-4" />
-          <span>Staff Biodata Directory</span>
-          <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">
-            {employees.length}
-          </span>
-        </button>
+      {/* Top View Mode Switcher: Hidden in Captain & Manager Registration tab (only Captain & Manager registration shown) */}
+      {!isCaptainManagerPage && (
+        <div className="flex border-b border-slate-200">
+          <button
+            onClick={() => setPageView('biodata')}
+            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'biodata'
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Staff Biodata Directory</span>
+            <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">
+              {employees.length}
+            </span>
+          </button>
 
-        <button
-          onClick={() => setPageView('staff-accounts')}
-          className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'staff-accounts'
-            ? 'border-blue-600 text-blue-600'
-            : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-        >
-          <Key className="w-4 h-4" />
-          <span>{isCaptainManagerPage ? 'Captain & Manager Registration' : isOperatorDashboard ? 'Employee Registration' : 'Operator Accounts'}</span>
-          <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
-            {staffCredentials.length}
-          </span>
-        </button>
-      </div>
+          <button
+            onClick={() => setPageView('staff-accounts')}
+            className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'staff-accounts'
+              ? 'border-blue-600 text-blue-600'
+              : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+          >
+            <Key className="w-4 h-4" />
+            <span>{isOperatorDashboard ? 'Employee Registration' : 'Operator Accounts'}</span>
+            <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
+              {staffCredentials.length}
+            </span>
+          </button>
+        </div>
+      )}
 
-      {pageView === 'biodata' ? (
+      {(!isCaptainManagerPage && pageView === 'biodata') ? (
         <>
           {/* Header with Luxury Coach Banner */}
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0747A6] via-[#0D6EFD] to-[#0099FF] p-6 text-white shadow-lg shadow-blue-500/20 flex flex-col md:flex-row md:items-center justify-between gap-5">
@@ -930,13 +932,15 @@ export const EmployeeManagement: React.FC = () => {
             </div>
 
             <div className="flex items-center space-x-2">
-              <button
-                onClick={() => setPageView('biodata')}
-                className="inline-flex items-center px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-sm gap-1.5 cursor-pointer border border-slate-200"
-              >
-                <ArrowLeft className="w-4 h-4 text-blue-600" />
-                <span>Back to Directory</span>
-              </button>
+              {!isCaptainManagerPage && (
+                <button
+                  onClick={() => setPageView('biodata')}
+                  className="inline-flex items-center px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-sm gap-1.5 cursor-pointer border border-slate-200"
+                >
+                  <ArrowLeft className="w-4 h-4 text-blue-600" />
+                  <span>Back to Directory</span>
+                </button>
+              )}
               <button
                 onClick={() => {
                   setNewStaffRole((isCaptainManagerPage || isOperatorDashboard) ? 'Captain' : 'Operator');
