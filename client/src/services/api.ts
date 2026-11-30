@@ -27,6 +27,7 @@ import {
   BASE_DONATIONS,
   BASE_WEBSITE_INQUIRIES,
   BASE_WEBSITE_BANNERS,
+  BASE_WEBSITE_SERVICES,
   type DailyMaintenanceRecord,
   type VehicleMaintenanceJobCardRecord,
   type VehicleComplaintItem,
@@ -395,6 +396,7 @@ async function handleFallbackTableCrud(
         else if (tableKey === 'donations') localList = [...BASE_DONATIONS];
         else if (tableKey === 'website_inquiries') localList = [...BASE_WEBSITE_INQUIRIES];
         else if (tableKey === 'banners' || tableKey === 'website_banners') localList = [...BASE_WEBSITE_BANNERS];
+        else if (tableKey === 'services' || tableKey === 'website_services') localList = [...BASE_WEBSITE_SERVICES];
 
         if (localList.length > 0) {
           setLocalCollection(tableKey, localList);
@@ -2293,6 +2295,21 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     return handleFallbackTableCrud('banners', 'website_banners', path, method, body, params, {
       idGenerator: () => Date.now(),
       enrich: (items: any[]) => items.sort((a, b) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0))
+    }) as any;
+  }
+
+  // 17H-5. WEBSITE SERVICES FALLBACK
+  if (path === '/website-services' || path.startsWith('/website-services/')) {
+    return handleFallbackTableCrud('website_services', 'website_services', path, method, body, params, {
+      idGenerator: () => Date.now(),
+      enrich: (items: any[]) => items
+        .map(s => ({
+          ...s,
+          features: Array.isArray(s.features)
+            ? s.features
+            : (typeof s.features === 'string' ? JSON.parse(s.features || '[]') : [])
+        }))
+        .sort((a, b) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0))
     }) as any;
   }
 
@@ -4961,6 +4978,12 @@ export const api = {
   createBanner: (data: any) => request<any>('/banners', { method: 'POST', body: JSON.stringify(data) }),
   updateBanner: (id: string | number, data: any) => request<any>(`/banners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteBanner: (id: string | number) => request<any>(`/banners/${id}`, { method: 'DELETE' }),
+
+  // Website Services Management
+  getServices: () => request<any[]>('/website-services'),
+  createService: (data: any) => request<any>('/website-services', { method: 'POST', body: JSON.stringify(data) }),
+  updateService: (id: string | number, data: any) => request<any>(`/website-services/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteService: (id: string | number) => request<any>(`/website-services/${id}`, { method: 'DELETE' }),
 
   // File Upload
   uploadFile: async (file: File) => {

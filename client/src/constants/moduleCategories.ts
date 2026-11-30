@@ -23,7 +23,8 @@ import {
   Coins,
   HandCoins,
   CalendarPlus,
-  Image as ImageIcon
+  Image as ImageIcon,
+  Sparkles
 } from 'lucide-react';
 
 export interface NavSubItem {
@@ -242,6 +243,17 @@ export const BASE_ADMIN_NAV_ITEMS: NavItemLeaf[] = [
     activeGradient: 'bg-gradient-to-r from-sky-500 to-blue-600',
     activeRoutes: ['/admin/banners', '/admin/banner-management'],
     description: 'Promotional homepage banners, auto-slider images & redirect links'
+  },
+  {
+    id: 'website_services',
+    label: 'Website Services',
+    name: 'Website Services',
+    route: '/admin/services',
+    icon: Sparkles,
+    iconColor: 'text-amber-400',
+    activeGradient: 'bg-gradient-to-r from-amber-500 to-orange-600',
+    activeRoutes: ['/admin/services', '/admin/service-management'],
+    description: 'Public offerings, multimodal travel, cargo, manpower & breakdown services'
   },
   {
     id: 'chandrika_finance',
@@ -508,6 +520,10 @@ export const mapCategoryToCurrentTab = (name: string): string => {
 
   if (lower.includes('banner')) {
     return 'Website Banners';
+  }
+
+  if (lower.includes('website service')) {
+    return 'Website Services';
   }
 
   if (lower.includes('donation')) {

@@ -461,6 +461,28 @@ export function initDatabase() {
 
     CREATE INDEX IF NOT EXISTS idx_banners_order ON website_banners(display_order);
 
+    -- Website Services Table
+    CREATE TABLE IF NOT EXISTS website_services (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      service_slug TEXT,
+      title TEXT NOT NULL,
+      subtitle TEXT,
+      tagline TEXT,
+      desc TEXT,
+      image TEXT,
+      icon TEXT DEFAULT 'Plane',
+      badge_color TEXT DEFAULT 'bg-blue-50 text-blue-700 border-blue-200',
+      features TEXT,
+      whatsapp_msg TEXT,
+      display_order INTEGER DEFAULT 0,
+      is_active INTEGER DEFAULT 1,
+      is_archived INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_services_order ON website_services(display_order);
+
     -- Indexes for high-performance filtering & search
     CREATE INDEX IF NOT EXISTS idx_buses_bus_number ON buses(bus_number);
     CREATE INDEX IF NOT EXISTS idx_buses_status ON buses(operational_status);

@@ -5823,6 +5823,109 @@ app.delete('/api/banners/:id', (req: Request, res: Response) => {
   }
 });
 
+// ================= WEBSITE SERVICES =================
+app.get('/api/website-services', (req: Request, res: Response) => {
+  try {
+    const list = db.prepare('SELECT * FROM website_services WHERE is_archived = 0 ORDER BY display_order ASC, id ASC').all();
+    const parsed = (list as any[]).map((s) => ({
+      ...s,
+      features: typeof s.features === 'string' ? JSON.parse(s.features || '[]') : (s.features || [])
+    }));
+    return res.json(parsed);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/website-services', (req: Request, res: Response) => {
+  try {
+    const { service_slug, title, subtitle, tagline, desc, image, icon, badge_color, features, whatsapp_msg, display_order, is_active } = req.body;
+    if (!title) {
+      return res.status(400).json({ error: 'Title is required' });
+    }
+    const info = db.prepare(`
+      INSERT INTO website_services (service_slug, title, subtitle, tagline, desc, image, icon, badge_color, features, whatsapp_msg, display_order, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      service_slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      title,
+      subtitle || '',
+      tagline || '',
+      desc || '',
+      image || '',
+      icon || 'Plane',
+      badge_color || 'bg-blue-50 text-blue-700 border-blue-200',
+      JSON.stringify(Array.isArray(features) ? features : []),
+      whatsapp_msg || `Hello Charvik, I would like to inquire about ${title}.`,
+      Number(display_order) || 0,
+      is_active !== undefined ? (is_active ? 1 : 0) : 1
+    );
+    const created = db.prepare('SELECT * FROM website_services WHERE id = ?').get(info.lastInsertRowid) as any;
+    if (created && typeof created.features === 'string') {
+      created.features = JSON.parse(created.features || '[]');
+    }
+    return res.status(201).json(created);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/website-services/:id', (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { service_slug, title, subtitle, tagline, desc, image, icon, badge_color, features, whatsapp_msg, display_order, is_active } = req.body;
+    db.prepare(`
+      UPDATE website_services
+      SET service_slug = COALESCE(?, service_slug),
+          title = COALESCE(?, title),
+          subtitle = COALESCE(?, subtitle),
+          tagline = COALESCE(?, tagline),
+          desc = COALESCE(?, desc),
+          image = COALESCE(?, image),
+          icon = COALESCE(?, icon),
+          badge_color = COALESCE(?, badge_color),
+          features = CASE WHEN ? IS NOT NULL THEN ? ELSE features END,
+          whatsapp_msg = COALESCE(?, whatsapp_msg),
+          display_order = COALESCE(?, display_order),
+          is_active = COALESCE(?, is_active),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(
+      service_slug,
+      title,
+      subtitle,
+      tagline,
+      desc,
+      image,
+      icon,
+      badge_color,
+      features !== undefined ? 'yes' : null,
+      features !== undefined ? JSON.stringify(Array.isArray(features) ? features : []) : null,
+      whatsapp_msg,
+      display_order !== undefined ? Number(display_order) : null,
+      is_active !== undefined ? (is_active ? 1 : 0) : null,
+      id
+    );
+    const updated = db.prepare('SELECT * FROM website_services WHERE id = ?').get(id) as any;
+    if (updated && typeof updated.features === 'string') {
+      updated.features = JSON.parse(updated.features || '[]');
+    }
+    return res.json(updated);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/website-services/:id', (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    db.prepare('UPDATE website_services SET is_archived = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(id);
+    return res.json({ success: true, message: 'Service deleted' });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // ================= SETTINGS & AUDIT LOGS =================
 app.get('/api/settings', (req: Request, res: Response) => {
   const settings = db.prepare('SELECT * FROM application_settings').all();

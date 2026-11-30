@@ -55,6 +55,7 @@ import { ServicePartners } from './pages/ServicePartners';
 import { BusRating } from './pages/BusRating';
 import { LetterPad } from './pages/LetterPad';
 import { BannerManagement } from './pages/BannerManagement';
+import { ServiceManagement } from './pages/ServiceManagement';
 
 export function App() {
   // Global automatic sanitizer: purges all dummy / seed mock records across all tabs
@@ -434,6 +435,9 @@ export function App() {
               <Route path="banners" element={<BannerManagement />} />
               <Route path="banner-management" element={<Navigate to="/admin/banners" replace />} />
               <Route path="website-banners" element={<Navigate to="/admin/banners" replace />} />
+              <Route path="services" element={<ServiceManagement />} />
+              <Route path="service-management" element={<Navigate to="/admin/services" replace />} />
+              <Route path="website-services" element={<Navigate to="/admin/services" replace />} />
               <Route path="donations" element={<DonationManagement />} />
               <Route path="donation" element={<Navigate to="/admin/donations" replace />} />
               <Route path="chandrika-finance" element={<ChandrikaFinance />} />

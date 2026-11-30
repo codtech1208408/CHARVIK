@@ -24,8 +24,21 @@ import {
   Star
 } from 'lucide-react';
 
+const HOME_ICON_MAP: Record<string, any> = {
+  Plane,
+  Truck,
+  Users,
+  Star,
+  Wrench,
+  Bus,
+  ShieldCheck,
+  Clock,
+  MapPin,
+  Sparkles
+};
+
 export const Home: React.FC = () => {
-  const coreServices = [
+  const [coreServices, setCoreServices] = React.useState<any[]>([
     {
       title: 'Travel Services',
       desc: 'Train, bus, flight tickets, outstation cabs, tour packages & holiday planning across India.',
@@ -56,7 +69,7 @@ export const Home: React.FC = () => {
       icon: Wrench,
       link: '/services#breakdown-support',
     },
-  ];
+  ]);
 
   const whyChooseUs = [
     {
@@ -106,12 +119,41 @@ export const Home: React.FC = () => {
     };
 
     fetchBanners();
+
+    const fetchServices = async () => {
+      try {
+        const data = await api.getServices();
+        if (isMounted && Array.isArray(data) && data.length > 0) {
+          const activeOnly = data
+            .filter((s: any) => s && s.is_active !== 0 && s.is_active !== false)
+            .sort((a: any, b: any) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0))
+            .map((s: any) => ({
+              title: s.title,
+              desc: s.desc || s.subtitle || '',
+              icon: (s.icon && HOME_ICON_MAP[s.icon]) || Sparkles,
+              link: `/services#${s.service_slug || s.id}`
+            }));
+          if (activeOnly.length > 0) {
+            setCoreServices(activeOnly);
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to load dynamic services on home:', e);
+      }
+    };
+
+    fetchServices();
+
     window.addEventListener('charvik_banners_updated', fetchBanners);
+    window.addEventListener('charvik_services_updated', fetchServices);
     window.addEventListener('storage', fetchBanners);
+    window.addEventListener('storage', fetchServices);
     return () => {
       isMounted = false;
       window.removeEventListener('charvik_banners_updated', fetchBanners);
+      window.removeEventListener('charvik_services_updated', fetchServices);
       window.removeEventListener('storage', fetchBanners);
+      window.removeEventListener('storage', fetchServices);
     };
   }, []);
 

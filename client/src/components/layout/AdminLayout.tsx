@@ -146,6 +146,7 @@ export const AdminLayout: React.FC = () => {
     if (p.includes('/earnings')) return 'Earnings';
     if (p.includes('/inquiries')) return 'Website Inquiries';
     if (p.includes('/banners')) return 'Website Banners';
+    if (p.includes('/admin/services') || p.includes('/admin/service-management')) return 'Website Services';
     if (p.includes('/donations') || p.includes('/donation')) return 'Donations';
     if (p.includes('/chandrika-finance') || p.includes('/finance')) return 'Chandrika Finance';
     if (p.includes('/maintenance-schedule')) return 'Maintenance Schedule';
