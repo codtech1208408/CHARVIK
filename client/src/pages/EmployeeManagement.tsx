@@ -961,49 +961,6 @@ export const EmployeeManagement: React.FC = () => {
             </div>
           </div>
 
-          {/* Quick Info Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 bg-blue-50/70 border border-blue-200 rounded-xl flex items-start gap-3">
-              <div className="p-2 bg-blue-100 text-blue-700 rounded-lg shrink-0">
-                <Lock className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-blue-900">Admin Synchronization</h4>
-                <p className="text-[11px] text-blue-700 mt-0.5">
-                  All categories and data changes created by Admin are immediately visible to Operators and Employees in real-time.
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 bg-purple-50/70 border border-purple-200 rounded-xl flex items-start gap-3">
-              <div className="p-2 bg-purple-100 text-purple-700 rounded-lg shrink-0">
-                <Users className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-purple-900">
-                  {isCaptainManagerPage || isOperatorDashboard ? 'Captain & Manager Logins' : 'Operator Hierarchy'}
-                </h4>
-                <p className="text-[11px] text-purple-700 mt-0.5">
-                  {isCaptainManagerPage || isOperatorDashboard
-                    ? 'Employees log in via Username/Email + Password. Only categories chosen during creation appear on their dashboard.'
-                    : 'Admin creates Operator accounts. Once logged into the Operator Dashboard, Operators register Captain and Manager employee accounts.'}
-                </p>
-              </div>
-            </div>
-
-            <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-start gap-3">
-              <div className="p-2 bg-emerald-100 text-emerald-700 rounded-lg shrink-0">
-                <Key className="w-4 h-4" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-emerald-900">Operator Dashboard</h4>
-                <p className="text-[11px] text-emerald-700 mt-0.5">
-                  Operators can register employees, manage trips, vehicle maintenance, and access permitted admin modules.
-                </p>
-              </div>
-            </div>
-          </div>
-
           {/* Staff Accounts Table */}
           <div id="staff-accounts-table-wrap" className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-100 flex items-center justify-between">
