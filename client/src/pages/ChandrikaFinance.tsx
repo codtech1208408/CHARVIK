@@ -405,29 +405,112 @@ export const ChandrikaFinance: React.FC = () => {
     } catch { }
   }, [customers]);
 
-  const [customerCount, setCustomerCount] = useState<number>(() => {
-    return Math.max(48, customers.length + 45);
-  });
+  const customerCount = customers.length;
 
-  // Core Financial Aggregates (matching the user's exact balance values)
-  const [totalInvestment, setTotalInvestment] = useState(5000000);
-  const [totalLoanGiven, setTotalLoanGiven] = useState(3250000);
-  const [totalPrincipalReceived, setTotalPrincipalReceived] = useState(800000);
-  const [totalInterestReceived, setTotalInterestReceived] = useState(325000);
-  const [todayCollection, setTodayCollection] = useState(85000);
-  const [thisMonthCollection, setThisMonthCollection] = useState(1240000);
-  const [thisMonthInterest, setThisMonthInterest] = useState(210000);
+  // Core Financial Aggregates (Dynamically computed from actual customer & transaction records)
+  const totalLoanGiven = useMemo(() => {
+    return customers.reduce((sum, c) => sum + (Number(c.loanAmount) || 0), 0);
+  }, [customers]);
 
-  // Dynamic Outstanding calculation (updates automatically each month with accrued interest according to interest percentage)
-  const totalDynamicOutstanding = useMemo(() => {
-    const custSum = customers.reduce((sum, c) => {
+  const totalPrincipalReceived = useMemo(() => {
+    return customers.reduce((sum, c) => {
       const f = computeCustomerFinancials(c, transactions);
-      return sum + f.totalOutstanding;
+      return sum + (f.principalPaid || 0);
     }, 0);
-    return Math.max(custSum, totalLoanGiven - totalPrincipalReceived);
-  }, [customers, transactions, totalLoanGiven, totalPrincipalReceived]);
+  }, [customers, transactions]);
 
-  const totalOutstanding = totalDynamicOutstanding;
+  const totalInterestReceived = useMemo(() => {
+    return customers.reduce((sum, c) => {
+      const f = computeCustomerFinancials(c, transactions);
+      return sum + (f.interestPaid || 0);
+    }, 0);
+  }, [customers, transactions]);
+
+  const totalOutstanding = useMemo(() => {
+    return customers.reduce((sum, c) => {
+      const f = computeCustomerFinancials(c, transactions);
+      return sum + (f.totalOutstanding || 0);
+    }, 0);
+  }, [customers, transactions]);
+
+  const totalInvestment = useMemo(() => {
+    return totalLoanGiven;
+  }, [totalLoanGiven]);
+
+  const todayStr = useMemo(() => {
+    const today = new Date();
+    return today.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }, []);
+
+  const todayCollection = useMemo(() => {
+    return transactions
+      .filter((t) => t.type.includes('Collection') && t.date === todayStr)
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  }, [transactions, todayStr]);
+
+  const thisMonthStr = useMemo(() => {
+    const today = new Date();
+    return today.toLocaleString('en-US', { month: 'short' });
+  }, []);
+
+  const thisMonthCollection = useMemo(() => {
+    return transactions
+      .filter((t) => t.type.includes('Collection') && t.date.includes(thisMonthStr))
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  }, [transactions, thisMonthStr]);
+
+  const thisMonthInterest = useMemo(() => {
+    return transactions
+      .filter((t) => t.type.includes('Interest') && t.date.includes(thisMonthStr))
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+  }, [transactions, thisMonthStr]);
+
+  const monthlyTrendData = useMemo(() => {
+    const months: { month: string; isCurrent: boolean; total: number }[] = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const mShort = d.toLocaleString('en-US', { month: 'short' });
+      months.push({
+        month: mShort,
+        isCurrent: i === 0,
+        total: 0
+      });
+    }
+
+    for (const t of transactions) {
+      if (t.type && t.type.includes('Collection')) {
+        const amt = Number(t.amount) || 0;
+        for (const m of months) {
+          if (t.date && t.date.includes(m.month)) {
+            m.total += amt;
+            break;
+          }
+        }
+      }
+    }
+
+    const maxVal = Math.max(...months.map((m) => m.total), 100000);
+    return months.map((m) => {
+      const pct = m.total > 0 ? Math.min(100, Math.max(8, Math.round((m.total / maxVal) * 90))) : 0;
+      let valStr = '0';
+      if (m.total >= 100000) {
+        valStr = `${(m.total / 100000).toFixed(1).replace('.0', '')}L`;
+      } else if (m.total >= 1000) {
+        valStr = `${Math.round(m.total / 1000)}k`;
+      } else if (m.total > 0) {
+        valStr = `${m.total}`;
+      }
+      return {
+        month: m.month,
+        height: `${pct}%`,
+        color: m.isCurrent ? 'bg-blue-600' : 'bg-emerald-500',
+        val: valStr,
+        isCurrent: m.isCurrent,
+        amount: m.total
+      };
+    });
+  }, [transactions]);
 
   // Modals
   const [isInvestmentModalOpen, setIsInvestmentModalOpen] = useState(false);
@@ -1340,8 +1423,8 @@ export const ChandrikaFinance: React.FC = () => {
   }, [customers, viewAllSearch]);
 
   // Donut chart percentage calculations
-  const principalPct = totalLoanGiven > 0 ? ((totalPrincipalReceived / totalLoanGiven) * 100).toFixed(1) : '24.6';
-  const outstandingPct = totalLoanGiven > 0 ? ((totalOutstanding / totalLoanGiven) * 100).toFixed(1) : '75.4';
+  const principalPct = totalLoanGiven > 0 ? ((totalPrincipalReceived / totalLoanGiven) * 100).toFixed(1) : '0.0';
+  const outstandingPct = totalLoanGiven > 0 ? ((totalOutstanding / totalLoanGiven) * 100).toFixed(1) : '0.0';
 
   return (
     <div className="space-y-5 pb-12 font-sans select-none">
@@ -1602,7 +1685,7 @@ export const ChandrikaFinance: React.FC = () => {
                   fill="transparent"
                   stroke="#0080FF"
                   strokeWidth="18"
-                  strokeDasharray={`${(75.4 / 100) * 276.46} 276.46`}
+                  strokeDasharray={totalLoanGiven > 0 ? `${(Number(outstandingPct) / 100) * 276.46} 276.46` : '0 276.46'}
                   strokeDashoffset="0"
                 />
                 {/* Principal Received (Green) */}
@@ -1613,8 +1696,8 @@ export const ChandrikaFinance: React.FC = () => {
                   fill="transparent"
                   stroke="#22C55E"
                   strokeWidth="18"
-                  strokeDasharray={`${(24.6 / 100) * 276.46} 276.46`}
-                  strokeDashoffset={`-${(75.4 / 100) * 276.46}`}
+                  strokeDasharray={totalLoanGiven > 0 ? `${(Number(principalPct) / 100) * 276.46} 276.46` : '0 276.46'}
+                  strokeDashoffset={totalLoanGiven > 0 ? `-${(Number(outstandingPct) / 100) * 276.46}` : '0'}
                 />
                 {/* Interest Received small accent arc (Orange) */}
                 <circle
@@ -1624,8 +1707,8 @@ export const ChandrikaFinance: React.FC = () => {
                   fill="transparent"
                   stroke="#F59E0B"
                   strokeWidth="18"
-                  strokeDasharray={`${(10 / 100) * 276.46} 276.46`}
-                  strokeDashoffset={`-${(95 / 100) * 276.46}`}
+                  strokeDasharray={totalLoanGiven > 0 && totalInterestReceived > 0 ? `${Math.min(25, (totalInterestReceived / totalLoanGiven) * 100) * 2.7646} 276.46` : '0 276.46'}
+                  strokeDashoffset={totalLoanGiven > 0 ? `-${((Number(outstandingPct) + Number(principalPct)) / 100) * 276.46}` : '0'}
                 />
               </svg>
               {/* Center Text */}
@@ -1680,8 +1763,8 @@ export const ChandrikaFinance: React.FC = () => {
               <h3 className="text-sm font-black text-slate-800 tracking-tight">Monthly Collection Trend</h3>
             </div>
             <div className="bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-right shadow-2xs">
-              <span className="text-[10px] font-bold text-slate-500 block leading-none">Nov Collection</span>
-              <span className="text-xs font-black text-slate-800 leading-tight">₹ 12,40,000</span>
+              <span className="text-[10px] font-bold text-slate-500 block leading-none">{thisMonthStr} Collection</span>
+              <span className="text-xs font-black text-slate-800 leading-tight">₹ {thisMonthCollection.toLocaleString('en-IN')}</span>
             </div>
           </div>
 
@@ -1725,14 +1808,7 @@ export const ChandrikaFinance: React.FC = () => {
 
             {/* Vertical Bars */}
             <div className="absolute inset-x-0 bottom-2 pl-8 pr-2 flex items-end justify-between h-40 gap-3">
-              {[
-                { month: 'Jun', height: '29%', color: 'bg-emerald-500', val: '4L' },
-                { month: 'Jul', height: '41%', color: 'bg-emerald-500', val: '5.8L' },
-                { month: 'Aug', height: '49%', color: 'bg-emerald-500', val: '6.8L' },
-                { month: 'Sep', height: '61%', color: 'bg-emerald-500', val: '8.6L' },
-                { month: 'Oct', height: '73%', color: 'bg-emerald-500', val: '10.2L' },
-                { month: 'Nov', height: '88%', color: 'bg-blue-600', val: '12.4L', isCurrent: true }
-              ].map((b) => (
+              {monthlyTrendData.map((b) => (
                 <div key={b.month} className="flex-1 flex flex-col items-center justify-end h-full group">
                   <div
                     style={{ height: b.height }}

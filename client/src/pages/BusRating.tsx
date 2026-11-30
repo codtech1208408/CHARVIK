@@ -80,27 +80,9 @@ export interface AutoVehicleOption {
   model?: string;
 }
 
-const DEFAULT_SERVICES: AutoServiceOption[] = [
-  { serviceNumber: 'SR1234', name: 'SR1234 (Bengaluru → Hyderabad)', origin: 'Bengaluru', destination: 'Hyderabad', operator: 'SR Travels', defaultVehicle: 'AP 09 BK 1234' },
-  { serviceNumber: 'VT7788', name: 'VT7788 (Chennai → Bengaluru)', origin: 'Chennai', destination: 'Bengaluru', operator: 'Vaishnavi Travels', defaultVehicle: 'TS 08 UA 5678' },
-  { serviceNumber: 'YB2255', name: 'YB2255 (Hyderabad → Vijayawada)', origin: 'Hyderabad', destination: 'Vijayawada', operator: 'YoloBus', defaultVehicle: 'AP 29 ZZ 1122' },
-  { serviceNumber: 'SR9901', name: 'SR9901 (Bengaluru → Mysuru)', origin: 'Bengaluru', destination: 'Mysuru', operator: 'SR Travels', defaultVehicle: 'KA 01 AB 4321' },
-  { serviceNumber: 'VT3322', name: 'VT3322 (Hyderabad → Tirupati)', origin: 'Hyderabad', destination: 'Tirupati', operator: 'Vaishnavi Travels', defaultVehicle: 'TS 09 XY 9988' },
-  { serviceNumber: 'CT1001', name: 'CT1001 (Hyderabad → Visakhapatnam)', origin: 'Hyderabad', destination: 'Visakhapatnam', operator: 'Charvik Travels', defaultVehicle: 'AP 31 CT 1001' },
-  { serviceNumber: 'KVR4040', name: 'KVR4040 (Bengaluru → Pune)', origin: 'Bengaluru', destination: 'Pune', operator: 'KVR Travels', defaultVehicle: 'KA 04 KV 4040' },
-  { serviceNumber: 'OT5500', name: 'OT5500 (Chennai → Coimbatore)', origin: 'Chennai', destination: 'Coimbatore', operator: 'Orange Travels', defaultVehicle: 'TN 38 OT 5500' }
-];
+const DEFAULT_SERVICES: AutoServiceOption[] = [];
 
-const DEFAULT_VEHICLES: AutoVehicleOption[] = [
-  { busNumber: 'AP 09 BK 1234', operator: 'SR Travels', model: 'Volvo B11R Multi-Axle' },
-  { busNumber: 'TS 08 UA 5678', operator: 'Vaishnavi Travels', model: 'Scania Metrolink HD' },
-  { busNumber: 'KA 01 AB 4321', operator: 'SR Travels', model: 'Mercedes-Benz SHD' },
-  { busNumber: 'AP 29 ZZ 1122', operator: 'YoloBus', model: 'Volvo 9600 Sleeper' },
-  { busNumber: 'TS 09 XY 9988', operator: 'Vaishnavi Travels', model: 'BharatBenz AC Sleeper' },
-  { busNumber: 'AP 31 CT 1001', operator: 'Charvik Travels', model: 'Volvo B8R Intercity' },
-  { busNumber: 'KA 04 KV 4040', operator: 'KVR Travels', model: 'Ashok Leyland Viking AC' },
-  { busNumber: 'TN 38 OT 5500', operator: 'Orange Travels', model: 'Scania 14.5M Multi-Axle' }
-];
+const DEFAULT_VEHICLES: AutoVehicleOption[] = [];
 
 const AGENTS_LIST = ['Lokesh', 'Anil', 'Rajesh', 'Suresh', 'Kavitha', 'Admin Manager'];
 
@@ -381,6 +363,7 @@ export const BusRating: React.FC = () => {
 
   // Aggregate Operator-wise ratings
   const operatorSummary = useMemo(() => {
+    if (records.length === 0) return [];
     const map = new Map<string, { total: number; sum: number }>();
     records.forEach((r) => {
       const op = r.operator;
@@ -934,8 +917,8 @@ export const BusRating: React.FC = () => {
                     >
                       <Star
                         className={`w-6 h-6 ${star <= formRating
-                            ? 'text-amber-500 fill-amber-400'
-                            : 'text-slate-300 fill-transparent'
+                          ? 'text-amber-500 fill-amber-400'
+                          : 'text-slate-300 fill-transparent'
                           }`}
                       />
                     </button>

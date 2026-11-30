@@ -113,7 +113,11 @@ export function App() {
         if (Array.isArray(parsed)) {
           const cleaned = parsed.filter((t: any) =>
             t && t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 &&
-            t.party_name !== 'Sri Krishna Travels'
+            t.party_name !== 'Sri Krishna Travels' &&
+            t.party_name !== 'HPCL Fuel Station, Shamshabad' &&
+            t.party_name !== 'FASTag National Highways' &&
+            t.party_name !== 'Private Group Charter' &&
+            t.party_name !== 'Driver Akhil & Crew'
           );
           localStorage.setItem('charvik_vyshnavi_transactions_cache', JSON.stringify(cleaned));
         }
@@ -163,8 +167,41 @@ export function App() {
       if (ratings) {
         const parsed = JSON.parse(ratings);
         if (Array.isArray(parsed)) {
-          const cleaned = parsed.filter((r: any) => !String(r.id).startsWith('BR-10'));
+          const cleaned = parsed.filter((r: any) =>
+            !String(r.id).startsWith('BR-10') &&
+            r.pnrNumber !== 'PNR659321' &&
+            r.pnrNumber !== 'PNR784562' &&
+            r.pnrNumber !== 'PNR472189' &&
+            r.pnrNumber !== 'PNR336780' &&
+            r.pnrNumber !== 'PNR998221'
+          );
           localStorage.setItem('charvik_bus_ratings', JSON.stringify(cleaned));
+        }
+      }
+
+      // Purge dummy transit routes
+      const routes = localStorage.getItem('charvik_route_management_data');
+      if (routes) {
+        const parsed = JSON.parse(routes);
+        if (Array.isArray(parsed)) {
+          const dummyRouteNums = new Set(['2080', '2168', '2214', '1838', '2081', '2215', '2173', '3473', '3474', '3483', '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412']);
+          const cleaned = parsed.filter((r: any) => !dummyRouteNums.has(r.service_number || r.route_number || r.route_code));
+          localStorage.setItem('charvik_route_management_data', JSON.stringify(cleaned));
+        }
+      }
+
+      // Purge dummy trip duties (fleet tasks)
+      const tasks = localStorage.getItem('charvik_trip_duty_management_v2');
+      if (tasks) {
+        const parsed = JSON.parse(tasks);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((t: any) =>
+            t &&
+            t.id !== 3 && t.id !== 1793080778699 && t.id !== 1793250775878 && t.id !== 1793327716431 && t.id !== 1793418489902 && t.id !== 1793974643420 && t.id !== 1793974643715 &&
+            t.trip_remarks !== 'zvh,nmnbvxz' &&
+            t.driver1?.employee_name !== 'Lead Driver'
+          );
+          localStorage.setItem('charvik_trip_duty_management_v2', JSON.stringify(cleaned));
         }
       }
 

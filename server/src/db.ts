@@ -757,19 +757,7 @@ export function initDatabase() {
       }
     }
 
-    // Seed default transit routes if empty
-    const routeCount = db.prepare('SELECT COUNT(*) as count FROM transit_routes').get() as any;
-    if (!routeCount || routeCount.count === 0) {
-      db.prepare(`
-        INSERT INTO transit_routes (service_number, starting_city, ending_city, destination_km, vehicle_type, status, trip_amount, operator_commission)
-        VALUES 
-          ('SRV-101', 'Hyderabad', 'Bangalore', 570, 'Full Sleeper', 'Active', 25000, 3500),
-          ('SRV-204', 'Hyderabad', 'Vijayawada', 275, 'Seating/Sleeper', 'Active', 14000, 2000),
-          ('SRV-305', 'Bangalore', 'Chennai', 345, 'Full Sleeper', 'Active', 18000, 2500),
-          ('SRV-412', 'Hyderabad', 'Visakhapatnam', 620, 'Seating/Sleeper', 'Active', 28000, 4000)
-      `).run();
-    }
-
+    // Default transit routes initialized empty
     // Seed organizers if empty
     const orgCount = db.prepare('SELECT COUNT(*) as count FROM organizers').get() as any;
     if (!orgCount || orgCount.count === 0) {
@@ -781,31 +769,7 @@ export function initDatabase() {
       `).run();
     }
 
-    // Seed trip duties if empty
-    const tripCount = db.prepare('SELECT COUNT(*) as count FROM trip_duties').get() as any;
-    if (!tripCount || tripCount.count === 0) {
-      db.prepare(`
-        INSERT INTO trip_duties (
-          id, trip_start_date, vehicle_number, vehicle_status, route_corridor, operator_organizer,
-          driver1, driver2, helper, captain, trip_remarks, duty_status, created_at
-        ) VALUES (
-          1793080778699,
-          '2026-10-27',
-          'AP16TV1234',
-          'RUN',
-          'hyderabad → vijayawada',
-          'sri krishna',
-          '{"employee_id":1,"employee_name":"akhil","role":"Driver","salary_amount":1200,"advance_amount":0,"balance_due":1200}',
-          '{"employee_id":4,"employee_name":"kittu","role":"Driver","salary_amount":900,"advance_amount":0,"balance_due":900}',
-          '{"employee_id":2,"employee_name":"santhu","role":"Helper","salary_amount":0,"advance_amount":0,"balance_due":0}',
-          '{"employee_id":3,"employee_name":"hari","role":"Captain","salary_amount":0,"advance_amount":0,"balance_due":0,"work_remarks":"Supervise route stops, passenger comfort & safety"}',
-          'zvh,nmnbvxz',
-          'In Progress',
-          '2026-10-27T05:59:38.699Z'
-        )
-      `).run();
-    }
-
+    // Trip duties initialized empty
     // Create service_records table for Billing, Salary & Service Records
     db.prepare(`
       CREATE TABLE IF NOT EXISTS service_records (
@@ -969,62 +933,7 @@ export function initDatabase() {
       )
     `).run();
 
-    // Seed Daily Maintenance Records if empty
-    try {
-      const dmCount = db.prepare('SELECT COUNT(*) as cnt FROM daily_maintenance_records').get() as any;
-      if (!dmCount || dmCount.cnt === 0) {
-        const insertDm = db.prepare(`
-          INSERT INTO daily_maintenance_records (
-            bus_id, vehicle_number, date, km, complaints, showroom_name, other, amount, photos_json
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `);
-        const sampleRecords = [
-          {
-            bus_id: 3,
-            vehicle_number: 'DL01A1024',
-            date: '2026-11-06',
-            km: 312000,
-            complaints: 'Front brake pad noise & minor air leakage near compressor',
-            showroom_name: 'Scania Commercial Center, Okhla',
-            other: 'Replaced front brake shoe liners, tightened brass air coupling and greased kingpins',
-            amount: 8500
-          },
-          {
-            bus_id: 4,
-            vehicle_number: 'HR55X1200',
-            date: '2026-11-05',
-            km: 65300,
-            complaints: 'Driver cabin AC cooling drop & wiper blade chatter',
-            showroom_name: 'Tata Motors Authorized Hub, Gurugram',
-            other: 'R134a refrigerant gas recharge (450g) and pair of heavy-duty wiper blades replaced',
-            amount: 3200
-          },
-          {
-            bus_id: 5,
-            vehicle_number: 'MH12Q8811',
-            date: '2026-11-04',
-            km: 87500,
-            complaints: 'High beam headlight bulb fused & diesel tank cap lock loose',
-            showroom_name: 'Pune Fleet Auto Spares & Garage',
-            other: '24V H7 halogen bulb replacement and new locking fuel cap with key',
-            amount: 1450
-          },
-          {
-            bus_id: 6,
-            vehicle_number: 'UP16T9988',
-            date: '2026-11-02',
-            km: 276400,
-            complaints: 'Clutch pedal hard & gearbox mount rubber cracked',
-            showroom_name: 'Lucknow Volvo & Heavy Commercial Works',
-            other: 'Clutch booster overhaul kit installed and rear transmission mount bush replaced',
-            amount: 11200
-          }
-        ];
-        for (const s of sampleRecords) {
-          insertDm.run(s.bus_id, s.vehicle_number, s.date, s.km, s.complaints, s.showroom_name, s.other, s.amount, '[]');
-        }
-      }
-    } catch {}
+    // Daily Maintenance Records initialized empty
 
     // Seed Fleet Buses from Video if not present
     const seedFleet = [
@@ -1129,130 +1038,7 @@ export function initDatabase() {
       }
     }
 
-    // Seed initial maintenance history for DL01A1024 if empty
-    const dl01 = db.prepare("SELECT id FROM buses WHERE bus_number = 'DL01A1024'").get() as any;
-    if (dl01) {
-      const histCount = db.prepare('SELECT COUNT(*) as cnt FROM fleet_maintenance_history WHERE bus_id = ?').get(dl01.id) as any;
-      if (!histCount || histCount.cnt === 0) {
-        const histItems = [
-          {
-            service_type: 'AC Filter Cleaning',
-            completion_date: '2026-11-01',
-            odometer_km: 312000,
-            cost: 750,
-            workshop: 'Charvik Central Workshop',
-            mechanic_name: 'B. Singh',
-            remarks: 'Weekly wash.',
-            next_due_date: '2026-11-08'
-          },
-          {
-            service_type: 'Wheel Alignment',
-            completion_date: '2026-10-08',
-            odometer_km: 305000,
-            cost: 2600,
-            workshop: 'Patel Auto Works',
-            mechanic_name: 'V. Patel',
-            remarks: 'Alignment done.',
-            next_due_km: 315000
-          },
-          {
-            service_type: 'Tyre Rotation',
-            completion_date: '2026-10-06',
-            odometer_km: 304000,
-            cost: 1700,
-            workshop: 'Patel Auto Works',
-            mechanic_name: 'V. Patel',
-            remarks: 'Rotation done.',
-            next_due_km: 314000
-          },
-          {
-            service_type: 'AdBlue Filter Replacement',
-            completion_date: '2026-08-04',
-            odometer_km: 285000,
-            cost: 5400,
-            workshop: 'Sharma Diesel Services',
-            mechanic_name: 'M. Sharma',
-            remarks: 'Filter replaced.',
-            next_due_km: 315000
-          },
-          {
-            service_type: 'Diesel Filter Replacement',
-            completion_date: '2026-06-20',
-            odometer_km: 270000,
-            cost: 4100,
-            workshop: 'Sharma Diesel Services',
-            mechanic_name: 'M. Sharma',
-            remarks: 'Replaced during line check.',
-            next_due_km: 300000
-          },
-          {
-            service_type: 'DPF Filter Cleaning',
-            completion_date: '2026-02-20',
-            odometer_km: 232000,
-            cost: 9200,
-            workshop: 'Metro Bus Service Centre',
-            mechanic_name: 'T. Verma',
-            remarks: 'Regeneration completed.',
-            next_due_km: 332000
-          },
-          {
-            service_type: 'General Bus Service',
-            completion_date: '2025-09-13',
-            odometer_km: 190000,
-            cost: 21000,
-            workshop: 'Charvik Central Workshop',
-            mechanic_name: 'S. Ramesh',
-            remarks: 'Major service — next cycle now overdue.',
-            next_due_km: 310000
-          },
-          {
-            service_type: 'Radiator Cleaning',
-            completion_date: '2026-01-15',
-            odometer_km: 220000,
-            cost: 3500,
-            workshop: 'Charvik Central Workshop',
-            mechanic_name: 'S. Ramesh',
-            remarks: 'Radiator flush and fin cleaning done.',
-            next_due_km: 320000
-          },
-          {
-            service_type: 'AC General Service',
-            completion_date: '2026-10-10',
-            odometer_km: 310000,
-            cost: 4500,
-            workshop: 'CoolAir Systems',
-            mechanic_name: 'R. Verma',
-            remarks: 'Full gas charge and blower checkup.',
-            next_due_date: '2026-11-09'
-          }
-        ];
-
-        const insertHist = db.prepare(`
-          INSERT INTO fleet_maintenance_history (
-            bus_id, bus_number, registration_number, service_type, completion_date,
-            odometer_km, cost, workshop, mechanic_name, remarks, photos_json, next_due_km, next_due_date
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?)
-        `);
-
-        for (const h of histItems) {
-          insertHist.run(
-            dl01.id,
-            'DL01A1024',
-            'DL01A1024',
-            h.service_type,
-            h.completion_date,
-            h.odometer_km,
-            h.cost,
-            h.workshop,
-            h.mechanic_name,
-            h.remarks,
-            h.next_due_km || null,
-            h.next_due_date || null
-          );
-        }
-      }
-    }
-
+    // Maintenance history initialized empty
     // Vyshnavi Travels Service & Billing Records Table
     db.prepare(`
       CREATE TABLE IF NOT EXISTS vyshnavi_service_records (
@@ -1303,103 +1089,8 @@ export function initDatabase() {
       )
     `).run();
 
-    // Seed Vyshnavi Travels sample records if empty
-    try {
-      const vRecCount = db.prepare('SELECT COUNT(*) as cnt FROM vyshnavi_service_records').get() as any;
-      if (!vRecCount || vRecCount.cnt === 0) {
-        const sampleItems = JSON.stringify([
-          { sr_no: 1, description: "Fleet Bus Operational Duty - Hyderabad to Bangalore", category: "Driver", staff_count: 4, salary_paid: 60000 },
-          { sr_no: 2, description: "Route Captain Supervision & Passenger Care", category: "Captain", staff_count: 1, salary_paid: 20000 },
-          { sr_no: 3, description: "Cabin Attendant & Helper Crew Support", category: "Helper", staff_count: 2, salary_paid: 30000 }
-        ]);
-
-        db.prepare(`
-          INSERT INTO vyshnavi_service_records (
-            record_number, record_date, period_month, bill_to_name, bill_to_address,
-            bill_to_phone, bill_to_pan, items_json, total_staff_count, total_amount,
-            amount_in_words, received_amount, balance_amount, payment_status,
-            bank_name, bank_account_name, bank_account_no, bank_ifsc, bank_branch,
-            upi_id, remarks
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `).run(
-          'VT-REC-2026-001', '2026-11-08', "Oct'26", 'Sri Krishna Travels', 'Hyderabad, Telangana',
-          '9505151527', '36AABCY5013H1Z2', sampleItems, 7, 110000,
-          'One Lakh Ten Thousand Rupees Only', 70000, 40000, 'Partial',
-          'Kotak Mahindra Bank', 'Vyshnavi Travels', '2848153146', 'KKBK0007460', 'VANAS',
-          '9000202241@ybl', 'Fleet staffing and trip operational billing for October.'
-        );
-      }
-    } catch {}
-
-    // Seed Vyshnavi Travels sample income & expense if empty
-    try {
-      const vTxCount = db.prepare('SELECT COUNT(*) as cnt FROM vyshnavi_transactions').get() as any;
-      if (!vTxCount || vTxCount.cnt === 0) {
-        const sampleTxs = [
-          {
-            type: 'Income',
-            date: '2026-11-05',
-            category: 'Client Billing / Invoice',
-            vehicle: 'AP16TV1234',
-            amount: 70000,
-            mode: 'Bank Transfer / NEFT',
-            party: 'Sri Krishna Travels',
-            desc: 'Part payment for October fleet duty (VT-REC-2026-001)'
-          },
-          {
-            type: 'Expense',
-            date: '2026-11-06',
-            category: 'Diesel / Fuel',
-            vehicle: 'AP16TV1234',
-            amount: 18500,
-            mode: 'UPI / Online',
-            party: 'HPCL Fuel Station, Shamshabad',
-            desc: 'Full tank diesel 200 Litres'
-          },
-          {
-            type: 'Expense',
-            date: '2026-11-07',
-            category: 'Toll & Parking Charges',
-            vehicle: 'AP16TV1234',
-            amount: 2450,
-            mode: 'UPI / Online',
-            party: 'FASTag National Highways',
-            desc: 'Highway toll plaza transit Bangalore corridor'
-          },
-          {
-            type: 'Income',
-            date: '2026-11-07',
-            category: 'Trip Booking / Fare',
-            vehicle: 'AP16TC4567',
-            amount: 45000,
-            mode: 'Cash',
-            party: 'Private Group Charter',
-            desc: 'Special weekend charter trip Hyderabad to Srisailam'
-          },
-          {
-            type: 'Expense',
-            date: '2026-11-08',
-            category: 'Driver & Crew Wages',
-            vehicle: 'AP16TC4567',
-            amount: 5000,
-            mode: 'Cash',
-            party: 'Driver Akhil & Crew',
-            desc: 'Trip allowance and bata payout'
-          }
-        ];
-
-        const insertTx = db.prepare(`
-          INSERT INTO vyshnavi_transactions (
-            transaction_type, transaction_date, category, vehicle_number, amount,
-            payment_mode, party_name, description
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `);
-
-        for (const tx of sampleTxs) {
-          insertTx.run(tx.type, tx.date, tx.category, tx.vehicle, tx.amount, tx.mode, tx.party, tx.desc);
-        }
-      }
-    } catch {}
+    // Vyshnavi service records initialized empty
+    // Vyshnavi transactions initialized empty
 
     // Income & Expense General Corporate Ledger
     db.prepare(`
@@ -1420,100 +1111,6 @@ export function initDatabase() {
       )
     `).run();
 
-    try {
-      const ieCount = db.prepare('SELECT COUNT(*) as cnt FROM income_expenses').get() as any;
-      if (!ieCount || ieCount.cnt === 0) {
-        const seedIE = [
-          {
-            type: 'Income',
-            date: '2026-11-05',
-            category: 'Trip Advance / Booking',
-            amount: 45000,
-            mode: 'Bank Transfer',
-            party: 'Sri Krishna Logistics',
-            vehicle: 'AP16TV1234',
-            ref: 'NEFT-2026110501',
-            desc: 'Intercity corporate booking advance'
-          },
-          {
-            type: 'Expense',
-            date: '2026-11-06',
-            category: 'Diesel / Fuel',
-            amount: 14800,
-            mode: 'UPI',
-            party: 'HPCL Highway Petrol Bunk',
-            vehicle: 'AP16TC4567',
-            ref: 'UPI-9928172',
-            desc: '160 Litres Diesel top-up for Vizag route'
-          },
-          {
-            type: 'Income',
-            date: '2026-11-07',
-            category: 'Passenger Fare',
-            amount: 22500,
-            mode: 'Cash',
-            party: 'Counter Ticket Collection',
-            vehicle: 'HR55X1200',
-            ref: 'CASH-8812',
-            desc: 'Daily express passenger ticket collection'
-          },
-          {
-            type: 'Expense',
-            date: '2026-11-07',
-            category: 'Toll & Taxes (FASTag)',
-            amount: 4500,
-            mode: 'Online',
-            party: 'NHAI FASTag Portal',
-            vehicle: 'DL01A1024',
-            ref: 'NET-882910',
-            desc: 'Monthly highway FASTag wallet recharge'
-          },
-          {
-            type: 'Income',
-            date: '2026-11-08',
-            category: 'Client Settlement',
-            amount: 85000,
-            mode: 'Bank Transfer',
-            party: 'Infosys Fleet Services',
-            vehicle: 'AP16TV1234',
-            ref: 'RTGS-772911',
-            desc: 'Monthly corporate staff transport contract retainer'
-          },
-          {
-            type: 'Expense',
-            date: '2026-11-08',
-            category: 'Tyres & Wheel Service',
-            amount: 18000,
-            mode: 'UPI',
-            party: 'Sri Balaji Tyres & Alignment',
-            vehicle: 'HR55X1200',
-            ref: 'UPI-661902',
-            desc: 'Front axle tyre rotation and wheel balancing'
-          },
-          {
-            type: 'Expense',
-            date: '2026-11-09',
-            category: 'Driver Bata / Daily Allowance',
-            amount: 3500,
-            mode: 'Cash',
-            party: 'Driver Akhil & Crew',
-            vehicle: 'AP16TC4567',
-            ref: 'VCH-0921',
-            desc: 'Round-trip duty bata and meal allowance'
-          }
-        ];
-
-        const insertStmt = db.prepare(`
-          INSERT INTO income_expenses (
-            transaction_type, date, category, amount, payment_mode,
-            proof_url, reference_no, party_name, vehicle_number, description
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        `);
-
-        for (const s of seedIE) {
-          insertStmt.run(s.type, s.date, s.category, s.amount, s.mode, '', s.ref, s.party, s.vehicle, s.desc);
-        }
-      }
-    } catch (_) {}
+    // Income & Expense records initialized empty
   } catch (e) {}
 }

@@ -2964,6 +2964,12 @@ export const api = {
       routes = [...BASE_FLEET_ROUTES];
     }
 
+    const DUMMY_ROUTE_NUMBERS = new Set([
+      '2080', '2168', '2214', '1838', '2081', '2215', '2173', '3473', '3474', '3483',
+      '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412'
+    ]);
+    routes = routes.filter((r) => r && !DUMMY_ROUTE_NUMBERS.has(r.service_number || r.route_number || r.route_code));
+
     localStorage.setItem('charvik_route_management_data', JSON.stringify(routes));
     setLocalCollection('routes', routes);
     return routes;
@@ -3100,6 +3106,14 @@ export const api = {
     if (!tasks || tasks.length === 0) {
       tasks = [...BASE_FLEET_TASKS];
     }
+
+    // Filter out dummy tasks
+    tasks = tasks.filter((t) =>
+      t &&
+      t.id !== 3 && t.id !== 1793080778699 && t.id !== 1793250775878 && t.id !== 1793327716431 && t.id !== 1793418489902 && t.id !== 1793974643420 && t.id !== 1793974643715 &&
+      t.trip_remarks !== 'zvh,nmnbvxz' &&
+      t.driver1?.employee_name !== 'Lead Driver'
+    );
 
     localStorage.setItem('charvik_trip_duty_management_v2', JSON.stringify(tasks));
     return tasks;
@@ -4114,7 +4128,11 @@ export const api = {
       t && 
       !deletedIds.has(String(t.id)) &&
       t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 &&
-      t.party_name !== 'Sri Krishna Travels'
+      t.party_name !== 'Sri Krishna Travels' &&
+      t.party_name !== 'HPCL Fuel Station, Shamshabad' &&
+      t.party_name !== 'FASTag National Highways' &&
+      t.party_name !== 'Private Group Charter' &&
+      t.party_name !== 'Driver Akhil & Crew'
     );
 
     if (params?.type && params.type !== 'All') {
@@ -4284,7 +4302,19 @@ export const api = {
       if (params?.end_date) q.append('end_date', params.end_date);
       const queryStr = q.toString() ? `?${q.toString()}` : '';
       const res = await request<any>(`/income-expenses${queryStr}`);
-      if (res && Array.isArray(res.transactions) && res.transactions.length > 0) {
+      if (res && Array.isArray(res.transactions)) {
+        res.transactions = res.transactions.filter((t: any) =>
+          t &&
+          t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 && t.id !== 6 && t.id !== 7 &&
+          t.party_name !== 'Sri Krishna Logistics' &&
+          t.party_name !== 'HPCL Highway Petrol Bunk' &&
+          t.party_name !== 'Counter Ticket Collection' &&
+          t.party_name !== 'NHAI FASTag Portal' &&
+          t.party_name !== 'Infosys Fleet Services' &&
+          t.party_name !== 'Sri Balaji Tyres & Alignment' &&
+          t.party_name !== 'Driver Akhil & Crew'
+        );
+        res.summary = computeIncomeExpenseSummary(res.transactions);
         localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(res));
         setLocalCollection('income_expenses', res.transactions);
         return res;
