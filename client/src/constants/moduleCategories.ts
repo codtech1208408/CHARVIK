@@ -24,7 +24,8 @@ import {
   HandCoins,
   CalendarPlus,
   Image as ImageIcon,
-  Sparkles
+  Sparkles,
+  Key
 } from 'lucide-react';
 
 export interface NavSubItem {
@@ -71,6 +72,7 @@ export const adminVehicleManagementSubItems: NavSubItem[] = [
   { label: 'Route Management', route: '/admin/routes', icon: Navigation, iconColor: 'text-blue-500', activeRoutes: ['/admin/routes'] },
   { label: 'Trip Management', route: '/admin/tasks', icon: ClipboardList, iconColor: 'text-indigo-500', activeRoutes: ['/admin/tasks', '/admin/trips'] },
   { label: 'Operator Management', route: '/admin/organizers', icon: Building2, iconColor: 'text-amber-500', activeRoutes: ['/admin/organizers', '/admin/operators'] },
+  { label: 'Captain & Manager Registration', route: '/admin/captain-manager-registration', icon: Key, iconColor: 'text-indigo-600', activeRoutes: ['/admin/captain-manager-registration', '/operator/captain-manager-registration'] },
   { label: 'Employee Registration', route: '/admin/employee-registration', icon: UserPlus, iconColor: 'text-emerald-500', activeRoutes: ['/admin/employee-registration', '/admin/employees', '/admin/drivers', '/admin/support-staff'] },
   { label: 'Employee Payments', route: '/admin/employee-payments', icon: IndianRupee, iconColor: 'text-emerald-600', activeRoutes: ['/admin/employee-payments'] },
   { label: 'Earnings', route: '/admin/earnings', icon: TrendingUp, iconColor: 'text-purple-500', activeRoutes: ['/admin/earnings'] },
@@ -139,6 +141,8 @@ export const BASE_ADMIN_NAV_ITEMS: NavItemLeaf[] = [
       '/admin/trips',
       '/admin/organizers',
       '/admin/operators',
+      '/admin/captain-manager-registration',
+      '/operator/captain-manager-registration',
       '/admin/employee-registration',
       '/admin/employees',
       '/admin/drivers',
@@ -474,6 +478,8 @@ export const mapCategoryToCurrentTab = (name: string): string => {
     lower.includes('trip') ||
     lower.includes('organizer') ||
     lower.includes('operator management') ||
+    lower.includes('captain & manager') ||
+    lower.includes('captain and manager') ||
     lower.includes('employee registration') ||
     lower.includes('employee payment') ||
     lower.includes('earning') ||

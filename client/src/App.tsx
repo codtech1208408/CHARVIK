@@ -419,6 +419,7 @@ export function App() {
               <Route path="trip-management" element={<Navigate to="/admin/trips" replace />} />
               <Route path="task-management" element={<Navigate to="/admin/trips" replace />} />
               <Route path="employee-registration" element={<EmployeeRegistration />} />
+              <Route path="captain-manager-registration" element={<EmployeeRegistration />} />
               <Route path="employees" element={<EmployeeRegistration />} />
               <Route path="earnings" element={<Earnings />} />
               <Route path="employee-payments" element={<EmployeePayments />} />
@@ -488,6 +489,7 @@ export function App() {
               <Route path="captain-audit" element={<CaptainAuditRecord />} />
               <Route path="audit-record" element={<CaptainAuditRecord />} />
               <Route path="employee-registration" element={<EmployeeRegistration />} />
+              <Route path="captain-manager-registration" element={<EmployeeRegistration />} />
               <Route path="employees" element={<EmployeeRegistration />} />
               <Route path="bus-condition" element={<BusCondition />} />
               <Route path="complaints" element={<Complaints />} />

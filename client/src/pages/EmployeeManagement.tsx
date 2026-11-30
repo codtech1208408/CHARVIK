@@ -67,9 +67,11 @@ export const EmployeeManagement: React.FC = () => {
   const [companyDetails, setCompanyDetails] = useState<CharvikCompanyDetails>(getSavedCharvikCompanyDetails());
   const isAdmin = (user?.role || '').toLowerCase().includes('admin');
   const isOperatorDashboard = location.pathname.startsWith('/operator') || location.pathname.startsWith('/supporter') || !isAdmin;
+  const isCaptainManagerPage = location.pathname.includes('captain-manager-registration');
 
   // Main Page View Mode: Biodata Directory vs Staff Login Accounts
   const [pageView, setPageView] = useState<'biodata' | 'staff-accounts'>(() => {
+    if (isCaptainManagerPage) return 'staff-accounts';
     if (isOperatorDashboard) return 'staff-accounts';
     if (typeof window !== 'undefined' && (window.location.search.includes('tab=operators') || window.location.search.includes('tab=operator'))) {
       return 'staff-accounts';
@@ -78,10 +80,10 @@ export const EmployeeManagement: React.FC = () => {
   });
 
   useEffect(() => {
-    if (location.search.includes('tab=operators') || location.search.includes('tab=operator')) {
+    if (isCaptainManagerPage || location.search.includes('tab=operators') || location.search.includes('tab=operator')) {
       setPageView('staff-accounts');
     }
-  }, [location.search]);
+  }, [location.pathname, location.search, isCaptainManagerPage]);
 
   // Staff Login Credentials State
   const [staffCredentials, setStaffCredentials] = useState<any[]>([]);
@@ -117,7 +119,7 @@ export const EmployeeManagement: React.FC = () => {
   // New Staff Account Form
   const [newStaffName, setNewStaffName] = useState('');
   const [newStaffRole, setNewStaffRole] = useState<'Captain' | 'Manager' | 'Support Staff' | 'Operator'>(
-    isOperatorDashboard ? 'Captain' : 'Operator'
+    (isCaptainManagerPage || isOperatorDashboard) ? 'Captain' : 'Operator'
   );
   const [newStaffMobile, setNewStaffMobile] = useState('');
   const [newStaffUsername, setNewStaffUsername] = useState('');
@@ -176,8 +178,8 @@ export const EmployeeManagement: React.FC = () => {
             <div
               key={cat.id}
               className={`rounded-xl border transition-all ${isParentSelected || checkedSubsCount > 0
-                  ? 'bg-white border-blue-200 shadow-2xs'
-                  : 'bg-white/90 border-slate-200/80 hover:border-slate-300'
+                ? 'bg-white border-blue-200 shadow-2xs'
+                : 'bg-white/90 border-slate-200/80 hover:border-slate-300'
                 }`}
             >
               <div className="flex items-center justify-between p-2.5 bg-slate-50/60 rounded-t-xl border-b border-slate-100">
@@ -195,8 +197,8 @@ export const EmployeeManagement: React.FC = () => {
                   />
                   <div
                     className={`p-1.5 rounded-lg ${isParentSelected || checkedSubsCount > 0
-                        ? 'bg-blue-100/70 text-blue-700'
-                        : 'bg-slate-100 text-slate-500'
+                      ? 'bg-blue-100/70 text-blue-700'
+                      : 'bg-slate-100 text-slate-500'
                       }`}
                   >
                     <CatIcon className="w-4 h-4 shrink-0" />
@@ -210,10 +212,10 @@ export const EmployeeManagement: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checkedSubsCount === subLabels.length
-                          ? 'bg-blue-100 text-blue-700'
-                          : checkedSubsCount > 0
-                            ? 'bg-amber-100 text-amber-800'
-                            : 'bg-slate-100 text-slate-500'
+                        ? 'bg-blue-100 text-blue-700'
+                        : checkedSubsCount > 0
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-slate-100 text-slate-500'
                         }`}
                     >
                       {checkedSubsCount}/{subLabels.length} subtabs
@@ -243,8 +245,8 @@ export const EmployeeManagement: React.FC = () => {
                       <label
                         key={sub.label + sub.route}
                         className={`flex items-center gap-2 p-1.5 rounded-lg border text-xs cursor-pointer transition-all ${isSubChecked
-                            ? 'bg-blue-50/70 border-blue-200 text-blue-900 font-semibold shadow-2xs'
-                            : 'bg-slate-50/40 border-slate-100 text-slate-600 hover:bg-slate-100/60'
+                          ? 'bg-blue-50/70 border-blue-200 text-blue-900 font-semibold shadow-2xs'
+                          : 'bg-slate-50/40 border-slate-100 text-slate-600 hover:bg-slate-100/60'
                           }`}
                       >
                         <input
@@ -362,17 +364,18 @@ export const EmployeeManagement: React.FC = () => {
       setLoadingStaff(true);
       const list = await api.getStaffCredentials();
 
-      // In Admin Panel: Show Admin Manager AND any user-created Operator accounts
-      // In Operator Dashboard: Show Captain and Manager employee accounts
-      const filtered = isOperatorDashboard
+      // In Captain & Manager Registration tab (or Operator Dashboard): Show Captain and Manager employee accounts
+      // In Admin Operator Accounts tab: Show Admin Manager AND user-created Operator accounts
+      const showCaptainManager = isCaptainManagerPage || (isOperatorDashboard && !location.search.includes('tab=operators'));
+      const filtered = showCaptainManager
         ? (list || []).filter((s: any) => {
-            const r = String(s.role || '').toLowerCase().trim();
-            return r === 'captain' || r === 'manager';
-          })
+          const r = String(s.role || '').toLowerCase().trim();
+          return r === 'captain' || r === 'manager';
+        })
         : (list || []).filter((s: any) => {
-            const r = String(s.role || '').toLowerCase().trim();
-            return r === 'super admin' || r === 'admin' || r === 'support staff' || r === 'operator' || !r;
-          });
+          const r = String(s.role || '').toLowerCase().trim();
+          return r === 'super admin' || r === 'admin' || r === 'support staff' || r === 'operator' || !r;
+        });
 
       const mapped = filtered.map((s: any) => ({
         ...s,
@@ -656,8 +659,8 @@ export const EmployeeManagement: React.FC = () => {
         <button
           onClick={() => setPageView('biodata')}
           className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'biodata'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
         >
           <Users className="w-4 h-4" />
@@ -670,12 +673,12 @@ export const EmployeeManagement: React.FC = () => {
         <button
           onClick={() => setPageView('staff-accounts')}
           className={`pb-3 px-4 text-xs font-bold transition-all border-b-2 flex items-center gap-2 cursor-pointer ${pageView === 'staff-accounts'
-              ? 'border-blue-600 text-blue-600'
-              : 'border-transparent text-slate-500 hover:text-slate-800'
+            ? 'border-blue-600 text-blue-600'
+            : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
         >
           <Key className="w-4 h-4" />
-          <span>{isOperatorDashboard ? 'Employee Registration' : 'Operator Accounts'}</span>
+          <span>{isCaptainManagerPage ? 'Captain & Manager Registration' : isOperatorDashboard ? 'Employee Registration' : 'Operator Accounts'}</span>
           <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
             {staffCredentials.length}
           </span>
@@ -759,8 +762,8 @@ export const EmployeeManagement: React.FC = () => {
                   key={role}
                   onClick={() => setRoleFilter(role)}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold shrink-0 transition-colors cursor-pointer ${roleFilter === role
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                     }`}
                 >
                   {role === 'All' ? 'All Staff' : `${role}s`}
@@ -841,10 +844,10 @@ export const EmployeeManagement: React.FC = () => {
                         <td className="py-2 px-3">
                           <div className="flex flex-col gap-1">
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded text-[10px] font-bold w-fit ${e.employment_type === 'Temporary'
-                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                : e.employment_type === 'Salary Based'
-                                  ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                                  : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                              : e.employment_type === 'Salary Based'
+                                ? 'bg-blue-50 text-blue-700 border border-blue-200'
+                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               }`}>
                               {e.employment_type === 'Temporary' ? 'Temporary' : e.employment_type === 'Salary Based' ? 'Salary Based' : 'Permanent'}
                             </span>
@@ -911,10 +914,16 @@ export const EmployeeManagement: React.FC = () => {
             <div>
               <h2 className="text-xl font-bold text-[#142B4A] flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-600" />
-                <span>{isOperatorDashboard ? 'Employee Registration' : 'Operator Accounts & Access Control'}</span>
+                <span>
+                  {isCaptainManagerPage
+                    ? 'Captain & Manager Registration'
+                    : isOperatorDashboard
+                      ? 'Employee Registration'
+                      : 'Operator Accounts & Access Control'}
+                </span>
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                {isOperatorDashboard
+                {isCaptainManagerPage || isOperatorDashboard
                   ? 'Register new employees (Captain & Manager) and assign visible dashboard categories with live admin synchronization.'
                   : 'Provision Operator logins and assign permitted dashboard categories. Operators create Captain and Manager accounts in their Operator Dashboard.'}
               </p>
@@ -930,14 +939,20 @@ export const EmployeeManagement: React.FC = () => {
               </button>
               <button
                 onClick={() => {
-                  setNewStaffRole(isOperatorDashboard ? 'Captain' : 'Operator');
+                  setNewStaffRole((isCaptainManagerPage || isOperatorDashboard) ? 'Captain' : 'Operator');
                   setNewStaffCategories([...allSelectableItems]);
                   setShowCreateStaffModal(true);
                 }}
                 className="inline-flex items-center px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm gap-2 cursor-pointer ml-auto"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>{isOperatorDashboard ? 'Create New Employee' : 'Create Operator Account'}</span>
+                <span>
+                  {isCaptainManagerPage
+                    ? 'Register Captain / Manager'
+                    : isOperatorDashboard
+                      ? 'Create New Employee'
+                      : 'Create Operator Account'}
+                </span>
               </button>
             </div>
           </div>
@@ -961,9 +976,11 @@ export const EmployeeManagement: React.FC = () => {
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-purple-900">{isOperatorDashboard ? 'Captain & Manager Logins' : 'Operator Hierarchy'}</h4>
+                <h4 className="text-xs font-bold text-purple-900">
+                  {isCaptainManagerPage || isOperatorDashboard ? 'Captain & Manager Logins' : 'Operator Hierarchy'}
+                </h4>
                 <p className="text-[11px] text-purple-700 mt-0.5">
-                  {isOperatorDashboard
+                  {isCaptainManagerPage || isOperatorDashboard
                     ? 'Employees log in via Username/Email + Password. Only categories chosen during creation appear on their dashboard.'
                     : 'Admin creates Operator accounts. Once logged into the Operator Dashboard, Operators register Captain and Manager employee accounts.'}
                 </p>
@@ -986,11 +1003,17 @@ export const EmployeeManagement: React.FC = () => {
           {/* Staff Accounts Table */}
           <div id="staff-accounts-table-wrap" className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-100 flex items-center justify-between">
-              <h3 className="text-sm font-bold text-slate-800">{isOperatorDashboard ? 'Active Employee Accounts' : 'Active Operator & Staff Accounts'}</h3>
+              <h3 className="text-sm font-bold text-slate-800">
+                {isCaptainManagerPage
+                  ? 'Registered Captain & Manager Accounts'
+                  : isOperatorDashboard
+                    ? 'Active Employee Accounts'
+                    : 'Active Operator & Staff Accounts'}
+              </h3>
               <div className="flex items-center gap-3">
                 <span className="text-xs text-slate-400">Total: {staffCredentials.length}</span>
                 <PrintButton
-                  title="Staff Login Accounts & Access Directory"
+                  title={isCaptainManagerPage ? "Captain & Manager Accounts Directory" : "Staff Login Accounts & Access Directory"}
                   subtitle={`Total Accounts: ${staffCredentials.length}`}
                   targetId="staff-accounts-table-wrap"
                 />
@@ -1132,8 +1155,8 @@ export const EmployeeManagement: React.FC = () => {
                                 <button
                                   onClick={() => handleToggleStatus(s)}
                                   className={`px-2 py-1 rounded-lg text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer border ${s.status === 'Active'
-                                      ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
-                                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
+                                    : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                                     }`}
                                   title={s.status === 'Active' ? 'Disable Account Access' : 'Enable Account Access'}
                                 >
@@ -1192,28 +1215,28 @@ export const EmployeeManagement: React.FC = () => {
       <Modal
         isOpen={showCreateStaffModal}
         onClose={() => setShowCreateStaffModal(false)}
-        title={isOperatorDashboard ? 'Create New Employee' : 'Create Operator Account'}
+        title={isCaptainManagerPage ? 'Register Captain / Manager' : isOperatorDashboard ? 'Create New Employee' : 'Create Operator Account'}
         subtitle={
-          isOperatorDashboard
+          isCaptainManagerPage || isOperatorDashboard
             ? 'Provision employee credentials (Captain or Manager) and assign visible categories for their dashboard'
             : 'Provision Operator credentials and assign accessible categories for their dashboard'
         }
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleCreateStaff} className="space-y-4">
-          {/* 1. First Role Option (Captain, Manager for Operator; Only Operator for Admin) */}
+          {/* 1. First Role Option (Captain, Manager for Operator/Captain-Manager subtab; Only Operator for Admin) */}
           <div>
             <label className="block text-xs font-bold text-slate-800 mb-1">
               Select Role <span className="text-rose-500">*</span>
             </label>
-            {isOperatorDashboard ? (
+            {(isCaptainManagerPage || isOperatorDashboard) ? (
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setNewStaffRole('Captain')}
                   className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${newStaffRole === 'Captain'
-                      ? 'border-purple-500 bg-purple-50/80 text-purple-900 ring-2 ring-purple-200 shadow-xs'
-                      : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                    ? 'border-purple-500 bg-purple-50/80 text-purple-900 ring-2 ring-purple-200 shadow-xs'
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
                     }`}
                 >
                   <div className="flex items-center gap-2">
@@ -1229,8 +1252,8 @@ export const EmployeeManagement: React.FC = () => {
                   type="button"
                   onClick={() => setNewStaffRole('Manager')}
                   className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${newStaffRole === 'Manager'
-                      ? 'border-blue-500 bg-blue-50/80 text-blue-900 ring-2 ring-blue-200 shadow-xs'
-                      : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
+                    ? 'border-blue-500 bg-blue-50/80 text-blue-900 ring-2 ring-blue-200 shadow-xs'
+                    : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
                     }`}
                 >
                   <div className="flex items-center gap-2">
@@ -1824,10 +1847,10 @@ export const EmployeeManagement: React.FC = () => {
                       <td className="p-2.5 font-semibold pl-4 border-r border-black bg-slate-50/50">Worker Type</td>
                       <td className="p-2.5">
                         <span className={`inline-flex px-2 py-0.5 rounded text-xs font-bold ${viewingProfile.employee.employment_type === 'Temporary'
-                            ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                            : viewingProfile.employee.employment_type === 'Salary Based'
-                              ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                              : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                          : viewingProfile.employee.employment_type === 'Salary Based'
+                            ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                           }`}>
                           {viewingProfile.employee.employment_type === 'Temporary' ? 'Temporary Worker' : viewingProfile.employee.employment_type === 'Salary Based' ? 'Salary Based' : 'Permanent Worker'}
                         </span>
@@ -2084,10 +2107,10 @@ export const EmployeeManagement: React.FC = () => {
                       <div>
                         <strong>Worker Type:</strong>{' '}
                         <span className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${viewingProfile.employee.employment_type === 'Temporary'
-                            ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                            : viewingProfile.employee.employment_type === 'Salary Based'
-                              ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                              : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                          : viewingProfile.employee.employment_type === 'Salary Based'
+                            ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                            : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                           }`}>
                           {viewingProfile.employee.employment_type === 'Temporary' ? 'Temporary Worker' : viewingProfile.employee.employment_type === 'Salary Based' ? 'Salary Based' : 'Permanent Worker'}
                         </span>

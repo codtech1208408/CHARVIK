@@ -461,8 +461,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     const mappedItems = adminNavItems
       .map((item) => {
         const itemLabelLower = (item.label || item.name || '').toLowerCase().trim();
-        const isEmployeeCategory = itemLabelLower.includes('employee');
-        const hasParentDirectAccess = normalizedCats.includes(itemLabelLower) || (isOperatorPortal && isEmployeeCategory);
+        const hasParentDirectAccess = normalizedCats.includes(itemLabelLower);
 
         // Dashboard tab
         if (itemLabelLower === 'dashboard') {
@@ -485,13 +484,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           const allowedSubs = item.subItems
             .map((sub) => {
               const subLabelLower = sub.label.toLowerCase().trim();
-              const isEmpReg = subLabelLower.includes('employee registration');
-
-              // In Operator account: Employee Registration (Captain & Manager creation) is ALWAYS available automatically!
-              const isAllowed =
-                (isOperatorPortal && (isEmpReg || isEmployeeCategory)) ||
-                normalizedCats.includes(subLabelLower) ||
-                hasParentDirectAccess;
+              const isAllowed = normalizedCats.includes(subLabelLower) || hasParentDirectAccess;
 
               if (!isAllowed) return null;
 
@@ -499,7 +492,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
               let targetActiveRoutes = sub.activeRoutes ? [...sub.activeRoutes] : [sub.route];
 
               if (isOperatorPortal) {
-                if (targetRoute === '/admin/employee-registration' || targetRoute === '/admin/employees') {
+                if (targetRoute === '/admin/captain-manager-registration') {
+                  targetRoute = '/operator/captain-manager-registration';
+                  targetActiveRoutes.push('/operator/captain-manager-registration');
+                } else if (targetRoute === '/admin/employee-registration' || targetRoute === '/admin/employees') {
                   targetRoute = '/operator/employee-registration';
                   targetActiveRoutes.push('/operator/employee-registration', '/operator/employees');
                 } else if (targetRoute === '/admin/tasks' || targetRoute === '/admin/trips' || targetRoute === '/admin/routes') {
@@ -538,13 +534,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
             .filter(Boolean) as NavSubItem[];
 
           if (allowedSubs.length > 0) {
-            let parentRoute = item.route;
+            let parentRoute = allowedSubs[0].route;
             let parentActiveRoutes = item.activeRoutes ? [...item.activeRoutes] : [item.route];
 
             if (isOperatorPortal) {
               if (itemLabelLower.includes('employee')) {
-                parentRoute = '/operator/employee-registration';
-                parentActiveRoutes.push('/operator/employee-registration', '/operator/employees');
+                parentRoute = allowedSubs[0].route;
+                parentActiveRoutes.push('/operator/captain-manager-registration', '/operator/employee-registration', '/operator/employees');
               } else if (itemLabelLower.includes('maintenance')) {
                 parentRoute = '/operator/bus-condition';
                 parentActiveRoutes.push('/operator/bus-condition');
@@ -573,30 +569,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       })
       .filter(Boolean) as NavItemLeaf[];
 
-    // Ensure Operator Portal ALWAYS contains Employee Registration so operators can register Captains & Managers
-    if (isOperatorPortal) {
-      const hasEmpModule = mappedItems.some((it) =>
-        it.route === '/operator/employee-registration' ||
-        (it.subItems && it.subItems.some((s) => s.route === '/operator/employee-registration'))
-      );
-      if (!hasEmpModule) {
-        mappedItems.push({
-          label: 'Employee Management',
-          name: 'Employee Management',
-          route: '/operator/employee-registration',
-          icon: Users,
-          activeRoutes: ['/operator/employee-registration', '/operator/employees'],
-          subItems: [
-            {
-              label: 'Employee Registration',
-              route: '/operator/employee-registration',
-              icon: UserPlus,
-              activeRoutes: ['/operator/employee-registration', '/operator/employees']
-            }
-          ]
-        });
-      }
-    }
+    return mappedItems;
 
     return mappedItems;
   }, [adminNavItems, isAdmin, activeUser, user, operatorCategories, isOperatorPortal, isCaptain]);
