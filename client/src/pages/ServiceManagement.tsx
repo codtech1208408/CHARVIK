@@ -28,7 +28,9 @@ import {
   MapPin,
   Package,
   Award,
-  Hash
+  Hash,
+  Palette,
+  Pipette
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useToast } from '../components/common/Toast';
@@ -67,15 +69,42 @@ const AVAILABLE_ICONS: Record<string, any> = {
 };
 
 const PRESET_BADGE_COLORS = [
-  { label: 'Sky Blue', value: 'bg-sky-50 text-sky-700 border-sky-200' },
-  { label: 'Deep Blue', value: 'bg-blue-50 text-blue-700 border-blue-200' },
-  { label: 'Indigo Purple', value: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  { label: 'Amber Gold', value: 'bg-amber-50 text-amber-700 border-amber-200' },
-  { label: 'Rose Red', value: 'bg-rose-50 text-rose-700 border-rose-200' },
-  { label: 'Emerald Green', value: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  { label: 'Violet', value: 'bg-violet-50 text-violet-700 border-violet-200' },
-  { label: 'Orange', value: 'bg-orange-50 text-orange-700 border-orange-200' }
+  { label: 'Sky Blue', value: 'bg-sky-50 text-sky-700 border-sky-200', hex: '#0284c7' },
+  { label: 'Deep Blue', value: 'bg-blue-50 text-blue-700 border-blue-200', hex: '#1d4ed8' },
+  { label: 'Indigo Purple', value: 'bg-indigo-50 text-indigo-700 border-indigo-200', hex: '#4338ca' },
+  { label: 'Amber Gold', value: 'bg-amber-50 text-amber-700 border-amber-200', hex: '#b45309' },
+  { label: 'Rose Red', value: 'bg-rose-50 text-rose-700 border-rose-200', hex: '#be123c' },
+  { label: 'Emerald Green', value: 'bg-emerald-50 text-emerald-700 border-emerald-200', hex: '#047857' },
+  { label: 'Violet', value: 'bg-violet-50 text-violet-700 border-violet-200', hex: '#6d28d9' },
+  { label: 'Orange', value: 'bg-orange-50 text-orange-700 border-orange-200', hex: '#c2410c' },
+  { label: 'Teal', value: 'bg-teal-50 text-teal-700 border-teal-200', hex: '#0f766e' },
+  { label: 'Fuchsia', value: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200', hex: '#a21caf' },
+  { label: 'Cyan', value: 'bg-cyan-50 text-cyan-700 border-cyan-200', hex: '#0e7490' },
+  { label: 'Crimson', value: 'bg-red-50 text-red-700 border-red-200', hex: '#b91c1c' }
 ];
+
+export const getBadgeStyle = (badgeColor?: string) => {
+  if (!badgeColor) {
+    return {
+      className: 'bg-blue-50 text-blue-700 border-blue-200',
+      style: {} as React.CSSProperties
+    };
+  }
+  if (badgeColor.startsWith('#')) {
+    return {
+      className: '',
+      style: {
+        backgroundColor: `${badgeColor}18`,
+        color: badgeColor,
+        borderColor: `${badgeColor}40`
+      } as React.CSSProperties
+    };
+  }
+  return {
+    className: badgeColor,
+    style: {} as React.CSSProperties
+  };
+};
 
 export const ServiceManagement: React.FC = () => {
   const { success, error: toastError } = useToast();
@@ -104,6 +133,18 @@ export const ServiceManagement: React.FC = () => {
     display_order: 1,
     is_active: true
   });
+
+  // Custom Colors State
+  const [customColors, setCustomColors] = useState<{ label: string; value: string; hex: string }[]>(() => {
+    try {
+      const saved = localStorage.getItem('charvik_custom_badge_colors');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showColorPicker, setShowColorPicker] = useState(false);
+  const [customHexInput, setCustomHexInput] = useState('#2563EB');
 
   // Delete Confirmation State
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | number | null>(null);
@@ -141,6 +182,8 @@ export const ServiceManagement: React.FC = () => {
 
   const openAddModal = () => {
     setEditingService(null);
+    setShowColorPicker(false);
+    setCustomHexInput('#2563EB');
     setFormData({
       title: '',
       service_slug: '',
@@ -161,6 +204,11 @@ export const ServiceManagement: React.FC = () => {
 
   const openEditModal = (service: ServiceItem) => {
     setEditingService(service);
+    const isCustom = service.badge_color?.startsWith('#') || false;
+    setShowColorPicker(isCustom);
+    if (service.badge_color?.startsWith('#')) {
+      setCustomHexInput(service.badge_color);
+    }
     setFormData({
       title: service.title || '',
       service_slug: service.service_slug || '',
@@ -527,9 +575,17 @@ export const ServiceManagement: React.FC = () => {
                     {/* Content Details */}
                     <div className="min-w-0 flex-1 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${service.badge_color || 'bg-blue-50 text-blue-700 border-blue-200'}`}>
-                          Service #{index + 1}
-                        </span>
+                        {(() => {
+                          const badgeStyle = getBadgeStyle(service.badge_color);
+                          return (
+                            <span
+                              className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${badgeStyle.className}`}
+                              style={badgeStyle.style}
+                            >
+                              Service #{index + 1}
+                            </span>
+                          );
+                        })()}
                         <h3 className="text-base font-bold text-slate-900 truncate">{service.title}</h3>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -853,19 +909,162 @@ export const ServiceManagement: React.FC = () => {
                   </select>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Badge Color Theme</label>
+                <div className="sm:col-span-2">
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold text-slate-700">Badge Color Theme</label>
+                    <button
+                      type="button"
+                      onClick={() => setShowColorPicker(!showColorPicker)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 transition-colors"
+                    >
+                      <Palette className="w-3.5 h-3.5" />
+                      <span>{showColorPicker ? 'Hide Custom Picker' : '+ Add Custom Color'}</span>
+                    </button>
+                  </div>
+
                   <select
                     value={formData.badge_color}
-                    onChange={(e) => setFormData({ ...formData, badge_color: e.target.value })}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === '__custom__') {
+                        setShowColorPicker(true);
+                      } else {
+                        setFormData({ ...formData, badge_color: val });
+                      }
+                    }}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 font-medium"
                   >
-                    {PRESET_BADGE_COLORS.map((bc) => (
-                      <option key={bc.value} value={bc.value}>
-                        {bc.label}
-                      </option>
-                    ))}
+                    <optgroup label="Preset Colors">
+                      {PRESET_BADGE_COLORS.map((bc) => (
+                        <option key={bc.value} value={bc.value}>
+                          {bc.label}
+                        </option>
+                      ))}
+                    </optgroup>
+                    {customColors.length > 0 && (
+                      <optgroup label="Custom Added Colors">
+                        {customColors.map((cc) => (
+                          <option key={cc.value} value={cc.value}>
+                            {cc.label} ({cc.hex})
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <option value="__custom__">+ Add / Pick Custom Color...</option>
                   </select>
+
+                  {/* Custom Color Creator / Quick Palette */}
+                  <div className="mt-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        Live Badge Preview:
+                      </span>
+                      {(() => {
+                        const badgeStyle = getBadgeStyle(formData.badge_color);
+                        return (
+                          <span
+                            className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full border ${badgeStyle.className}`}
+                            style={badgeStyle.style}
+                          >
+                            Service #{formData.display_order || 1} Preview
+                          </span>
+                        );
+                      })()}
+                    </div>
+
+                    {showColorPicker && (
+                      <div className="space-y-2 pt-2 border-t border-slate-200 animate-fade-in">
+                        <div className="flex items-center gap-2">
+                          <label className="relative flex items-center justify-center w-8 h-8 rounded-xl border border-slate-300 shadow-sm overflow-hidden cursor-pointer shrink-0">
+                            <input
+                              type="color"
+                              value={customHexInput.startsWith('#') ? customHexInput : '#2563EB'}
+                              onChange={(e) => {
+                                setCustomHexInput(e.target.value);
+                                setFormData((prev) => ({ ...prev, badge_color: e.target.value }));
+                              }}
+                              className="absolute inset-0 w-16 h-16 opacity-0 cursor-pointer"
+                            />
+                            <span
+                              className="w-full h-full"
+                              style={{ backgroundColor: customHexInput.startsWith('#') ? customHexInput : '#2563EB' }}
+                            />
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="#3B82F6"
+                            value={customHexInput}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setCustomHexInput(val);
+                              if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+                                setFormData((prev) => ({ ...prev, badge_color: val }));
+                              }
+                            }}
+                            className="w-28 px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-mono text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (/^#[0-9A-Fa-f]{6}$/.test(customHexInput)) {
+                                setFormData((prev) => ({ ...prev, badge_color: customHexInput }));
+                                const newCol = {
+                                  label: `Custom Color ${customHexInput}`,
+                                  value: customHexInput,
+                                  hex: customHexInput
+                                };
+                                const updated = [newCol, ...customColors.filter((c) => c.value !== customHexInput)];
+                                setCustomColors(updated);
+                                try {
+                                  localStorage.setItem('charvik_custom_badge_colors', JSON.stringify(updated));
+                                } catch { }
+                                success(`Added ${customHexInput} to color options!`);
+                              } else {
+                                toastError('Please enter a valid 6-digit hex color code like #10B981');
+                              }
+                            }}
+                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg transition-colors cursor-pointer"
+                          >
+                            Save Color
+                          </button>
+                        </div>
+
+                        {/* Quick Color Swatches Palette */}
+                        <div>
+                          <p className="text-[10px] font-bold text-slate-400 mb-1">Quick Palette Swatches:</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              '#2563EB', '#0D9488', '#059669', '#16A34A', '#CA8A04',
+                              '#D97706', '#EA580C', '#DC2626', '#E11D48', '#C026D3',
+                              '#7C3AED', '#4F46E5', '#0891B2', '#475569'
+                            ].map((hex) => (
+                              <button
+                                key={hex}
+                                type="button"
+                                onClick={() => {
+                                  setCustomHexInput(hex);
+                                  setFormData((prev) => ({ ...prev, badge_color: hex }));
+                                  const newCol = {
+                                    label: `Custom Color ${hex}`,
+                                    value: hex,
+                                    hex
+                                  };
+                                  const updated = [newCol, ...customColors.filter((c) => c.value !== hex)];
+                                  setCustomColors(updated);
+                                  try {
+                                    localStorage.setItem('charvik_custom_badge_colors', JSON.stringify(updated));
+                                  } catch { }
+                                }}
+                                className="w-5 h-5 rounded-md border border-slate-300 shadow-xs hover:scale-115 transition-transform cursor-pointer"
+                                style={{ backgroundColor: hex }}
+                                title={hex}
+                              />
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
 
                 <div>

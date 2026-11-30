@@ -169,9 +169,27 @@ export const Services: React.FC = () => {
                   <div className={`lg:col-span-6 space-y-5 ${isEven ? 'lg:order-1' : ''}`}>
                     <div>
                       <div className="flex items-center gap-2 flex-wrap mb-2">
-                        <span className={`text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border ${service.badgeColor}`}>
-                          Service #{index + 1}
-                        </span>
+                        {(() => {
+                          const isHex = service.badgeColor && service.badgeColor.startsWith('#');
+                          return (
+                            <span
+                              className={`text-xs font-black uppercase tracking-widest px-3 py-1 rounded-full border ${
+                                isHex ? '' : (service.badgeColor || 'bg-blue-50 text-blue-700 border-blue-200')
+                              }`}
+                              style={
+                                isHex
+                                  ? {
+                                      backgroundColor: `${service.badgeColor}18`,
+                                      color: service.badgeColor,
+                                      borderColor: `${service.badgeColor}40`
+                                    }
+                                  : undefined
+                              }
+                            >
+                              Service #{index + 1}
+                            </span>
+                          );
+                        })()}
                         <span className="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
                           Pan-India Coverage
                         </span>
