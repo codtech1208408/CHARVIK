@@ -77,14 +77,14 @@ export const About: React.FC = () => {
 
               <div className="pt-2 grid grid-cols-2 gap-4">
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-2xl font-black text-blue-600">30+</p>
-                  <p className="text-xs font-bold text-slate-700 mt-1">Modern Fleet Units</p>
+                  <p className="text-xl font-black text-blue-600">Modern Fleet</p>
+                  <p className="text-xs font-bold text-slate-700 mt-1">Luxury Coaches</p>
                   <p className="text-[11px] text-slate-500">AC & Non-AC luxury coaches</p>
                 </div>
                 <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                  <p className="text-2xl font-black text-blue-600">99.8%</p>
-                  <p className="text-xs font-bold text-slate-700 mt-1">Uptime Record</p>
-                  <p className="text-[11px] text-slate-500">Preventive maintenance protocol</p>
+                  <p className="text-xl font-black text-blue-600">Preventive Care</p>
+                  <p className="text-xs font-bold text-slate-700 mt-1">Maintenance Protocol</p>
+                  <p className="text-[11px] text-slate-500">Scheduled servicing & upkeep</p>
                 </div>
               </div>
             </div>
@@ -102,7 +102,7 @@ export const About: React.FC = () => {
                   <div className="flex items-center space-x-3">
                     <ShieldCheck className="w-8 h-8 text-emerald-400 shrink-0" />
                     <div>
-                      <p className="text-sm font-bold">100% Statutory Compliance</p>
+                      <p className="text-sm font-bold">Statutory Compliance</p>
                       <p className="text-xs text-blue-200">Permits, insurance & verified crews</p>
                     </div>
                   </div>

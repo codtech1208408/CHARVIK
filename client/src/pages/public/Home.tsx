@@ -59,7 +59,7 @@ export const Home: React.FC = () => {
   const whyChooseUs = [
     {
       icon: ShieldCheck,
-      title: '100% Verified Crew & Captains',
+      title: 'Verified Crew & Captains',
       desc: 'All drivers and conductors are police-verified, medically certified, and safety-trained.',
     },
     {
@@ -69,7 +69,7 @@ export const Home: React.FC = () => {
     },
     {
       icon: Clock,
-      title: '99.8% Punctual Route Compliance',
+      title: 'Punctual Route Compliance',
       desc: 'Strict adherence to pickup, departure, and project schedules with live monitoring.',
     },
     {
@@ -282,27 +282,27 @@ export const Home: React.FC = () => {
             {/* Trust Metrics Bar */}
             <div className="pt-8 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-6">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <p className="text-2xl sm:text-3xl font-black text-[#142B4A]">30+</p>
-                <p className="text-xs font-bold text-slate-700 mt-1">Buses in Fleet</p>
+                <p className="text-xl sm:text-2xl font-black text-[#142B4A]">Modern Fleet</p>
+                <p className="text-xs font-bold text-slate-700 mt-1">Bus Transport</p>
                 <p className="text-[11px] text-slate-500">AC & Non-AC coaches</p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <p className="text-2xl sm:text-3xl font-black text-blue-600">100%</p>
+                <p className="text-xl sm:text-2xl font-black text-blue-600">Certified</p>
                 <p className="text-xs font-bold text-slate-700 mt-1">Verified Drivers</p>
                 <p className="text-[11px] text-slate-500">Police & medical cleared</p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <p className="text-2xl sm:text-3xl font-black text-emerald-600">24/7</p>
+                <p className="text-xl sm:text-2xl font-black text-emerald-600">24/7</p>
                 <p className="text-xs font-bold text-slate-700 mt-1">Breakdown Support</p>
                 <p className="text-[11px] text-slate-500">Mobile repair units</p>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <p className="text-2xl sm:text-3xl font-black text-[#142B4A]">99.8%</p>
-                <p className="text-xs font-bold text-slate-700 mt-1">Punctual Trips</p>
-                <p className="text-[11px] text-slate-500">On-time SLA guarantee</p>
+                <p className="text-xl sm:text-2xl font-black text-[#142B4A]">On-Time</p>
+                <p className="text-xs font-bold text-slate-700 mt-1">Trip Reliability</p>
+                <p className="text-[11px] text-slate-500">Punctual route compliance</p>
               </div>
             </div>
           </div>

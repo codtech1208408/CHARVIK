@@ -218,7 +218,7 @@ export const Donations: React.FC = () => {
                 Accountability
               </span>
               <div className="text-2xl sm:text-3xl font-black text-blue-300 flex items-center justify-center gap-1.5">
-                <ShieldCheck className="w-7 h-7 text-emerald-400" /> 100%
+                <ShieldCheck className="w-7 h-7 text-emerald-400" /> Verified
               </div>
             </div>
           </div>
