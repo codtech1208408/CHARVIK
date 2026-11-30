@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
+import { api } from '../../services/api';
+import { BASE_WEBSITE_BANNERS } from '../../services/seedData';
 import {
   Bus,
   ShieldCheck,
@@ -79,58 +81,43 @@ export const Home: React.FC = () => {
     },
   ];
 
-  // 6 Full-Width High-Definition Promotional Banners with 3.5s Auto-Scroll & Navigation
+  // Full-Width High-Definition Promotional Banners with 3.5s Auto-Scroll & Dynamic Admin Sync
   const [currentSlide, setCurrentSlide] = React.useState(0);
   const [isPaused, setIsPaused] = React.useState(false);
+  const [heroBanners, setHeroBanners] = React.useState<any[]>(BASE_WEBSITE_BANNERS);
 
-  const heroBanners = [
-    {
-      id: 1,
-      image: '/assets/service-travel-banner.jpg?v=20261119_clean_perfect_v6',
-      title: 'Travel Services - Your One-Stop Travel & Holiday Partner',
-      bgColor: 'bg-[#0a4275]',
-      link: '/services#travel-services',
-    },
-    {
-      id: 2,
-      image: '/assets/service-cargo-banner.jpg?v=20261119_clean_perfect_v6',
-      title: 'Transport & Cargo Services - Safe, Reliable, Fast, Pan India',
-      bgColor: 'bg-[#052b52]',
-      link: '/services#cargo-services',
-    },
-    {
-      id: 3,
-      image: '/assets/service-manpower-banner.jpg?v=20261119_clean_perfect_v6',
-      title: 'Manpower Supply for Transport & Fleet Operations',
-      bgColor: 'bg-[#093566]',
-      link: '/services#manpower-supply',
-    },
-    {
-      id: 4,
-      image: '/assets/service-rating-banner.jpg?v=20261119_clean_perfect_v6',
-      title: 'Bus 5-Star Rating Service by Charvik',
-      bgColor: 'bg-[#042142]',
-      link: '/services#bus-rating',
-    },
-    {
-      id: 5,
-      image: '/assets/service-breakdown-banner.jpg?v=20261119_clean_perfect_v6',
-      title: 'On-Road Breakdown Support - Mechanic & Electrician Hiring Services',
-      bgColor: 'bg-[#021731]',
-      link: '/services#breakdown-support',
-    },
-    {
-      id: 6,
-      image: '/assets/home-banner-5.jpg?v=20261119_pure_hd_v6',
-      title: 'Employee Safety & Welfare Program - Employee Insurance & Donation Support',
-      bgColor: 'bg-[#03152F]',
-      link: '/donations',
-    }
-  ];
+  // Fetch live banners from API / LocalStore
+  React.useEffect(() => {
+    let isMounted = true;
+    const fetchBanners = async () => {
+      try {
+        const data = await api.getBanners();
+        if (isMounted && Array.isArray(data) && data.length > 0) {
+          const activeOnly = data
+            .filter((b: any) => b && b.is_active !== 0 && b.is_active !== false)
+            .sort((a: any, b: any) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0));
+          if (activeOnly.length > 0) {
+            setHeroBanners(activeOnly);
+          }
+        }
+      } catch (e) {
+        console.warn('Failed to load live banners:', e);
+      }
+    };
+
+    fetchBanners();
+    window.addEventListener('charvik_banners_updated', fetchBanners);
+    window.addEventListener('storage', fetchBanners);
+    return () => {
+      isMounted = false;
+      window.removeEventListener('charvik_banners_updated', fetchBanners);
+      window.removeEventListener('storage', fetchBanners);
+    };
+  }, []);
 
   // Auto-advance banner every 3.5 seconds unless user hovers
   React.useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || heroBanners.length <= 1) return;
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % heroBanners.length);
     }, 3500);

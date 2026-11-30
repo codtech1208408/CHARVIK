@@ -165,4 +165,65 @@ export const BASE_DONATIONS: any[] = [];
 
 export const BASE_WEBSITE_INQUIRIES: any[] = [];
 
-
+export const BASE_WEBSITE_BANNERS: any[] = [
+  {
+    id: 1,
+    image: '/assets/service-travel-banner.jpg?v=20261119_clean_perfect_v6',
+    title: 'Travel Services - Your One-Stop Travel & Holiday Partner',
+    subtitle: 'Luxury Sleeper & Seater Coach Rentals Across India',
+    bgColor: 'bg-[#0a4275]',
+    link: '/services#travel-services',
+    display_order: 1,
+    is_active: 1
+  },
+  {
+    id: 2,
+    image: '/assets/service-cargo-banner.jpg?v=20261119_clean_perfect_v6',
+    title: 'Transport & Cargo Services - Safe, Reliable, Fast, Pan India',
+    subtitle: 'Daily Scheduled Cargo Deliveries & Express Freight',
+    bgColor: 'bg-[#052b52]',
+    link: '/services#cargo-services',
+    display_order: 2,
+    is_active: 1
+  },
+  {
+    id: 3,
+    image: '/assets/service-manpower-banner.jpg?v=20261119_clean_perfect_v6',
+    title: 'Manpower Supply for Transport & Fleet Operations',
+    subtitle: 'Certified Heavy Vehicle Drivers, Helpers & Captains',
+    bgColor: 'bg-[#093566]',
+    link: '/services#manpower-supply',
+    display_order: 3,
+    is_active: 1
+  },
+  {
+    id: 4,
+    image: '/assets/service-rating-banner.jpg?v=20261119_clean_perfect_v6',
+    title: 'Bus 5-Star Rating Service by Charvik',
+    subtitle: 'Verified Passenger Feedback, Amenities & Cleanliness Audits',
+    bgColor: 'bg-[#042142]',
+    link: '/services#bus-rating',
+    display_order: 4,
+    is_active: 1
+  },
+  {
+    id: 5,
+    image: '/assets/service-breakdown-banner.jpg?v=20261119_clean_perfect_v6',
+    title: 'On-Road Breakdown Support - Mechanic & Electrician Hiring Services',
+    subtitle: '24/7 Highway Emergency Garages & Qualified Technicians',
+    bgColor: 'bg-[#021731]',
+    link: '/services#breakdown-support',
+    display_order: 5,
+    is_active: 1
+  },
+  {
+    id: 6,
+    image: '/assets/home-banner-5.jpg?v=20261119_pure_hd_v6',
+    title: 'Employee Safety & Welfare Program - Employee Insurance & Donation Support',
+    subtitle: 'Dedicated Welfare Fund for Crew, Drivers & Transit Staff',
+    bgColor: 'bg-[#03152F]',
+    link: '/donations',
+    display_order: 6,
+    is_active: 1
+  }
+];

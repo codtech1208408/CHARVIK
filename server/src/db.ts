@@ -444,6 +444,23 @@ export function initDatabase() {
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
+    -- Website Banners Table
+    CREATE TABLE IF NOT EXISTS website_banners (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      subtitle TEXT,
+      image TEXT NOT NULL,
+      link TEXT DEFAULT '/services',
+      bg_color TEXT DEFAULT 'bg-slate-950',
+      display_order INTEGER DEFAULT 0,
+      is_active INTEGER DEFAULT 1,
+      is_archived INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_banners_order ON website_banners(display_order);
+
     -- Indexes for high-performance filtering & search
     CREATE INDEX IF NOT EXISTS idx_buses_bus_number ON buses(bus_number);
     CREATE INDEX IF NOT EXISTS idx_buses_status ON buses(operational_status);

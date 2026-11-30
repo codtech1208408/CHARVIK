@@ -5746,6 +5746,83 @@ app.delete('/api/inquiries/:id', (req: Request, res: Response) => {
   }
 });
 
+// ================= WEBSITE BANNERS =================
+app.get('/api/banners', (req: Request, res: Response) => {
+  try {
+    const list = db.prepare('SELECT * FROM website_banners WHERE is_archived = 0 ORDER BY display_order ASC, id ASC').all();
+    return res.json(list);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/banners', (req: Request, res: Response) => {
+  try {
+    const { title, subtitle, image, link, bg_color, display_order, is_active } = req.body;
+    if (!title || !image) {
+      return res.status(400).json({ error: 'Title and image are required' });
+    }
+    const info = db.prepare(`
+      INSERT INTO website_banners (title, subtitle, image, link, bg_color, display_order, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      title,
+      subtitle || '',
+      image,
+      link || '/services',
+      bg_color || 'bg-slate-950',
+      Number(display_order) || 0,
+      is_active !== undefined ? (is_active ? 1 : 0) : 1
+    );
+    const created = db.prepare('SELECT * FROM website_banners WHERE id = ?').get(info.lastInsertRowid);
+    return res.status(201).json(created);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/banners/:id', (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { title, subtitle, image, link, bg_color, display_order, is_active } = req.body;
+    db.prepare(`
+      UPDATE website_banners 
+      SET title = COALESCE(?, title),
+          subtitle = COALESCE(?, subtitle),
+          image = COALESCE(?, image),
+          link = COALESCE(?, link),
+          bg_color = COALESCE(?, bg_color),
+          display_order = COALESCE(?, display_order),
+          is_active = COALESCE(?, is_active),
+          updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(
+      title,
+      subtitle,
+      image,
+      link,
+      bg_color,
+      display_order !== undefined ? Number(display_order) : null,
+      is_active !== undefined ? (is_active ? 1 : 0) : null,
+      id
+    );
+    const updated = db.prepare('SELECT * FROM website_banners WHERE id = ?').get(id);
+    return res.json(updated);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete('/api/banners/:id', (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    db.prepare('UPDATE website_banners SET is_archived = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?').run(id);
+    return res.json({ success: true, message: 'Banner deleted' });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // ================= SETTINGS & AUDIT LOGS =================
 app.get('/api/settings', (req: Request, res: Response) => {
   const settings = db.prepare('SELECT * FROM application_settings').all();

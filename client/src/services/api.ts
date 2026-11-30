@@ -26,6 +26,7 @@ import {
   BASE_VEHICLE_MAINTENANCE_JOB_CARDS,
   BASE_DONATIONS,
   BASE_WEBSITE_INQUIRIES,
+  BASE_WEBSITE_BANNERS,
   type DailyMaintenanceRecord,
   type VehicleMaintenanceJobCardRecord,
   type VehicleComplaintItem,
@@ -393,6 +394,7 @@ async function handleFallbackTableCrud(
         else if (tableKey === 'vyshnavi_transactions') localList = [...BASE_VYSHNAVI_TRANSACTIONS];
         else if (tableKey === 'donations') localList = [...BASE_DONATIONS];
         else if (tableKey === 'website_inquiries') localList = [...BASE_WEBSITE_INQUIRIES];
+        else if (tableKey === 'banners' || tableKey === 'website_banners') localList = [...BASE_WEBSITE_BANNERS];
 
         if (localList.length > 0) {
           setLocalCollection(tableKey, localList);
@@ -2283,6 +2285,14 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     return handleFallbackTableCrud('website_inquiries', 'website_inquiries', path, method, body, params, {
       idGenerator: () => Date.now(),
       enrich: (items: any[]) => items.sort((a, b) => new Date(b.date || b.created_at || 0).getTime() - new Date(a.date || a.created_at || 0).getTime())
+    }) as any;
+  }
+
+  // 17H-4. WEBSITE BANNERS FALLBACK
+  if (path === '/banners' || path.startsWith('/banners/')) {
+    return handleFallbackTableCrud('banners', 'website_banners', path, method, body, params, {
+      idGenerator: () => Date.now(),
+      enrich: (items: any[]) => items.sort((a, b) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0))
     }) as any;
   }
 
@@ -4945,6 +4955,12 @@ export const api = {
   createInquiry: (data: any) => request<any>('/inquiries', { method: 'POST', body: JSON.stringify(data) }),
   updateInquiry: (id: string | number, data: any) => request<any>(`/inquiries/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteInquiry: (id: string | number) => request<any>(`/inquiries/${id}`, { method: 'DELETE' }),
+
+  // Website Banners Management
+  getBanners: () => request<any[]>('/banners'),
+  createBanner: (data: any) => request<any>('/banners', { method: 'POST', body: JSON.stringify(data) }),
+  updateBanner: (id: string | number, data: any) => request<any>(`/banners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteBanner: (id: string | number) => request<any>(`/banners/${id}`, { method: 'DELETE' }),
 
   // File Upload
   uploadFile: async (file: File) => {

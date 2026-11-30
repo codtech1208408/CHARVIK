@@ -22,7 +22,8 @@ import {
   Package,
   Coins,
   HandCoins,
-  CalendarPlus
+  CalendarPlus,
+  Image as ImageIcon
 } from 'lucide-react';
 
 export interface NavSubItem {
@@ -230,6 +231,17 @@ export const BASE_ADMIN_NAV_ITEMS: NavItemLeaf[] = [
     activeGradient: 'bg-gradient-to-r from-pink-500 to-rose-600',
     activeRoutes: ['/admin/donations', '/admin/donation'],
     description: 'Benefactor contributions, staff welfare aid and donation proofs'
+  },
+  {
+    id: 'website_banners',
+    label: 'Website Banners',
+    name: 'Website Banners',
+    route: '/admin/banners',
+    icon: ImageIcon,
+    iconColor: 'text-sky-400',
+    activeGradient: 'bg-gradient-to-r from-sky-500 to-blue-600',
+    activeRoutes: ['/admin/banners', '/admin/banner-management'],
+    description: 'Promotional homepage banners, auto-slider images & redirect links'
   },
   {
     id: 'chandrika_finance',
@@ -490,8 +502,12 @@ export const mapCategoryToCurrentTab = (name: string): string => {
     return 'Bus Rating';
   }
 
-  if (lower.includes('inquir') || lower.includes('website')) {
+  if (lower.includes('inquir') || lower.includes('website inquir')) {
     return 'Website Inquiries';
+  }
+
+  if (lower.includes('banner')) {
+    return 'Website Banners';
   }
 
   if (lower.includes('donation')) {
