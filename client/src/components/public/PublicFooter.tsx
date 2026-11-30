@@ -8,7 +8,7 @@ export const PublicFooter: React.FC = () => {
   };
 
   return (
-    <footer className="bg-[#0e1f36] text-white border-t border-slate-800">
+    <footer className="bg-white text-slate-800 border-t border-slate-200">
       {/* Top CTA Banner */}
       <div className="bg-gradient-to-r from-blue-700 via-blue-600 to-[#1E3A5F] py-10 px-4 sm:px-6 lg:px-8 shadow-inner">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
@@ -58,40 +58,40 @@ export const PublicFooter: React.FC = () => {
               </Link>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-600 leading-relaxed font-normal">
               Premier fleet supply, bus rentals, qualified crew staffing, and maintenance-backed transportation logistics tailored for corporates, educational institutions, and infrastructure projects across India.
             </p>
           </div>
 
           {/* Quick Links with Supporter Login */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-blue-400 border-b border-white/10 pb-2">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-blue-900 border-b border-slate-200 pb-2">
               Quick Navigation
             </h4>
-            <ul className="space-y-2 text-xs text-slate-300">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
-                <Link to="/" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Home
+                <Link to="/" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Home
                 </Link>
               </li>
               <li>
-                <Link to="/about" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> About Company
+                <Link to="/about" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> About Company
                 </Link>
               </li>
               <li>
-                <Link to="/services" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> All Services
+                <Link to="/services" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> All Services
                 </Link>
               </li>
               <li>
-                <Link to="/donations" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Donations & Welfare
+                <Link to="/donations" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Donations & Welfare
                 </Link>
               </li>
               <li>
-                <Link to="/contact" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Contact & Location
+                <Link to="/contact" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Contact & Location
                 </Link>
               </li>
             </ul>
@@ -99,33 +99,33 @@ export const PublicFooter: React.FC = () => {
 
           {/* Services List */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-blue-400 border-b border-white/10 pb-2">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-blue-900 border-b border-slate-200 pb-2">
               Core Services
             </h4>
-            <ul className="space-y-2 text-xs text-slate-300">
+            <ul className="space-y-2 text-xs text-slate-600">
               <li>
-                <Link to="/services#bus-rental" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Bus Rental & Hire
+                <Link to="/services#bus-rental" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Bus Rental & Hire
                 </Link>
               </li>
               <li>
-                <Link to="/services#fleet-supply" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Corporate Fleet Supply
+                <Link to="/services#fleet-supply" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Corporate Fleet Supply
                 </Link>
               </li>
               <li>
-                <Link to="/services#driver-provision" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Drivers, Helpers & Captains
+                <Link to="/services#driver-provision" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Drivers, Helpers & Captains
                 </Link>
               </li>
               <li>
-                <Link to="/services#maintenance-fleet" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Maintenance-Backed Operations
+                <Link to="/services#maintenance-fleet" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Maintenance-Backed Operations
                 </Link>
               </li>
               <li>
-                <Link to="/services#project-transport" className="hover:text-white flex items-center gap-1.5 transition-colors">
-                  <ChevronRight className="w-3.5 h-3.5 text-blue-400" /> Project & Contract Mobility
+                <Link to="/services#project-transport" className="hover:text-blue-700 flex items-center gap-1.5 transition-colors font-medium">
+                  <ChevronRight className="w-3.5 h-3.5 text-blue-600" /> Project & Contract Mobility
                 </Link>
               </li>
             </ul>
@@ -133,28 +133,28 @@ export const PublicFooter: React.FC = () => {
 
           {/* Contact Details */}
           <div className="space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-blue-400 border-b border-white/10 pb-2">
+            <h4 className="text-sm font-bold uppercase tracking-wider text-blue-900 border-b border-slate-200 pb-2">
               Corporate Office
             </h4>
-            <ul className="space-y-3 text-xs text-slate-300">
+            <ul className="space-y-3 text-xs text-slate-600">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-                <span>NH65, opp. Bajaj Electronic, beside Kakinada Subbayya Gari Hotel, Agamaiah Nagar Colony, Bank Colony, L. B. Nagar, Vanasthalipuram, Hyderabad, Telangana</span>
+                <MapPin className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                <span className="leading-relaxed">NH65, opp. Bajaj Electronic, beside Kakinada Subbayya Gari Hotel, Agamaiah Nagar Colony, Bank Colony, L. B. Nagar, Vanasthalipuram, Hyderabad, Telangana</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Phone className="w-4 h-4 text-blue-400 shrink-0" />
-                <a href="tel:+919505151527" className="hover:text-white transition-colors">
+                <Phone className="w-4 h-4 text-blue-600 shrink-0" />
+                <a href="tel:+919505151527" className="hover:text-blue-700 font-medium transition-colors">
                   +91 95051 51527
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-blue-400 shrink-0" />
-                <a href="mailto:charvikstaffingconsulrancy@gmail.com" className="hover:text-white transition-colors">
+                <Mail className="w-4 h-4 text-blue-600 shrink-0" />
+                <a href="mailto:charvikstaffingconsulrancy@gmail.com" className="hover:text-blue-700 font-medium transition-colors">
                   charvikstaffingconsulrancy@gmail.com
                 </a>
               </li>
               <li className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-blue-400 shrink-0" />
+                <Clock className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Mon – Sun: 24/7 Operations</span>
               </li>
             </ul>
@@ -162,16 +162,16 @@ export const PublicFooter: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+        <div className="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Charvik Staffing Consultancy. All rights reserved.</p>
           <div className="flex items-center gap-3">
             <button
               onClick={scrollToTop}
-              className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white transition-colors flex items-center gap-1.5"
+              className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 transition-colors flex items-center gap-1.5 font-medium"
               aria-label="Back to top"
             >
               <span>Top</span>
-              <ArrowUp className="w-3.5 h-3.5" />
+              <ArrowUp className="w-3.5 h-3.5 text-blue-600" />
             </button>
           </div>
         </div>
