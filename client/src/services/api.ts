@@ -2135,7 +2135,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
         // Sync to Supabase
         try {
-          supabase.from('administrators').insert([{
+          await supabase.from('administrators').insert([{
             name: rec.name,
             email_or_username: rec.email_or_username,
             password_hash: passwordVal,
@@ -2143,13 +2143,15 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             status: 'Active',
             created_at: rec.created_at,
             updated_at: rec.created_at
-          }]).catch(() => {});
+          }]);
+        } catch { }
 
-          supabase.from('application_settings').upsert({
+        try {
+          await supabase.from('application_settings').upsert({
             key: 'cloud_sync_staff_credentials',
             value: JSON.stringify(list),
             updated_at: new Date().toISOString()
-          }, { onConflict: 'key' }).catch(() => {});
+          }, { onConflict: 'key' });
         } catch { }
         return { success: true, ...rec } as any;
       }

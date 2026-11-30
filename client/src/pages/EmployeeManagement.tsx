@@ -1273,7 +1273,13 @@ export const EmployeeManagement: React.FC = () => {
             <input
               type="text"
               required
-              placeholder={isOperatorDashboard ? 'e.g. captain_ops or captain@charvik.com' : 'e.g. operator_ops or supporter@charvik.com'}
+              placeholder={
+                newStaffRole === 'Captain'
+                  ? 'e.g. captain_ops or captain@charvik.com'
+                  : newStaffRole === 'Manager'
+                    ? 'e.g. manager_ops or manager@charvik.com'
+                    : 'e.g. operator_ops or supporter@charvik.com'
+              }
               value={newStaffUsername}
               onChange={(e) => setNewStaffUsername(e.target.value)}
               className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none focus:border-blue-500 font-mono"
@@ -1373,7 +1379,13 @@ export const EmployeeManagement: React.FC = () => {
               disabled={creatingStaff}
               className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition-colors cursor-pointer shadow-sm disabled:opacity-50"
             >
-              {creatingStaff ? 'Creating...' : isOperatorDashboard ? 'Create Employee Account' : 'Create Operator Account'}
+              {creatingStaff
+                ? 'Creating...'
+                : newStaffRole === 'Captain'
+                  ? 'Create Captain Account'
+                  : newStaffRole === 'Manager'
+                    ? 'Create Manager Account'
+                    : 'Create Operator Account'}
             </button>
           </div>
         </form>
