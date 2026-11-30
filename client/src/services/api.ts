@@ -3722,7 +3722,7 @@ export const api = {
       const newEntry: DailyMaintenanceRecord = {
         id: Date.now(),
         date: data.date || new Date().toISOString().split('T')[0],
-        vehicle_number: data.vehicle_number || 'DL01A1024',
+        vehicle_number: data.vehicle_number || '',
         bus_id: data.bus_id || null,
         km: Number(data.km) || 0,
         complaints: data.complaints || '',

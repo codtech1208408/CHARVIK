@@ -53,9 +53,9 @@ export const SupportDashboard: React.FC = () => {
       }
     } catch {}
     return {
-      id: 7,
-      name: 'NEELAM HARISH',
-      email: 'harish@charvik.com',
+      id: 0,
+      name: user?.name || 'Operator',
+      email: user?.email || '',
       role: 'Operator',
       categories: ['Dashboard']
     };

@@ -213,13 +213,7 @@ export const VyshnaviTravels: React.FC = () => {
         }
       }
     } catch { }
-    return [
-      'AP16TV1234',
-      'AP16TC4567',
-      'HR55X1200',
-      'DL01A1024',
-      'TS09UB9999'
-    ];
+    return [];
   });
   const [isVehicleManagerOpen, setIsVehicleManagerOpen] = useState(false);
   const [newVehicleName, setNewVehicleName] = useState('');
@@ -3700,7 +3694,7 @@ export const VyshnaviTravels: React.FC = () => {
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '700', whiteSpace: 'nowrap' }}>Vehicle Number</td>
                                 <td style={{ padding: '3px 6px', border: 'none', fontWeight: '800' }}>:</td>
-                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '800' }}>{(printingRecord.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(printingRecord.vehicle_number)) ? printingRecord.vehicle_number : (printingRecord.vehicle_number || 'AP16TV1234')}</td>
+                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '800' }}>{(printingRecord.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(printingRecord.vehicle_number)) ? printingRecord.vehicle_number : (printingRecord.vehicle_number || '-')}</td>
                               </tr>
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '700', whiteSpace: 'nowrap' }}>Payment Status</td>
@@ -3963,7 +3957,7 @@ export const VyshnaviTravels: React.FC = () => {
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>Vehicle Number</td>
                                 <td style={{ padding: '3px 6px', border: 'none', fontWeight: '700' }}>:</td>
-                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '700' }}>{(printingRecord.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(printingRecord.vehicle_number)) ? printingRecord.vehicle_number : (printingRecord.vehicle_number || 'AP16TV1234')}</td>
+                                <td style={{ padding: '3px 0', border: 'none', fontWeight: '700' }}>{(printingRecord.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(printingRecord.vehicle_number)) ? printingRecord.vehicle_number : (printingRecord.vehicle_number || '-')}</td>
                               </tr>
                               <tr>
                                 <td style={{ padding: '3px 0', border: 'none', fontWeight: '600', whiteSpace: 'nowrap' }}>Payment Status</td>
@@ -4498,7 +4492,7 @@ export const VyshnaviTravels: React.FC = () => {
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontWeight: 'bold', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.record_number}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.record_date}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontWeight: '700', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{rec.bill_to_name}</td>
-                                <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{(rec.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(rec.vehicle_number)) ? rec.vehicle_number : (rec.vehicle_number || 'AP16TV1234')}</td>
+                                <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>{(rec.vehicle_number && !/^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(rec.vehicle_number)) ? rec.vehicle_number : (rec.vehicle_number || '-')}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 900, fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.total_amount || 0).toLocaleString('en-IN')}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 'bold', color: '#047857', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.received_amount || 0).toLocaleString('en-IN')}</td>
                                 <td style={{ border: '1.5px solid #1e3a8a', padding: '8px 5px', textAlign: 'right', fontWeight: 'bold', color: '#b91c1c', fontSize: reportOrientation === 'landscape' ? '10.5px' : '9px' }}>₹{(rec.balance_amount || 0).toLocaleString('en-IN')}</td>

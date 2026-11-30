@@ -109,7 +109,7 @@ export const WebsiteInquiries: React.FC = () => {
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(inquiries));
-    } catch {}
+    } catch { }
   }, [inquiries]);
 
   const handleStatusChange = (id: number, nextStatus: InquiryItem['status']) => {
@@ -345,15 +345,14 @@ export const WebsiteInquiries: React.FC = () => {
                       <select
                         value={item.status}
                         onChange={(e) => handleStatusChange(item.id, e.target.value as any)}
-                        className={`text-[11px] font-bold py-1 px-2.5 rounded-full border outline-none cursor-pointer ${
-                          item.status === 'New'
-                            ? 'bg-amber-50 text-amber-800 border-amber-300'
-                            : item.status === 'Contacted'
+                        className={`text-[11px] font-bold py-1 px-2.5 rounded-full border outline-none cursor-pointer ${item.status === 'New'
+                          ? 'bg-amber-50 text-amber-800 border-amber-300'
+                          : item.status === 'Contacted'
                             ? 'bg-blue-50 text-blue-800 border-blue-300'
                             : item.status === 'Converted'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                            : 'bg-slate-100 text-slate-700 border-slate-300'
-                        }`}
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                              : 'bg-slate-100 text-slate-700 border-slate-300'
+                          }`}
                       >
                         <option value="New">New</option>
                         <option value="Contacted">Contacted</option>

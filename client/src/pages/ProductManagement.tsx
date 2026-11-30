@@ -685,12 +685,6 @@ export const ProductManagement: React.FC = () => {
       });
     });
 
-    if (list.length === 0) {
-      ['DL01A1024', 'MH12Q8811', 'UP16T9988', 'KA01F4492', 'NL01B3309', 'AP16TV1234', 'AP16TC4567'].forEach((reg) => {
-        list.push({ id: reg, reg, label: reg });
-      });
-    }
-
     return list;
   }, [buses]);
 
@@ -703,7 +697,7 @@ export const ProductManagement: React.FC = () => {
     setUsageForm({
       product_id: selectedProd?.id || '',
       vehicle_id: defaultBus?.id || '',
-      vehicle_number: defaultBus?.reg || 'AP16TV1234',
+      vehicle_number: defaultBus?.reg || '',
       usage_date: new Date().toISOString().split('T')[0],
       quantity_used: 1,
       odometer_km: matchedBus?.current_odometer_km || '',

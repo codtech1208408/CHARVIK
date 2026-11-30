@@ -390,11 +390,8 @@ export const NewTyres: React.FC = () => {
 
     const vehNum = (formData.vehicle_number || '').trim();
     if (!vehNum) {
-      if (!isUserAdmin) {
-        error('Please select a Vehicle Number');
-        return;
-      }
-      formData.vehicle_number = buses[0]?.registration_number || 'AP16TV1234';
+      error('Please select a Vehicle Number');
+      return;
     }
 
     const cleanVehicle = (formData.vehicle_number || '').split('(')[0].trim().toUpperCase();

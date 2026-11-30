@@ -59,7 +59,7 @@ export function App() {
   // Global automatic sanitizer: purges all dummy / seed mock records across all tabs
   useEffect(() => {
     try {
-      const CURRENT_CLEAN_VERSION = 'v2026_11_30_clean_hardcoded_v3';
+      const CURRENT_CLEAN_VERSION = 'v2026_11_30_clean_hardcoded_v4';
       if (localStorage.getItem('charvik_clean_version') !== CURRENT_CLEAN_VERSION) {
         // Complete one-time purge of all cached data across all tabs to present a 100% fresh, clean system
         const dataKeys = [
@@ -71,8 +71,11 @@ export function App() {
           'charvik_chandrika_finance_transactions',
           'charvik_official_letter_records',
           'charvik_trip_duty_management_v2',
+          'charvik_supporter_tasks_v2',
           'charvik_vyshnavi_records_cache',
           'charvik_vyshnavi_transactions_cache',
+          'vyshnavi_custom_vehicles',
+          'vyshnavi_custom_parties',
           'charvik_service_records_v1',
           'charvik_vehicle_job_cards_cache',
           'charvik_website_inquiries_data',

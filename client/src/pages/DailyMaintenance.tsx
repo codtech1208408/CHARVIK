@@ -224,11 +224,8 @@ export const DailyMaintenance: React.FC = () => {
     );
 
     if (!formData.vehicle_number) {
-      if (!isUserAdmin) {
-        error('Please select or enter vehicle number');
-        return;
-      }
-      formData.vehicle_number = buses[0]?.registration_number || 'AP16TV1234';
+      error('Please select or enter vehicle number');
+      return;
     }
     if (!formData.date) {
       if (!isUserAdmin) {

@@ -904,8 +904,8 @@ export const CaptainAuditRecord: React.FC = () => {
     setDriverPhone2('');
     setHelperName('');
     setHelperPhone('');
-    setAuditedBy(user?.name || 'Neelam Harish');
-    setVerifiedBy('Operations Incharge');
+    setAuditedBy(user?.name || '');
+    setVerifiedBy('');
     setAuditDate(new Date().toISOString().split('T')[0]);
     setStaffPictures([]);
     setDriverFreshupPictures([]);
@@ -1136,22 +1136,14 @@ export const CaptainAuditRecord: React.FC = () => {
 
     let cleanBus = busNumber.trim();
     if (!cleanBus) {
-      if (!isUserAdmin) {
-        error('Bus Number is required.');
-        return;
-      }
-      cleanBus = 'AP16TV1234';
-      setBusNumber(cleanBus);
+      error('Bus Number is required.');
+      return;
     }
 
     let cleanRoute = route.trim();
     if (!cleanRoute) {
-      if (!isUserAdmin) {
-        error('Route is required.');
-        return;
-      }
-      cleanRoute = 'General Route';
-      setRoute(cleanRoute);
+      error('Route is required.');
+      return;
     }
 
     let cleanCaptain = captainName.trim();

@@ -678,18 +678,12 @@ export const TaskManagement: React.FC = () => {
     const isUserAdmin = user?.role?.toLowerCase().includes('admin') || location.pathname.startsWith('/admin');
 
     if (!formData.vehicle_number) {
-      if (!isUserAdmin) {
-        error('Please select a vehicle number.');
-        return;
-      }
-      formData.vehicle_number = buses[0]?.registration_number || 'AP16TV1234';
+      error('Please select a vehicle number.');
+      return;
     }
     if (!formData.driver1?.employee_name) {
-      if (!isUserAdmin) {
-        error('Please select Driver 1 (Lead Driver).');
-        return;
-      }
-      formData.driver1 = { employee_name: 'Lead Driver', phone_number: '9999999999' };
+      error('Please select Driver 1 (Lead Driver).');
+      return;
     }
 
     if (editingTrip) {
@@ -1392,7 +1386,7 @@ export const TaskManagement: React.FC = () => {
                             {driver1EmpId}
                           </td>
                           <td className="py-2 px-2.5 font-semibold text-slate-900 border-r border-slate-100">
-                            {t.driver1?.employee_name || t.driver1_name || 'akhil'}
+                            {t.driver1?.employee_name || t.driver1_name || '-'}
                           </td>
                           <td className="py-2 px-2.5 text-center font-bold text-slate-900 border-r border-slate-100">
                             {isHold ? '₹500' : `₹${tripRate.toLocaleString('en-IN')}`}

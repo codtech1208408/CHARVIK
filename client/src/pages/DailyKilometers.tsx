@@ -231,12 +231,6 @@ export const DailyKilometers: React.FC = () => {
       }
     }
 
-    if (options.length === 0) {
-      ['AR11CD0808', 'AP16TV1234', 'AP16TV5678', 'TS09UB4545'].forEach((reg) => {
-        options.push({ value: reg, label: reg });
-      });
-    }
-
     return options;
   }, [buses, entries, formData.vehicle_number]);
 
