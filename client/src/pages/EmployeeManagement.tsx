@@ -370,7 +370,7 @@ export const EmployeeManagement: React.FC = () => {
       const filtered = showCaptainManager
         ? (list || []).filter((s: any) => {
           const r = String(s.role || '').toLowerCase().trim();
-          return r === 'captain' || r === 'manager';
+          return r === 'captain' || r === 'manager' || r.includes('captain') || r.includes('manager');
         })
         : (list || []).filter((s: any) => {
           const r = String(s.role || '').toLowerCase().trim();
@@ -379,7 +379,6 @@ export const EmployeeManagement: React.FC = () => {
 
       const mapped = filtered.map((s: any) => ({
         ...s,
-        name: s.name === 'Fleet Captain' ? 'Employee' : s.name === 'Support Staff Member' ? 'Operator' : s.name,
         categories: (s.role === 'Super Admin' || s.role === 'Admin')
           ? allSelectableItems
           : (Array.isArray(s.categories) && s.categories.length > 0 ? s.categories : ['Dashboard'])

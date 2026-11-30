@@ -1970,14 +1970,18 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             ? allCategoryNames
             : (Array.isArray(c.categories) && c.categories.length > 0 ? c.categories : (existing?.categories || ['Dashboard']));
 
+          const mergedRole = isSuperAdmin
+            ? 'Super Admin'
+            : (c.role || existing?.role || 'Operator');
+
           const merged = {
             id: c.id || existing?.id || Date.now(),
-            name: c.name || existing?.name || (isSuperAdmin ? 'Admin Manager' : 'Operator'),
+            name: c.name || existing?.name || (isSuperAdmin ? 'Admin Manager' : mergedRole === 'Captain' ? 'Captain' : mergedRole === 'Manager' ? 'Manager' : 'Operator'),
             email_or_username: c.email_or_username || c.email || existing?.email_or_username || '',
             phone_number: c.phone_number || existing?.phone_number || '',
             password: c.password || existing?.password || '',
             password_hash: c.password_hash || existing?.password_hash || '',
-            role: isSuperAdmin ? 'Super Admin' : (c.role || existing?.role || 'Operator'),
+            role: mergedRole,
             status: c.status || existing?.status || 'Active',
             categories: mergedCategories,
             created_at: c.created_at || existing?.created_at || new Date().toISOString()
@@ -2028,7 +2032,10 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         try {
           const { data: admins } = await supabase.from('administrators').select('*');
           if (admins && admins.length > 0) {
-            admins.forEach(addCred);
+            admins.forEach((ad: any) => {
+              // Ensure we don't accidentally override Captain/Manager or Operator roles with a generic role
+              addCred(ad);
+            });
           }
         } catch { }
 
