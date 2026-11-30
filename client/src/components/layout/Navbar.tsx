@@ -182,8 +182,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           />
         </Link>
 
-        {/* Operator Mode: Quick Return to Admin Button */}
-        {isOperator && (
+        {/* Admin Preview Mode: Quick Return to Admin Button (Only visible if the user is an actual Admin testing the portal) */}
+        {isOperator && String(user?.role || '').toLowerCase().includes('admin') && (
           <button
             onClick={() => {
               const adminUser = {

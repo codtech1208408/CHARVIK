@@ -42,13 +42,18 @@ export const SupportDashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout, setUser } = useAuth();
   const activeOperator = (() => {
-    if (user && (user.role.toLowerCase().includes('operator') || user.role.toLowerCase().includes('support'))) {
+    const isOpRole = (role?: string) => {
+      const r = String(role || '').toLowerCase();
+      return r.includes('operator') || r.includes('support') || r.includes('manager') || r.includes('helper');
+    };
+
+    if (user && isOpRole(user.role)) {
       return user;
     }
     try {
       const s = localStorage.getItem('charvik_user');
       const parsed = s ? JSON.parse(s) : null;
-      if (parsed && (parsed.role.toLowerCase().includes('operator') || parsed.role.toLowerCase().includes('support'))) {
+      if (parsed && isOpRole(parsed.role)) {
         return parsed;
       }
     } catch {}
@@ -656,7 +661,10 @@ export const SupportDashboard: React.FC = () => {
               return (
                 <button
                   key={m.id}
-                  onClick={() => navigate(m.route)}
+                  onClick={() => {
+                    const target = m.route.replace(/^\/admin\//, '/operator/');
+                    navigate(target);
+                  }}
                   className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-blue-50/50 hover:border-blue-400 transition-all text-left flex items-start gap-3 group cursor-pointer"
                 >
                   <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-blue-600 group-hover:scale-105 transition-transform shadow-2xs shrink-0">

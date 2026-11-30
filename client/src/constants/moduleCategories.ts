@@ -409,10 +409,19 @@ export const isRouteAllowedForCategories = (
     pathname === '/admin' ||
     pathname === '/admin/' ||
     pathname === '/admin/dashboard' ||
+    pathname === '/captain' ||
+    pathname === '/captain/' ||
+    pathname === '/captain/dashboard' ||
+    pathname === '/operator' ||
+    pathname === '/operator/' ||
+    pathname === '/operator/dashboard' ||
     pathname.endsWith('/dashboard')
   ) {
     return true;
   }
+
+  // Normalize path by converting portal prefixes (/captain, /operator, /supporter) to /admin equivalent for route matching
+  const normPath = pathname.replace(/^\/(captain|operator|supporter)/, '/admin');
 
   const normalized = userCategories.map((c) => String(c).toLowerCase().trim());
   const modules = getAdminModuleCategories();
@@ -422,19 +431,19 @@ export const isRouteAllowedForCategories = (
     const hasParentAccess = normalized.includes(modNameLower);
 
     if (hasParentAccess) {
-      if (mod.activeRoutes && mod.activeRoutes.some((r) => pathname === r || pathname.startsWith(r + '/'))) {
+      if (mod.activeRoutes && mod.activeRoutes.some((r) => normPath === r || normPath.startsWith(r + '/'))) {
         return true;
       }
-      if (pathname === mod.route || pathname.startsWith(mod.route + '/')) {
+      if (normPath === mod.route || normPath.startsWith(mod.route + '/')) {
         return true;
       }
       if (mod.subItems) {
         for (const sub of mod.subItems) {
           const pureSub = sub.route.split('?')[0];
-          if (pathname === pureSub || pathname.startsWith(pureSub + '/')) return true;
+          if (normPath === pureSub || normPath.startsWith(pureSub + '/')) return true;
           if (sub.activeRoutes && sub.activeRoutes.some((r) => {
             const pureR = r.split('?')[0];
-            return pathname === pureR || pathname.startsWith(pureR + '/');
+            return normPath === pureR || normPath.startsWith(pureR + '/');
           })) return true;
         }
       }
@@ -443,10 +452,10 @@ export const isRouteAllowedForCategories = (
         const subLabelLower = sub.label.toLowerCase();
         if (normalized.includes(subLabelLower)) {
           const pureSub = sub.route.split('?')[0];
-          if (pathname === pureSub || pathname.startsWith(pureSub + '/')) return true;
+          if (normPath === pureSub || normPath.startsWith(pureSub + '/')) return true;
           if (sub.activeRoutes && sub.activeRoutes.some((r) => {
             const pureR = r.split('?')[0];
-            return pathname === pureR || pathname.startsWith(pureR + '/');
+            return normPath === pureR || normPath.startsWith(pureR + '/');
           })) return true;
         }
       }

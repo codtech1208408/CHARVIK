@@ -104,6 +104,10 @@ export const AdminLayout: React.FC = () => {
         if (isAdminPortal) {
           const isAdm = parsedRole.includes('admin');
           if (isAdm) return parsed;
+          // Prevent overwriting a logged-in Captain or Operator/Manager who hit an /admin URL
+          if (parsedRole.includes('captain') || parsedRole.includes('operator') || parsedRole.includes('support') || parsedRole.includes('manager')) {
+            return parsed;
+          }
           return DEFAULT_ADMIN;
         }
         return parsed;
@@ -217,20 +221,27 @@ export const AdminLayout: React.FC = () => {
   useEffect(() => {
     if (activeUser) {
       try {
-        localStorage.setItem('charvik_user', JSON.stringify(activeUser));
-        if (isAdminPortal) {
-          localStorage.setItem('charvik_token', 'charvik_cloud_token_admin_session');
-        } else if (isCaptainPortal) {
-          localStorage.setItem('charvik_token', 'charvik_cloud_token_captain_session');
-        } else if (isOperatorPortal) {
-          localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+        const existingRaw = localStorage.getItem('charvik_user');
+        const existing = existingRaw ? JSON.parse(existingRaw) : null;
+        // Never overwrite a logged-in Captain or Operator with DEFAULT_ADMIN
+        if (existing && !existing.role?.toLowerCase().includes('admin') && activeUser.role?.toLowerCase().includes('admin')) {
+          // Keep existing Captain / Operator session intact
+        } else {
+          localStorage.setItem('charvik_user', JSON.stringify(activeUser));
+          if (isAdminPortal && isAdmin) {
+            localStorage.setItem('charvik_token', 'charvik_cloud_token_admin_session');
+          } else if (isCaptainPortal) {
+            localStorage.setItem('charvik_token', 'charvik_cloud_token_captain_session');
+          } else if (isOperatorPortal) {
+            localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+          }
         }
       } catch { }
       if (!user || user.role !== activeUser.role || user.name !== activeUser.name) {
         setUser(activeUser);
       }
     }
-  }, [activeUser, user, setUser, isAdminPortal, isCaptainPortal, isOperatorPortal]);
+  }, [activeUser, user, setUser, isAdminPortal, isCaptainPortal, isOperatorPortal, isAdmin]);
 
   // Universal Modal Scroll Lock: Prevents background page from moving/scrolling whenever any modal is open
   useEffect(() => {
@@ -318,36 +329,20 @@ export const AdminLayout: React.FC = () => {
 
   // Admin Portal Access Control:
   if (isAdminPortal) {
-    // Both Admin and authenticated staff can open the Main Dashboard (/admin or /admin/dashboard)
-    const isDashboardRoute =
-      location.pathname === '/admin' ||
-      location.pathname === '/admin/' ||
-      location.pathname === '/admin/dashboard';
-
-    if (!isDashboardRoute && !isAdmin) {
-      if (isOperator || isCaptain) {
-        const rawActiveCats = Array.isArray(activeUser?.categories)
-          ? activeUser.categories
-          : typeof activeUser?.categories === 'string'
-            ? (function () {
-              try {
-                return JSON.parse(activeUser.categories);
-              } catch {
-                return [];
-              }
-            })()
-            : [];
-        const userCats: string[] = rawActiveCats.length > 0
-          ? rawActiveCats.map((c: any) => String(c || '').trim()).filter(Boolean)
-          : ['Dashboard'];
-
-        const isAllowed = isRouteAllowedForCategories(location.pathname, userCats);
-        if (!isAllowed) {
-          return <Navigate to="/admin/dashboard" replace />;
-        }
-      } else {
-        return <Navigate to="/admin/login" replace />;
+    if (!isAdmin) {
+      if (isCaptain) {
+        const captainPath = location.pathname.startsWith('/admin')
+          ? location.pathname.replace(/^\/admin/, '/captain')
+          : '/captain/dashboard';
+        return <Navigate to={captainPath} replace />;
       }
+      if (isOperator) {
+        const operatorPath = location.pathname.startsWith('/admin')
+          ? location.pathname.replace(/^\/admin/, '/operator')
+          : '/operator/dashboard';
+        return <Navigate to={operatorPath} replace />;
+      }
+      return <Navigate to="/admin/login" replace />;
     }
   }
 

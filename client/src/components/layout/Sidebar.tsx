@@ -102,7 +102,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           String(s.id) === String(targetUser.id) ||
           String(s.email_or_username || '').toLowerCase() === String(targetUser.email || targetUser.email_or_username || '').toLowerCase()
         )
-      ) || (list || []).find((s: any) => (s.role === 'Support Staff' || s.role === 'Operator') && s.status === 'Active');
+      );
 
       if (matched) {
         let cats: string[] = [];
@@ -404,10 +404,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
         const parsed = s ? JSON.parse(s) : null;
         const parsedRole = String(parsed?.role || '').toLowerCase();
         if (parsed && parsedRole.includes('captain')) {
+          if (!parsed.categories || !Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+            try {
+              const rawCreds = localStorage.getItem('charvik_staff_credentials');
+              if (rawCreds) {
+                const list = JSON.parse(rawCreds);
+                const found = (list || []).find((item: any) =>
+                  String(item.id) === String(parsed.id) ||
+                  String(item.email_or_username || '').toLowerCase() === String(parsed.email || parsed.email_or_username || '').toLowerCase()
+                );
+                if (found && Array.isArray(found.categories) && found.categories.length > 0) {
+                  parsed.categories = found.categories;
+                }
+              }
+            } catch { }
+          }
           return parsed;
         }
       } catch { }
-      return { id: 2, name: 'Captain Lead', email: 'captain@charvik.com', role: 'Captain' };
+      return { id: 2, name: 'Captain Lead', email: 'captain@charvik.com', role: 'Captain', categories: ['Dashboard'] };
     }
     if (user && userRoleStr.includes('admin')) {
       return user;
@@ -491,7 +506,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
               let targetRoute = sub.route;
               let targetActiveRoutes = sub.activeRoutes ? [...sub.activeRoutes] : [sub.route];
 
-              if (isOperatorPortal) {
+              if (isCaptain) {
+                if (targetRoute === '/admin/captain-manager-registration') {
+                  targetRoute = '/captain/dashboard';
+                  targetActiveRoutes.push('/captain/dashboard');
+                } else if (targetRoute === '/admin/employee-registration' || targetRoute === '/admin/employees') {
+                  targetRoute = '/captain/dashboard';
+                  targetActiveRoutes.push('/captain/dashboard');
+                } else if (targetRoute === '/admin/tasks' || targetRoute === '/admin/trips') {
+                  targetRoute = '/captain/dashboard';
+                  targetActiveRoutes.push('/captain/dashboard');
+                } else if (targetRoute === '/admin/daily-vehicle-checkup' || targetRoute === '/admin/bus-condition') {
+                  targetRoute = '/captain/bus-condition';
+                  targetActiveRoutes.push('/captain/bus-condition');
+                } else if (targetRoute === '/admin/daily-kilometers' || targetRoute === '/admin/mileage-fueling') {
+                  targetRoute = '/captain/daily-kilometers';
+                  targetActiveRoutes.push('/captain/daily-kilometers');
+                } else if (targetRoute === '/admin/maintenance-schedule') {
+                  targetRoute = '/captain/maintenance-schedule';
+                  targetActiveRoutes.push('/captain/maintenance-schedule');
+                } else if (targetRoute === '/admin/complaints') {
+                  targetRoute = '/captain/complaints';
+                  targetActiveRoutes.push('/captain/complaints');
+                } else if (targetRoute === '/admin/repairs') {
+                  targetRoute = '/captain/complaints';
+                  targetActiveRoutes.push('/captain/complaints');
+                } else if (targetRoute === '/admin/buses' || targetRoute === '/admin/vehicles') {
+                  targetRoute = '/captain/buses';
+                  targetActiveRoutes.push('/captain/buses');
+                } else if (targetRoute === '/admin/captain-audit') {
+                  targetRoute = '/captain/audit-record';
+                  targetActiveRoutes.push('/captain/audit-record');
+                } else if (targetRoute.startsWith('/admin/')) {
+                  targetRoute = targetRoute.replace(/^\/admin\//, '/captain/');
+                  targetActiveRoutes = targetActiveRoutes.map(r => r.replace(/^\/admin\//, '/captain/'));
+                }
+              } else if (isOperatorPortal) {
                 if (targetRoute === '/admin/captain-manager-registration') {
                   targetRoute = '/operator/captain-manager-registration';
                   targetActiveRoutes.push('/operator/captain-manager-registration');
@@ -522,6 +572,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 } else if (targetRoute === '/admin/captain-audit') {
                   targetRoute = '/operator/captain-audit';
                   targetActiveRoutes.push('/operator/captain-audit');
+                } else if (targetRoute.startsWith('/admin/')) {
+                  targetRoute = targetRoute.replace(/^\/admin\//, '/operator/');
+                  targetActiveRoutes = targetActiveRoutes.map(r => r.replace(/^\/admin\//, '/operator/'));
                 }
               }
 
@@ -537,17 +590,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
             let parentRoute = allowedSubs[0].route;
             let parentActiveRoutes = item.activeRoutes ? [...item.activeRoutes] : [item.route];
 
-            if (isOperatorPortal) {
-              if (itemLabelLower.includes('employee')) {
-                parentRoute = allowedSubs[0].route;
-                parentActiveRoutes.push('/operator/captain-manager-registration', '/operator/employee-registration', '/operator/employees');
-              } else if (itemLabelLower.includes('maintenance')) {
-                parentRoute = '/operator/bus-condition';
-                parentActiveRoutes.push('/operator/bus-condition');
-              } else if (itemLabelLower.includes('duty') || itemLabelLower.includes('operation')) {
-                parentRoute = '/operator/tasks';
-                parentActiveRoutes.push('/operator/tasks');
-              }
+            if (isCaptain) {
+              parentRoute = allowedSubs[0].route;
+              parentActiveRoutes = parentActiveRoutes.map(r => r.replace(/^\/admin\//, '/captain/'));
+            } else if (isOperatorPortal) {
+              parentRoute = allowedSubs[0].route;
+              parentActiveRoutes = parentActiveRoutes.map(r => r.replace(/^\/admin\//, '/operator/'));
             }
 
             return {
@@ -560,16 +608,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return null;
         }
 
-        // Single modules without sub-items (Service Partners, Website Inquiries, Donations)
+        // Single modules without sub-items (Service Partners, Website Inquiries, Donations, Chandrika Finance, Vyshnavi Travels)
         if (hasParentDirectAccess) {
-          return item;
+          let targetRoute = item.route;
+          let targetActive = item.activeRoutes ? [...item.activeRoutes] : [item.route];
+          if (isCaptain) {
+            targetRoute = targetRoute.replace(/^\/admin\//, '/captain/');
+            targetActive = targetActive.map(r => r.replace(/^\/admin\//, '/captain/'));
+          } else if (isOperatorPortal) {
+            targetRoute = targetRoute.replace(/^\/admin\//, '/operator/');
+            targetActive = targetActive.map(r => r.replace(/^\/admin\//, '/operator/'));
+          }
+          return {
+            ...item,
+            route: targetRoute,
+            activeRoutes: targetActive
+          };
         }
 
         return null;
       })
       .filter(Boolean) as NavItemLeaf[];
-
-    return mappedItems;
 
     return mappedItems;
   }, [adminNavItems, isAdmin, activeUser, user, operatorCategories, isOperatorPortal, isCaptain]);

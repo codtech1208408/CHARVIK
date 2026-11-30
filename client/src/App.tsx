@@ -480,6 +480,28 @@ export function App() {
               <Route path="maintenance-schedule" element={<MaintenanceSchedule />} />
               <Route path="tyre-maintenance" element={<TyreMaintenance />} />
               <Route path="battery-maintenance" element={<BatteryMaintenance />} />
+              <Route path="service-partners" element={<ServicePartners />} />
+              <Route path="inquiries" element={<WebsiteInquiries />} />
+              <Route path="banners" element={<BannerManagement />} />
+              <Route path="services" element={<ServiceManagement />} />
+              <Route path="donations" element={<DonationManagement />} />
+              <Route path="chandrika-finance" element={<ChandrikaFinance />} />
+              <Route path="vyshnavi-travels" element={<VyshnaviTravels />} />
+              <Route path="letter-pad" element={<LetterPad />} />
+              <Route path="bus-rating" element={<BusRating />} />
+              <Route path="routes" element={<RouteManagement />} />
+              <Route path="tasks" element={<TaskManagement />} />
+              <Route path="trips" element={<TaskManagement />} />
+              <Route path="organizers" element={<OrganizerManagement />} />
+              <Route path="operators" element={<OrganizerManagement />} />
+              <Route path="records" element={<RecordManagement />} />
+              <Route path="earnings" element={<Earnings />} />
+              <Route path="employee-payments" element={<EmployeePayments />} />
+              <Route path="new-tyres" element={<NewTyres />} />
+              <Route path="products" element={<ProductManagement />} />
+              <Route path="vehicle-maintenance" element={<VehicleMaintenance />} />
+              <Route path="vehicle-maintenance-card" element={<VehicleMaintenanceJobCard />} />
+              <Route path="income-expense" element={<IncomeExpense />} />
             </Route>
 
             {/* Protected Operator Routes */}
@@ -498,6 +520,25 @@ export function App() {
               <Route path="daily-kilometers" element={<DailyKilometers />} />
               <Route path="maintenance-schedule" element={<MaintenanceSchedule />} />
               <Route path="buses" element={<BusMaster />} />
+              <Route path="service-partners" element={<ServicePartners />} />
+              <Route path="inquiries" element={<WebsiteInquiries />} />
+              <Route path="banners" element={<BannerManagement />} />
+              <Route path="services" element={<ServiceManagement />} />
+              <Route path="donations" element={<DonationManagement />} />
+              <Route path="chandrika-finance" element={<ChandrikaFinance />} />
+              <Route path="vyshnavi-travels" element={<VyshnaviTravels />} />
+              <Route path="letter-pad" element={<LetterPad />} />
+              <Route path="bus-rating" element={<BusRating />} />
+              <Route path="routes" element={<RouteManagement />} />
+              <Route path="organizers" element={<OrganizerManagement />} />
+              <Route path="records" element={<RecordManagement />} />
+              <Route path="earnings" element={<Earnings />} />
+              <Route path="employee-payments" element={<EmployeePayments />} />
+              <Route path="new-tyres" element={<NewTyres />} />
+              <Route path="products" element={<ProductManagement />} />
+              <Route path="vehicle-maintenance" element={<VehicleMaintenance />} />
+              <Route path="vehicle-maintenance-card" element={<VehicleMaintenanceJobCard />} />
+              <Route path="income-expense" element={<IncomeExpense />} />
             </Route>
 
             {/* Supporter redirect to Operator */}
