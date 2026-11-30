@@ -113,10 +113,9 @@ export const OrganizerManagement: React.FC = () => {
     }).catch(() => { });
 
     api.getOrganizerPayments().then((data) => {
-      if (Array.isArray(data) && data.length > 0) {
-        setOrganizerPayments(data);
-        localStorage.setItem('charvik_organizer_payments_data', JSON.stringify(data));
-      }
+      const list = Array.isArray(data) ? data : [];
+      setOrganizerPayments(list);
+      localStorage.setItem('charvik_organizer_payments_data', JSON.stringify(list));
     }).catch(() => { });
   }, []);
 

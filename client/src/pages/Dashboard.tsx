@@ -321,10 +321,8 @@ export const Dashboard: React.FC = () => {
   };
 
   const s = data?.summary || data?.kpis || {};
-  const totalBusesVal = s.totalBuses !== undefined && s.totalBuses > 0 ? s.totalBuses : buses.length;
-  const activeBusesVal = s.activeBuses !== undefined && s.activeBuses > 0
-    ? s.activeBuses
-    : buses.filter((b) => (b.operational_status || 'Active').toLowerCase() === 'active').length;
+  const totalBusesVal = buses.length;
+  const activeBusesVal = buses.filter((b) => (b.operational_status || 'Active').toLowerCase() === 'active').length;
 
   const todayStr = new Date().toISOString().split('T')[0];
 

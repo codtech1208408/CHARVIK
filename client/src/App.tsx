@@ -59,7 +59,7 @@ export function App() {
   // Global automatic sanitizer: purges all dummy / seed mock records across all tabs
   useEffect(() => {
     try {
-      const CURRENT_CLEAN_VERSION = 'v2026_11_30_clean_hardcoded_v4';
+      const CURRENT_CLEAN_VERSION = 'v2026_11_30_clean_hardcoded_v5';
       if (localStorage.getItem('charvik_clean_version') !== CURRENT_CLEAN_VERSION) {
         // Complete one-time purge of all cached data across all tabs to present a 100% fresh, clean system
         const dataKeys = [
@@ -82,6 +82,7 @@ export function App() {
           'charvik_website_inquiries_v1',
           'charvik_organizers_cache',
           'charvik_organizer_management_data',
+          'charvik_organizer_payments_data',
           'charvik_mileage_fueling_records_v2',
           'charvik_bus_condition_inspections_cache',
           'charvik_tyre_records_cache',
@@ -305,6 +306,48 @@ export function App() {
         if (Array.isArray(parsed)) {
           const cleaned = parsed.filter((w: any) => w && w.name !== 'Raghavendra Rao' && w.name !== 'Priyanka Sharma');
           localStorage.setItem('charvik_website_inquiries_v1', JSON.stringify(cleaned));
+        }
+      }
+
+      // 12. Purge dummy new tyres
+      const dummyTyreSerials = new Set([
+        'MRF-NEW-901', 'APO-NEW-902', 'JKT-NEW-903', 'CEAT-NEW-904',
+        'MRF-2026-001', 'MRF-2026-002', 'MRF-2026-003',
+        'APO-2026-103', 'APO-2026-104', 'APO-2026-105', 'APO-2026-106'
+      ]);
+      const rawTyres = localStorage.getItem('charvik_new_tyres_data');
+      if (rawTyres) {
+        const parsed = JSON.parse(rawTyres);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((t: any) => t && !dummyTyreSerials.has((t.tyre_serial_number || '').trim()));
+          localStorage.setItem('charvik_new_tyres_data', JSON.stringify(cleaned));
+        }
+      }
+
+      // 13. Purge dummy organizer payments
+      const rawPayments = localStorage.getItem('charvik_organizer_payments_data');
+      if (rawPayments) {
+        const parsed = JSON.parse(rawPayments);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((p: any) => p && !((p.organizer_name || '').toLowerCase() === 'charvik' && ['2026-11-09', '2026-11-10'].includes(p.received_date)));
+          localStorage.setItem('charvik_organizer_payments_data', JSON.stringify(cleaned));
+        }
+      }
+
+      // 14. Purge dummy buses
+      const dummyBusRegs = new Set([
+        'DL01A1024', 'HR55X1200', 'MH12Q8811', 'UP16T9988', 'KA01F4492', 'NL01B3309',
+        'AP16TV1234', 'AP16TC4567', 'AP16TC2080', 'TS09UB6734', 'KA01AB4567', 'TN07CD7890', 'AP39EF1122'
+      ]);
+      const rawBuses = localStorage.getItem('charvik_buses_data');
+      if (rawBuses) {
+        const parsed = JSON.parse(rawBuses);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter((b: any) => {
+            const reg = (b?.registration_number || b?.bus_number || '').replace(/[\s-]/g, '').toUpperCase();
+            return !dummyBusRegs.has(reg);
+          });
+          localStorage.setItem('charvik_buses_data', JSON.stringify(cleaned));
         }
       }
     } catch { }

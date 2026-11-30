@@ -251,7 +251,26 @@ export const NewTyres: React.FC = () => {
       enrichedBuses.sort((a, b) => (a.registration_number || '').localeCompare(b.registration_number || ''));
 
       // 4. Enrich tyres data with latest vehicle KM
-      const enrichedTyres = (tyresData || []).map((t: any) => {
+      let deletedTyreIds = new Set<string>();
+      try {
+        const delRaw = localStorage.getItem('charvik_deleted_new_tyres');
+        if (delRaw) deletedTyreIds = new Set(JSON.parse(delRaw).map(String));
+      } catch { }
+
+      const dummyTyreSerials = new Set([
+        'MRF-NEW-901', 'APO-NEW-902', 'JKT-NEW-903', 'CEAT-NEW-904',
+        'MRF-2026-001', 'MRF-2026-002', 'MRF-2026-003',
+        'APO-2026-103', 'APO-2026-104', 'APO-2026-105', 'APO-2026-106'
+      ]);
+
+      const filteredRawTyres = (tyresData || []).filter((t: any) => {
+        if (!t) return false;
+        if (deletedTyreIds.has(String(t.id))) return false;
+        if (dummyTyreSerials.has((t.tyre_serial_number || '').trim())) return false;
+        return true;
+      });
+
+      const enrichedTyres = filteredRawTyres.map((t: any) => {
         const tVeh = normalizeVeh(t.vehicle_number || t.allocated_bus_number);
         const tBusId = Number(t.allocated_bus_id);
 
@@ -444,14 +463,16 @@ export const NewTyres: React.FC = () => {
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (id: number | string) => {
     if (!window.confirm('Are you sure you want to delete this tyre stock record?')) return;
     try {
+      setNewTyres((prev) => prev.filter((t) => String(t.id) !== String(id)));
       await api.deleteNewTyre(id);
       success('Tyre record deleted!');
       loadData();
     } catch (err: any) {
       error(err.message || 'Failed to delete tyre');
+      loadData();
     }
   };
 
