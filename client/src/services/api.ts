@@ -2966,7 +2966,8 @@ export const api = {
 
     const DUMMY_ROUTE_NUMBERS = new Set([
       '2080', '2168', '2214', '1838', '2081', '2215', '2173', '3473', '3474', '3483',
-      '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412'
+      '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412',
+      'srv-91', 'SRV-91'
     ]);
     routes = routes.filter((r) => r && !DUMMY_ROUTE_NUMBERS.has(r.service_number || r.route_number || r.route_code));
 
@@ -4312,7 +4313,9 @@ export const api = {
           t.party_name !== 'NHAI FASTag Portal' &&
           t.party_name !== 'Infosys Fleet Services' &&
           t.party_name !== 'Sri Balaji Tyres & Alignment' &&
-          t.party_name !== 'Driver Akhil & Crew'
+          t.party_name !== 'Driver Akhil & Crew' &&
+          t.vehicle_number !== 'SWDEFRHJK,.' &&
+          t.reference_no !== 'fgb'
         );
         res.summary = computeIncomeExpenseSummary(res.transactions);
         localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(res));
@@ -4360,7 +4363,9 @@ export const api = {
       t.party_name !== 'NHAI FASTag Portal' &&
       t.party_name !== 'Infosys Fleet Services' &&
       t.party_name !== 'Sri Balaji Tyres & Alignment' &&
-      t.party_name !== 'Driver Akhil & Crew'
+      t.party_name !== 'Driver Akhil & Crew' &&
+      t.vehicle_number !== 'SWDEFRHJK,.' &&
+      t.reference_no !== 'fgb'
     );
 
     setLocalCollection('income_expenses', list);
@@ -4745,6 +4750,15 @@ export const api = {
     if (!employees || employees.length === 0) {
       employees = [...BASE_FLEET_EMPLOYEES];
     }
+
+    const DUMMY_EMP_NAMES = new Set(['akhil', 'santhu', 'hari', 'kittu']);
+    const DUMMY_EMP_CODES = new Set(['DRV-1001', 'HLP-1001', 'CPT-1001', 'DRV-1002']);
+    employees = employees.filter((e) =>
+      e &&
+      !DUMMY_EMP_NAMES.has((e.name || '').trim().toLowerCase()) &&
+      !DUMMY_EMP_NAMES.has((e.full_name || '').trim().toLowerCase()) &&
+      !DUMMY_EMP_CODES.has((e.employee_code || '').trim())
+    );
 
     if (params?.role && params.role !== 'All') {
       employees = employees.filter((e) => e.role === params.role);

@@ -53,7 +53,12 @@ export const ServicePartners: React.FC = () => {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.filter((p: any) => !String(p.id).startsWith('SP-10'));
+          return parsed.filter((p: any) =>
+            !String(p.id).startsWith('SP-10') &&
+            p.name !== 'kavya' &&
+            p.contactPerson !== 'NEELAM HARISH' &&
+            p.mobile !== '+918074194666'
+          );
         }
       }
     } catch { }

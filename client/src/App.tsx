@@ -59,6 +59,46 @@ export function App() {
   // Global automatic sanitizer: purges all dummy / seed mock records across all tabs
   useEffect(() => {
     try {
+      const CURRENT_CLEAN_VERSION = 'v2026_11_30_clean_all_tabs_v2';
+      if (localStorage.getItem('charvik_clean_version') !== CURRENT_CLEAN_VERSION) {
+        // Complete one-time purge of all cached data across all tabs to present a 100% fresh, clean system
+        const dataKeys = [
+          'charvik_route_management_data',
+          'charvik_bus_ratings',
+          'charvik_income_expenses_cache',
+          'charvik_service_partners',
+          'charvik_chandrika_finance_customers',
+          'charvik_chandrika_finance_transactions',
+          'charvik_official_letter_records',
+          'charvik_trip_duty_management_v2',
+          'charvik_vyshnavi_records_cache',
+          'charvik_vyshnavi_transactions_cache',
+          'charvik_service_records_v1',
+          'charvik_vehicle_job_cards_cache',
+          'charvik_website_inquiries_data',
+          'charvik_website_inquiries_v1',
+          'charvik_organizers_cache',
+          'charvik_organizer_management_data',
+          'charvik_mileage_fueling_records_v2',
+          'charvik_bus_condition_inspections_cache',
+          'charvik_tyre_records_cache',
+          'charvik_cache_employees',
+          'charvik_fleet_employees',
+          'charvik_daily_maintenance_cache',
+          'charvik_wheel_allotments',
+          'charvik_new_tyres_cache',
+          'charvik_new_tyres_data',
+          'charvik_ac_maintenance_records',
+          'charvik_captain_audit_records_v1',
+          'charvik_products',
+          'charvik_maintenance_schedules',
+          'charvik_daily_km_entries',
+          'charvik_donations'
+        ];
+        dataKeys.forEach((key) => localStorage.removeItem(key));
+        localStorage.setItem('charvik_clean_version', CURRENT_CLEAN_VERSION);
+      }
+
       // 1. Purge dummy Chandrika Finance customers
       const cfCust = localStorage.getItem('charvik_chandrika_finance_customers');
       if (cfCust) {
@@ -68,9 +108,12 @@ export function App() {
             c.customerCode !== 'CF-1001' &&
             c.customerCode !== 'CF-1002' &&
             c.customerCode !== 'CF-1003' &&
+            c.customerCode !== 'CF 0049' &&
+            c.customerCode !== 'CF-0049' &&
             c.name !== 'Ramesh Kumar' &&
             c.name !== 'Suresh Reddy' &&
-            c.name !== 'Anil Verma'
+            c.name !== 'Anil Verma' &&
+            c.name !== 'NEELAM HARISH'
           );
           localStorage.setItem('charvik_chandrika_finance_customers', JSON.stringify(cleaned));
         }
@@ -86,6 +129,7 @@ export function App() {
             t.customerName !== 'Ramesh Kumar' &&
             t.customerName !== 'Suresh Reddy' &&
             t.customerName !== 'Anil Verma' &&
+            t.customerName !== 'NEELAM HARISH' &&
             t.id !== 1 && t.id !== 2 && t.id !== 3
           );
           localStorage.setItem('charvik_chandrika_finance_transactions', JSON.stringify(cleaned));
@@ -156,7 +200,10 @@ export function App() {
         const parsed = JSON.parse(letters);
         if (Array.isArray(parsed)) {
           const cleaned = parsed.filter((l: any) =>
-            l.id !== 'LET-1001' && l.id !== 'LET-1002' && l.id !== 'LET-1003' && !String(l.id).startsWith('demo-')
+            l.id !== 'LET-1001' && l.id !== 'LET-1002' && l.id !== 'LET-1003' && !String(l.id).startsWith('demo-') &&
+            l.subject !== 'dfcgvbhnjkm,l' &&
+            l.recipient !== 'vbhjkjuhygtf' &&
+            l.serialNumber !== 'CF/2026/0002'
           );
           localStorage.setItem('charvik_official_letter_records', JSON.stringify(cleaned));
         }
@@ -169,6 +216,8 @@ export function App() {
         if (Array.isArray(parsed)) {
           const cleaned = parsed.filter((r: any) =>
             !String(r.id).startsWith('BR-10') &&
+            r.pnrNumber !== 'PNR471470' &&
+            r.complaintsRemarks !== 'zxcf vbhnjm' &&
             r.pnrNumber !== 'PNR659321' &&
             r.pnrNumber !== 'PNR784562' &&
             r.pnrNumber !== 'PNR472189' &&
@@ -184,7 +233,7 @@ export function App() {
       if (routes) {
         const parsed = JSON.parse(routes);
         if (Array.isArray(parsed)) {
-          const dummyRouteNums = new Set(['2080', '2168', '2214', '1838', '2081', '2215', '2173', '3473', '3474', '3483', '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412']);
+          const dummyRouteNums = new Set(['2080', '2168', '2214', '1838', '2081', '2215', '2173', '3473', '3474', '3483', '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412', 'srv-91', 'SRV-91']);
           const cleaned = parsed.filter((r: any) => !dummyRouteNums.has(r.service_number || r.route_number || r.route_code));
           localStorage.setItem('charvik_route_management_data', JSON.stringify(cleaned));
         }
@@ -210,7 +259,12 @@ export function App() {
       if (partners) {
         const parsed = JSON.parse(partners);
         if (Array.isArray(parsed)) {
-          const cleaned = parsed.filter((p: any) => !String(p.id).startsWith('SP-10'));
+          const cleaned = parsed.filter((p: any) =>
+            !String(p.id).startsWith('SP-10') &&
+            p.name !== 'kavya' &&
+            p.contactPerson !== 'NEELAM HARISH' &&
+            p.mobile !== '+918074194666'
+          );
           localStorage.setItem('charvik_service_partners', JSON.stringify(cleaned));
         }
       }

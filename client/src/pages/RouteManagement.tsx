@@ -46,7 +46,8 @@ const DEFAULT_ROUTES: RouteItem[] = [];
 
 const DUMMY_SERVICE_NUMBERS = new Set([
   '2080', '2168', '2214', '1838', '2081', '2215', '2173', '3473', '3474', '3483',
-  '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412'
+  '3482', '1525', '1526', '2044', '2046', '1948', 'SRV-101', 'SRV-204', 'SRV-305', 'SRV-412',
+  'srv-91', 'SRV-91'
 ]);
 
 const normalizeRoute = (item: any, idx: number): RouteItem => {

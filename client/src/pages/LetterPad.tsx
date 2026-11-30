@@ -305,7 +305,10 @@ export const LetterPad: React.FC = () => {
             l.id !== 'LET-1001' &&
             l.id !== 'LET-1002' &&
             l.id !== 'LET-1003' &&
-            !String(l.id).startsWith('demo-')
+            !String(l.id).startsWith('demo-') &&
+            l.subject !== 'dfcgvbhnjkm,l' &&
+            l.recipient !== 'vbhjkjuhygtf' &&
+            l.serialNumber !== 'CF/2026/0002'
           );
           return realLetters;
         }

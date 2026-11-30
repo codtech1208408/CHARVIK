@@ -342,9 +342,12 @@ export const ChandrikaFinance: React.FC = () => {
             c.customerCode !== 'CF-1001' && 
             c.customerCode !== 'CF-1002' && 
             c.customerCode !== 'CF-1003' &&
+            c.customerCode !== 'CF 0049' &&
+            c.customerCode !== 'CF-0049' &&
             c.name !== 'Ramesh Kumar' && 
             c.name !== 'Suresh Reddy' && 
-            c.name !== 'Anil Verma'
+            c.name !== 'Anil Verma' &&
+            c.name !== 'NEELAM HARISH'
           );
           return realCustomers;
         }
@@ -367,6 +370,7 @@ export const ChandrikaFinance: React.FC = () => {
             t.customerName !== 'Ramesh Kumar' &&
             t.customerName !== 'Suresh Reddy' &&
             t.customerName !== 'Anil Verma' &&
+            t.customerName !== 'NEELAM HARISH' &&
             t.id !== 1 && t.id !== 2 && t.id !== 3
           );
         }

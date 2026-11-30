@@ -95,7 +95,12 @@ export const BusRating: React.FC = () => {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.filter((r: any) => !String(r.id).startsWith('BR-10'));
+          return parsed.filter((r: any) =>
+            !String(r.id).startsWith('BR-10') &&
+            r.pnrNumber !== 'PNR471470' &&
+            r.pnrNumber !== 'PNR659321' &&
+            r.complaintsRemarks !== 'zxcf vbhnjm'
+          );
         }
       }
     } catch { }
