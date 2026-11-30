@@ -106,8 +106,8 @@ export const EmployeeManagement: React.FC = () => {
 
   // New Staff Account Form
   const [newStaffName, setNewStaffName] = useState('');
-  const [newStaffRole, setNewStaffRole] = useState<'Captain' | 'Manager' | 'Support Staff'>(
-    isOperatorDashboard ? 'Captain' : 'Support Staff'
+  const [newStaffRole, setNewStaffRole] = useState<'Captain' | 'Manager' | 'Support Staff' | 'Operator'>(
+    isOperatorDashboard ? 'Captain' : 'Operator'
   );
   const [newStaffMobile, setNewStaffMobile] = useState('');
   const [newStaffUsername, setNewStaffUsername] = useState('');
@@ -355,8 +355,14 @@ export const EmployeeManagement: React.FC = () => {
       // In Admin Panel: Show Admin Manager AND any user-created Operator accounts
       // In Operator Dashboard: Show Captain and Manager employee accounts
       const filtered = isOperatorDashboard
-        ? (list || []).filter((s: any) => s.role === 'Captain' || s.role === 'Manager')
-        : (list || []).filter((s: any) => s.role === 'Super Admin' || s.role === 'Admin' || s.role === 'Support Staff' || s.role === 'Operator');
+        ? (list || []).filter((s: any) => {
+            const r = String(s.role || '').toLowerCase().trim();
+            return r === 'captain' || r === 'manager';
+          })
+        : (list || []).filter((s: any) => {
+            const r = String(s.role || '').toLowerCase().trim();
+            return r === 'super admin' || r === 'admin' || r === 'support staff' || r === 'operator' || !r;
+          });
 
       const mapped = filtered.map((s: any) => ({
         ...s,
@@ -910,7 +916,7 @@ export const EmployeeManagement: React.FC = () => {
               </button>
               <button
                 onClick={() => {
-                  setNewStaffRole(isOperatorDashboard ? 'Captain' : 'Support Staff');
+                  setNewStaffRole(isOperatorDashboard ? 'Captain' : 'Operator');
                   setNewStaffCategories([...allSelectableItems]);
                   setShowCreateStaffModal(true);
                 }}
@@ -1017,11 +1023,26 @@ export const EmployeeManagement: React.FC = () => {
                                 {displayName?.slice(0, 2).toUpperCase() || 'ST'}
                               </div>
                               <div>
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className="font-bold text-slate-900 block">{displayName}</span>
                                   {(s.role === 'Super Admin' || s.role === 'Admin') && (
                                     <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-blue-100 text-blue-700 border border-blue-200">
                                       Super Admin
+                                    </span>
+                                  )}
+                                  {(s.role === 'Support Staff' || s.role === 'Operator') && (
+                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                      Operator
+                                    </span>
+                                  )}
+                                  {s.role === 'Captain' && (
+                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-purple-100 text-purple-800 border border-purple-200">
+                                      Captain
+                                    </span>
+                                  )}
+                                  {s.role === 'Manager' && (
+                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-black bg-indigo-100 text-indigo-800 border border-indigo-200">
+                                      Manager
                                     </span>
                                   )}
                                 </div>
@@ -1211,7 +1232,7 @@ export const EmployeeManagement: React.FC = () => {
               <div>
                 <button
                   type="button"
-                  onClick={() => setNewStaffRole('Support Staff')}
+                  onClick={() => setNewStaffRole('Operator')}
                   className="w-full p-3 rounded-xl border border-emerald-500 bg-emerald-50/80 text-emerald-950 ring-2 ring-emerald-200 shadow-xs text-left cursor-default transition-all"
                 >
                   <div className="flex items-center justify-between">

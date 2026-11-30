@@ -458,10 +458,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
     const normalizedCats = rawCats.map((c) => String(c).toLowerCase().trim());
 
-    return adminNavItems
+    const mappedItems = adminNavItems
       .map((item) => {
         const itemLabelLower = (item.label || item.name || '').toLowerCase().trim();
-        const hasParentDirectAccess = normalizedCats.includes(itemLabelLower);
+        const isEmployeeCategory = itemLabelLower.includes('employee');
+        const hasParentDirectAccess = normalizedCats.includes(itemLabelLower) || (isOperatorPortal && isEmployeeCategory);
 
         // Dashboard tab
         if (itemLabelLower === 'dashboard') {
@@ -481,14 +482,82 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         // Top-level categories with sub-items (e.g. Employee Management, Vehicle Maintenance, etc.)
         if (item.subItems && item.subItems.length > 0) {
-          const allowedSubs = item.subItems.filter((sub) => {
-            const subLabelLower = sub.label.toLowerCase().trim();
-            return normalizedCats.includes(subLabelLower) || hasParentDirectAccess;
-          });
+          const allowedSubs = item.subItems
+            .map((sub) => {
+              const subLabelLower = sub.label.toLowerCase().trim();
+              const isEmpReg = subLabelLower.includes('employee registration');
+
+              // In Operator account: Employee Registration (Captain & Manager creation) is ALWAYS available automatically!
+              const isAllowed =
+                (isOperatorPortal && (isEmpReg || isEmployeeCategory)) ||
+                normalizedCats.includes(subLabelLower) ||
+                hasParentDirectAccess;
+
+              if (!isAllowed) return null;
+
+              let targetRoute = sub.route;
+              let targetActiveRoutes = sub.activeRoutes ? [...sub.activeRoutes] : [sub.route];
+
+              if (isOperatorPortal) {
+                if (targetRoute === '/admin/employee-registration' || targetRoute === '/admin/employees') {
+                  targetRoute = '/operator/employee-registration';
+                  targetActiveRoutes.push('/operator/employee-registration', '/operator/employees');
+                } else if (targetRoute === '/admin/tasks' || targetRoute === '/admin/trips' || targetRoute === '/admin/routes') {
+                  targetRoute = '/operator/tasks';
+                  targetActiveRoutes.push('/operator/tasks');
+                } else if (targetRoute === '/admin/daily-vehicle-checkup' || targetRoute === '/admin/bus-condition') {
+                  targetRoute = '/operator/bus-condition';
+                  targetActiveRoutes.push('/operator/bus-condition');
+                } else if (targetRoute === '/admin/daily-kilometers' || targetRoute === '/admin/mileage-fueling') {
+                  targetRoute = '/operator/daily-kilometers';
+                  targetActiveRoutes.push('/operator/daily-kilometers');
+                } else if (targetRoute === '/admin/maintenance-schedule') {
+                  targetRoute = '/operator/maintenance-schedule';
+                  targetActiveRoutes.push('/operator/maintenance-schedule');
+                } else if (targetRoute === '/admin/complaints') {
+                  targetRoute = '/operator/complaints';
+                  targetActiveRoutes.push('/operator/complaints');
+                } else if (targetRoute === '/admin/repairs') {
+                  targetRoute = '/operator/repairs';
+                  targetActiveRoutes.push('/operator/repairs');
+                } else if (targetRoute === '/admin/buses' || targetRoute === '/admin/vehicles') {
+                  targetRoute = '/operator/buses';
+                  targetActiveRoutes.push('/operator/buses');
+                } else if (targetRoute === '/admin/captain-audit') {
+                  targetRoute = '/operator/captain-audit';
+                  targetActiveRoutes.push('/operator/captain-audit');
+                }
+              }
+
+              return {
+                ...sub,
+                route: targetRoute,
+                activeRoutes: targetActiveRoutes
+              };
+            })
+            .filter(Boolean) as NavSubItem[];
 
           if (allowedSubs.length > 0) {
+            let parentRoute = item.route;
+            let parentActiveRoutes = item.activeRoutes ? [...item.activeRoutes] : [item.route];
+
+            if (isOperatorPortal) {
+              if (itemLabelLower.includes('employee')) {
+                parentRoute = '/operator/employee-registration';
+                parentActiveRoutes.push('/operator/employee-registration', '/operator/employees');
+              } else if (itemLabelLower.includes('maintenance')) {
+                parentRoute = '/operator/bus-condition';
+                parentActiveRoutes.push('/operator/bus-condition');
+              } else if (itemLabelLower.includes('duty') || itemLabelLower.includes('operation')) {
+                parentRoute = '/operator/tasks';
+                parentActiveRoutes.push('/operator/tasks');
+              }
+            }
+
             return {
               ...item,
+              route: parentRoute,
+              activeRoutes: parentActiveRoutes,
               subItems: allowedSubs
             };
           }
@@ -503,6 +572,33 @@ export const Sidebar: React.FC<SidebarProps> = ({
         return null;
       })
       .filter(Boolean) as NavItemLeaf[];
+
+    // Ensure Operator Portal ALWAYS contains Employee Registration so operators can register Captains & Managers
+    if (isOperatorPortal) {
+      const hasEmpModule = mappedItems.some((it) =>
+        it.route === '/operator/employee-registration' ||
+        (it.subItems && it.subItems.some((s) => s.route === '/operator/employee-registration'))
+      );
+      if (!hasEmpModule) {
+        mappedItems.push({
+          label: 'Employee Management',
+          name: 'Employee Management',
+          route: '/operator/employee-registration',
+          icon: Users,
+          activeRoutes: ['/operator/employee-registration', '/operator/employees'],
+          subItems: [
+            {
+              label: 'Employee Registration',
+              route: '/operator/employee-registration',
+              icon: UserPlus,
+              activeRoutes: ['/operator/employee-registration', '/operator/employees']
+            }
+          ]
+        });
+      }
+    }
+
+    return mappedItems;
   }, [adminNavItems, isAdmin, activeUser, user, operatorCategories, isOperatorPortal, isCaptain]);
 
   const navItems = filteredNavItems;
