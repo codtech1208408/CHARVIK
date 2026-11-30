@@ -2266,12 +2266,15 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
   // 17H-2. DONATIONS FALLBACK
   if (path === '/donations' || path.startsWith('/donations/')) {
+    const DUMMY_DONORS = new Set(['Dr. K. S. Murthy', 'Venkateswara Logistics Trust', 'Ramesh Babu & Family']);
     return handleFallbackTableCrud('donations', 'donations', path, method, body, params, {
       idGenerator: () => Date.now(),
-      enrich: (items: any[]) => items.map(d => ({
-        ...d,
-        proof_images: typeof d.proof_images === 'string' ? JSON.parse(d.proof_images || '[]') : (d.proof_images || [])
-      }))
+      enrich: (items: any[]) => items
+        .filter(d => d && !DUMMY_DONORS.has((d.donor_name || '').trim()))
+        .map(d => ({
+          ...d,
+          proof_images: typeof d.proof_images === 'string' ? JSON.parse(d.proof_images || '[]') : (d.proof_images || [])
+        }))
     }) as any;
   }
 
@@ -4928,7 +4931,11 @@ export const api = {
   deleteEmployeePayment: (id: string | number) => request<any>(`/employee-payments/${id}`, { method: 'DELETE' }),
 
   // Donations Management
-  getDonations: () => request<any[]>('/donations'),
+  getDonations: async () => {
+    const data = await request<any[]>('/donations');
+    const DUMMY_DONORS = new Set(['Dr. K. S. Murthy', 'Venkateswara Logistics Trust', 'Ramesh Babu & Family']);
+    return (data || []).filter((d: any) => d && !DUMMY_DONORS.has((d.donor_name || '').trim()));
+  },
   createDonation: (data: any) => request<any>('/donations', { method: 'POST', body: JSON.stringify(data) }),
   updateDonation: (id: string | number, data: any) => request<any>(`/donations/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteDonation: (id: string | number) => request<any>(`/donations/${id}`, { method: 'DELETE' }),

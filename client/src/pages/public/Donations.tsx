@@ -71,7 +71,15 @@ export const Donations: React.FC = () => {
       try {
         setLoading(true);
         const data = await api.getDonations();
-        const formatted = (data || []).map((d: any) => ({
+        const DUMMY_DONORS = new Set(['Dr. K. S. Murthy', 'Venkateswara Logistics Trust', 'Ramesh Babu & Family']);
+        const cleaned = (data || []).filter((d: any) =>
+          d &&
+          !DUMMY_DONORS.has((d.donor_name || '').trim()) &&
+          d.donor_name !== 'Dr. K. S. Murthy' &&
+          d.donor_name !== 'Venkateswara Logistics Trust' &&
+          d.donor_name !== 'Ramesh Babu & Family'
+        );
+        const formatted = cleaned.map((d: any) => ({
           ...d,
           amount: Number(d.amount) || 0,
           proof_images: Array.isArray(d.proof_images)

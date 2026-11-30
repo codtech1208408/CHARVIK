@@ -59,7 +59,7 @@ export function App() {
   // Global automatic sanitizer: purges all dummy / seed mock records across all tabs
   useEffect(() => {
     try {
-      const CURRENT_CLEAN_VERSION = 'v2026_11_30_clean_hardcoded_v5';
+      const CURRENT_CLEAN_VERSION = 'v2026_11_30_clean_hardcoded_v6';
       if (localStorage.getItem('charvik_clean_version') !== CURRENT_CLEAN_VERSION) {
         // Complete one-time purge of all cached data across all tabs to present a 100% fresh, clean system
         const dataKeys = [
@@ -349,6 +349,19 @@ export function App() {
           });
           localStorage.setItem('charvik_buses_data', JSON.stringify(cleaned));
         }
+      }
+
+      // Purge dummy donations
+      const donationsLocal = localStorage.getItem('charvik_donations');
+      if (donationsLocal) {
+        try {
+          const parsed = JSON.parse(donationsLocal);
+          if (Array.isArray(parsed)) {
+            const DUMMY_DONORS = new Set(['Dr. K. S. Murthy', 'Venkateswara Logistics Trust', 'Ramesh Babu & Family']);
+            const cleaned = parsed.filter((d: any) => d && !DUMMY_DONORS.has((d.donor_name || '').trim()));
+            localStorage.setItem('charvik_donations', JSON.stringify(cleaned));
+          }
+        } catch { }
       }
     } catch { }
   }, []);
