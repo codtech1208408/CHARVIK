@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SEO } from '../../components/common/SEO';
 import {
   Bus,
   ShieldCheck,
@@ -141,6 +142,11 @@ export const Home: React.FC = () => {
 
   return (
     <div className="overflow-hidden">
+      <SEO
+        title="Home"
+        description="Charvik Staffing Consultancy - Premier fleet staffing, certified heavy vehicle drivers, passenger transit, cargo delivery, and fleet management solutions in Hyderabad, Telangana."
+        canonical="https://charvik-nu.vercel.app/"
+      />
       {/* 1. FULL-WIDTH 6-BANNER AUTO-SCROLLER (HD 16:9 RATIO - NO CROPPING, NO CUT TEXT) */}
       <section className="relative w-full overflow-hidden select-none bg-slate-950">
         <div

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SEO } from '../../components/common/SEO';
 import {
   Plane,
   Truck,
@@ -125,6 +126,11 @@ export const Services: React.FC = () => {
 
   return (
     <div className="overflow-hidden">
+      <SEO
+        title="Our Services - Staffing, Travel & Cargo"
+        description="Explore comprehensive transport services by Charvik: commercial vehicle staffing, bus & flight ticket bookings, tour packages, express cargo transport, and fleet maintenance."
+        canonical="https://charvik-nu.vercel.app/services"
+      />
       {/* 1. Header Banner */}
       <section className="bg-gradient-to-r from-[#0c1b30] via-[#142B4A] to-[#1E3A5F] text-white py-16 sm:py-20 text-center relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SEO } from '../../components/common/SEO';
 import {
   Phone,
   Mail,
@@ -75,6 +76,11 @@ export const Contact: React.FC = () => {
 
   return (
     <div className="overflow-hidden">
+      <SEO
+        title="Contact Us"
+        description="Get in touch with Charvik Staffing Consultancy for commercial driver staffing, tour package bookings, transport cargo requests, and 24/7 fleet support."
+        canonical="https://charvik-nu.vercel.app/contact"
+      />
       {/* 1. Header Banner */}
       <section className="bg-gradient-to-r from-[#0c1b30] via-[#142B4A] to-[#1E3A5F] text-white py-16 sm:py-20 text-center relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">

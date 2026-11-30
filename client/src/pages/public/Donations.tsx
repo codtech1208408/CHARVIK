@@ -26,6 +26,7 @@ import {
   Wallet
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { SEO } from '../../components/common/SEO';
 import { api } from '../../services/api';
 
 export interface PublicDonationItem {
@@ -164,6 +165,11 @@ export const Donations: React.FC = () => {
 
   return (
     <div className="bg-slate-50 min-h-screen pb-20">
+      <SEO
+        title="Driver Welfare & Support Donations"
+        description="Support driver welfare and transparent relief funds through Charvik Staffing Consultancy. Real-time receipts and transparent fund tracking."
+        canonical="https://charvik-nu.vercel.app/donations"
+      />
       {/* Hero Header Section */}
       <section className="relative bg-gradient-to-b from-[#142B4A] via-[#1A365D] to-[#142B4A] text-white pt-20 pb-28 px-4 sm:px-6 lg:px-8 overflow-hidden">
         {/* Subtle Background Glow */}

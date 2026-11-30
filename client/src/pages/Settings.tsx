@@ -30,7 +30,11 @@ import {
   Plus,
   ToggleLeft,
   ToggleRight,
-  Phone
+  Phone,
+  Globe,
+  ExternalLink,
+  Copy,
+  Check
 } from 'lucide-react';
 
 export const Settings: React.FC = () => {
@@ -38,12 +42,20 @@ export const Settings: React.FC = () => {
   const { success, error } = useToast();
   const [companyDetails, setCompanyDetails] = useState<CharvikCompanyDetails>(getSavedCharvikCompanyDetails());
 
-  const [activeTab, setActiveTab] = useState<'company' | 'financial_control' | 'maintenance' | 'account' | 'notifications' | 'staff_access'>('company');
+  const [activeTab, setActiveTab] = useState<'company' | 'financial_control' | 'maintenance' | 'account' | 'notifications' | 'staff_access' | 'seo'>('company');
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [staffCredentials, setStaffCredentials] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+
+  // SEO & Google Console State
+  const [googleSiteVerification, setGoogleSiteVerification] = useState(() => {
+    return localStorage.getItem('charvik_google_site_verification') || 'google-site-verification-charvik';
+  });
+  const [copiedSitemap, setCopiedSitemap] = useState(false);
+  const [copiedRobots, setCopiedRobots] = useState(false);
+  const [copiedMetaTag, setCopiedMetaTag] = useState(false);
 
   // Staff Credentials Modal & Form State
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -190,6 +202,38 @@ export const Settings: React.FC = () => {
     setConfirmPassword('');
   };
 
+  const handleSaveGoogleSiteVerification = (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = googleSiteVerification.trim();
+    localStorage.setItem('charvik_google_site_verification', token);
+
+    // Update live DOM meta tag immediately
+    let meta = document.querySelector('meta[name="google-site-verification"]');
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.setAttribute('name', 'google-site-verification');
+      document.head.appendChild(meta);
+    }
+    meta.setAttribute('content', token);
+
+    success('Google Site Verification token saved and active in head meta tags!');
+  };
+
+  const copyToClipboard = (text: string, type: 'sitemap' | 'robots' | 'meta') => {
+    navigator.clipboard.writeText(text);
+    if (type === 'sitemap') {
+      setCopiedSitemap(true);
+      setTimeout(() => setCopiedSitemap(false), 2000);
+    } else if (type === 'robots') {
+      setCopiedRobots(true);
+      setTimeout(() => setCopiedRobots(false), 2000);
+    } else if (type === 'meta') {
+      setCopiedMetaTag(true);
+      setTimeout(() => setCopiedMetaTag(false), 2000);
+    }
+    success('Copied to clipboard!');
+  };
+
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       {/* Header */}
@@ -212,6 +256,7 @@ export const Settings: React.FC = () => {
           { id: 'financial_control', label: 'Amount Control (Supervision)', icon: IndianRupee },
           { id: 'maintenance', label: 'Maintenance Intervals', icon: Wrench },
           { id: 'staff_access', label: 'Operator & Crew Logins', icon: Users },
+          { id: 'seo', label: 'SEO & Google Console', icon: Globe },
           { id: 'account', label: 'Admin Security', icon: Lock },
           { id: 'notifications', label: 'Alert Preferences', icon: Bell },
         ].map((t) => {
@@ -967,6 +1012,246 @@ export const Settings: React.FC = () => {
                 </div>
               </div>
             )}
+          </div>
+        )}
+
+        {/* SEO & GOOGLE SEARCH CONSOLE INTEGRATION */}
+        {activeTab === 'seo' && (
+          <div className="space-y-6">
+            <div className="border-b border-slate-100 pb-3">
+              <h3 className="text-sm font-bold text-[#142B4A] flex items-center gap-2">
+                <Globe className="w-4 h-4 text-blue-600" />
+                <span>Google Search Console & SEO Configuration</span>
+              </h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
+                Manage your search engine indexing, Google Search Console site verification, XML sitemap, and rich search appearance.
+              </p>
+            </div>
+
+            {/* 1. Google Search Console Verification Meta Tag */}
+            <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                    <span>Google Search Console Verification</span>
+                    <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                      HTML Meta Tag Method Active
+                    </span>
+                  </h4>
+                  <p className="text-[11px] text-slate-500 mt-0.5">
+                    Enter your Google Search Console verification meta tag content or HTML tag to claim site ownership.
+                  </p>
+                </div>
+
+                <a
+                  href="https://search.google.com/search-console"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl transition-colors cursor-pointer w-fit"
+                >
+                  <span>Open Google Search Console</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <form onSubmit={handleSaveGoogleSiteVerification} className="space-y-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    google-site-verification Token
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={googleSiteVerification}
+                      onChange={(e) => setGoogleSiteVerification(e.target.value)}
+                      placeholder="e.g. google-site-verification-charvik or your alphanumeric verification code"
+                      className="flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    />
+                    <button
+                      type="submit"
+                      className="px-4 py-2 bg-[#142B4A] hover:bg-[#1E3A5F] text-white rounded-xl text-xs font-bold shadow-xs cursor-pointer transition-colors shrink-0"
+                    >
+                      Save Token
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-3 bg-white border border-slate-200 rounded-xl flex items-center justify-between text-xs">
+                  <div className="font-mono text-[11px] text-slate-600 truncate pr-2">
+                    &lt;meta name="google-site-verification" content="{googleSiteVerification}" /&gt;
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(`<meta name="google-site-verification" content="${googleSiteVerification}" />`, 'meta')}
+                    className="flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-blue-600 cursor-pointer shrink-0"
+                  >
+                    {copiedMetaTag ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedMetaTag ? 'Copied' : 'Copy Tag'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* 2. XML Sitemap & Robots.txt */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Sitemap Card */}
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>XML Sitemap</span>
+                    <span className="px-2 py-0.5 text-[9px] font-bold rounded-full bg-blue-100 text-blue-800">
+                      Standard v0.9
+                    </span>
+                  </h4>
+                  <a
+                    href="/sitemap.xml"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>View</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Contains all 6 public web routes for search crawlers: Home, About, Services, Contact, Donations, and Portal Login.
+                </p>
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs font-mono">
+                  <span className="truncate text-slate-700 text-[11px]">https://charvikstaffingconsulrancy.in/sitemap.xml</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard('https://charvikstaffingconsulrancy.in/sitemap.xml', 'sitemap')}
+                    className="text-slate-500 hover:text-blue-600 ml-2 cursor-pointer shrink-0"
+                    title="Copy Sitemap URL"
+                  >
+                    {copiedSitemap ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Robots.txt Card */}
+              <div className="bg-white border border-slate-200/90 rounded-2xl p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <span>Robots.txt Directive</span>
+                    <span className="px-2 py-0.5 text-[9px] font-bold rounded-full bg-purple-100 text-purple-800">
+                      Configured
+                    </span>
+                  </h4>
+                  <a
+                    href="/robots.txt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>View</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+                <p className="text-[11px] text-slate-500">
+                  Directs Googlebot to crawl public pages while safely disallowing access to private administrative backend panels.
+                </p>
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs font-mono">
+                  <span className="truncate text-slate-700 text-[11px]">https://charvikstaffingconsulrancy.in/robots.txt</span>
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard('https://charvikstaffingconsulrancy.in/robots.txt', 'robots')}
+                    className="text-slate-500 hover:text-blue-600 ml-2 cursor-pointer shrink-0"
+                    title="Copy Robots.txt URL"
+                  >
+                    {copiedRobots ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* 3. Google Search Live Result Preview */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-3">
+              <h4 className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                <span>Google Search Result Snippet Preview</span>
+              </h4>
+              <p className="text-[11px] text-slate-500">
+                Live simulation of how Charvik Staffing Consultancy renders in Google Search Desktop & Mobile results:
+              </p>
+
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5 font-sans max-w-2xl">
+                <div className="flex items-center gap-2 text-xs text-slate-700">
+                  <div className="w-5 h-5 rounded-full bg-blue-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    C
+                  </div>
+                  <div>
+                    <p className="font-bold text-[12px] text-slate-900 leading-tight">Charvik Staffing Consultancy</p>
+                    <p className="text-[10px] text-slate-500 leading-tight">https://charvikstaffingconsulrancy.in</p>
+                  </div>
+                </div>
+                <h5 className="text-base text-blue-800 hover:underline font-medium cursor-pointer leading-tight pt-1">
+                  Charvik Staffing Consultancy | Fleet Maintenance & Transport Workforce Solutions
+                </h5>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Charvik Staffing Consultancy provides verified commercial bus drivers, heavy vehicle operators, fleet maintenance management, passenger transit, and express cargo transport across Hyderabad and South India.
+                </p>
+                <div className="pt-2 grid grid-cols-2 gap-2 text-xs">
+                  <div className="p-2 bg-white rounded-lg border border-slate-200/80">
+                    <p className="font-bold text-blue-700 hover:underline">Our Services</p>
+                    <p className="text-[10px] text-slate-500">Fleet Staffing, Travel Booking & Express Cargo...</p>
+                  </div>
+                  <div className="p-2 bg-white rounded-lg border border-slate-200/80">
+                    <p className="font-bold text-blue-700 hover:underline">About Company</p>
+                    <p className="text-[10px] text-slate-500">Background, Mission & Verified Crew Supply...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4. Structured Data / Schema.org Checklist */}
+            <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold text-slate-900">
+                  Active JSON-LD Structured Data (Schema.org)
+                </h4>
+                <a
+                  href="https://search.google.com/test/rich-results?url=https%3A%2F%2Fcharvikstaffingconsulrancy.in%2F"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-bold text-blue-600 hover:underline inline-flex items-center gap-1"
+                >
+                  <span>Google Rich Results Test</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                {[
+                  { name: 'schema.org/EmploymentAgency', desc: 'Driver & crew workforce recruitment qualification' },
+                  { name: 'schema.org/LocalBusiness', desc: 'Hyderabad headquarters, business hours & contact' },
+                  { name: 'schema.org/Organization', desc: 'Official brand identity, logo & verified contact point' },
+                  { name: 'schema.org/WebSite', desc: 'Canonical domain structure & deep search indexing' },
+                ].map((item, idx) => (
+                  <div key={idx} className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-bold text-emerald-950 font-mono text-[11px]">{item.name}</p>
+                      <p className="text-[10px] text-emerald-800">{item.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 5. Google Search Console Setup Steps */}
+            <div className="bg-blue-50/80 border border-blue-200 rounded-2xl p-4 space-y-2.5 text-xs">
+              <h4 className="font-bold text-blue-950 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-blue-600" />
+                <span>Quick Steps to Verify & Submit in Google Search Console:</span>
+              </h4>
+              <ol className="list-decimal list-inside space-y-1.5 text-blue-900/90 text-[11px] pl-1">
+                <li>Go to <a href="https://search.google.com/search-console" target="_blank" rel="noopener noreferrer" className="font-bold underline">Google Search Console</a> and click <strong>Add Property</strong> with URL prefix: <code className="bg-white px-1.5 py-0.5 rounded border border-blue-200">https://charvikstaffingconsulrancy.in</code></li>
+                <li>Choose <strong>HTML Tag</strong> verification method and copy the <code className="bg-white px-1.5 py-0.5 rounded border border-blue-200">content="..."</code> code.</li>
+                <li>Paste the code in the <strong>google-site-verification Token</strong> field above and click <strong>Save Token</strong>.</li>
+                <li>Return to Google Search Console and click <strong>Verify</strong>.</li>
+                <li>In Google Search Console, navigate to <strong>Sitemaps</strong> in the left sidebar and submit: <code className="bg-white px-1.5 py-0.5 rounded border border-blue-200">sitemap.xml</code>.</li>
+              </ol>
+            </div>
           </div>
         )}
       </div>

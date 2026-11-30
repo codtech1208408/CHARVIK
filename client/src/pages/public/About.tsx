@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { SEO } from '../../components/common/SEO';
 import {
   Target,
   Eye,
@@ -17,6 +18,11 @@ import {
 export const About: React.FC = () => {
   return (
     <div className="overflow-hidden">
+      <SEO
+        title="About Us"
+        description="Learn about Charvik Staffing Consultancy - our mission, experienced leadership, certified crew recruitment process, and dedication to safe fleet operations across South India."
+        canonical="https://charvik-nu.vercel.app/about"
+      />
       {/* 1. Page Header Banner */}
       <section className="bg-gradient-to-r from-[#0c1b30] via-[#142B4A] to-[#1E3A5F] text-white py-16 sm:py-20 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
