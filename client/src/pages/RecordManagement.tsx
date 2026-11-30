@@ -1837,13 +1837,13 @@ export const RecordManagement: React.FC = () => {
                         BILLED TO (CLIENT / OPERATOR)
                       </div>
                       <h3 style={{ margin: '0 0 3px 0', fontSize: '16px', fontWeight: '900', color: '#000000' }}>
-                        {printingRecord.bill_to_name || 'Sri Krishna Travels'}
+                        {printingRecord.bill_to_name || '-'}
                       </h3>
                       <div style={{ fontSize: '12px', fontWeight: '700', color: '#000000', marginBottom: '2px' }}>
-                        Contact : {printingRecord.bill_to_phone || '9309019527'}
+                        Contact : {printingRecord.bill_to_phone || '-'}
                       </div>
                       <div style={{ fontSize: '12px', fontWeight: '700', color: '#000000' }}>
-                        PAN : {printingRecord.bill_to_pan || 'SAAKY9813M1ZZ'}
+                        PAN : {printingRecord.bill_to_pan || '-'}
                       </div>
                     </div>
 

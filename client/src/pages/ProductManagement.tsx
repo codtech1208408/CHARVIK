@@ -88,12 +88,7 @@ export interface CatalogProduct {
   category: string;
 }
 
-const DEFAULT_CATALOG_PRODUCTS: CatalogProduct[] = [
-  { id: 'cat-1', name: 'Heavy Duty Front Brake Pads (Set)', part_number: 'BP-001', category: 'Spare Part' },
-  { id: 'cat-2', name: 'Castrol VECTON 15W-40 CK-4 Engine Oil', part_number: 'OIL-15W40', category: 'Spare Part' },
-  { id: 'cat-3', name: 'Fleetguard Primary Fuel Water Separator Filter', part_number: 'FS-19732', category: 'Spare Part' },
-  { id: 'cat-4', name: 'Heavy Duty 24V Alternator Belt', part_number: 'BLT-24V-HD', category: 'Spare Part' }
-];
+const DEFAULT_CATALOG_PRODUCTS: CatalogProduct[] = [];
 
 const INITIAL_SEED_PRODUCTS: ProductItem[] = [];
 
@@ -171,7 +166,7 @@ export const ProductManagement: React.FC = () => {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
     } catch {}
-    return DEFAULT_CATALOG_PRODUCTS;
+    return [];
   });
 
   // Modals

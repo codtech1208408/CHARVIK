@@ -126,22 +126,9 @@ export const Dashboard: React.FC = () => {
       });
     });
 
-    // Realistic fallback if tasks array is empty
-    if (memberMap.size === 0) {
-      const defaultMembers = [
-        { name: 'Sunil Yadav', role: 'Driver', taskRef: 'Trip DL01-A1', salary: 18000, advance: 10000, balance: 8000 },
-        { name: 'Ramesh Patel', role: 'Driver', taskRef: 'Trip HR55-B2', salary: 16000, advance: 9000, balance: 7000 },
-        { name: 'Vijay Singh', role: 'Helper', taskRef: 'Trip DL01-A1', salary: 10000, advance: 6000, balance: 4000 },
-        { name: 'Anil Verma', role: 'Captain', taskRef: 'Trip HR55-B2', salary: 12000, advance: 8000, balance: 4000 }
-      ];
-      defaultMembers.forEach((m) => memberMap.set(m.name, m));
-      totalSal = 56000;
-      totalPaid = 33000;
-    }
-
     const membersCount = memberMap.size;
-    const salaryPaid = totalPaid > 0 ? totalPaid : 36300;
-    const totalSalaryObligation = totalSal > 0 ? totalSal : 69400;
+    const salaryPaid = totalPaid;
+    const totalSalaryObligation = totalSal;
     const remainingSalary = Math.max(0, totalSalaryObligation - salaryPaid);
 
     return {
@@ -188,22 +175,12 @@ export const Dashboard: React.FC = () => {
     // Check summary if incomeTotal is still 0
     if (incomeTotal === 0 && incomeExpenseSummary?.totalIncome && Number(incomeExpenseSummary.totalIncome) > 0) {
       incomeTotal = Number(incomeExpenseSummary.totalIncome);
-      openingBankUpi = Math.round(incomeTotal * (130000 / 152500));
-      openingCash = incomeTotal - openingBankUpi;
-    }
-
-    // Default fallback if no income at all
-    if (incomeTotal === 0) {
-      incomeTotal = 152500;
-      openingBankUpi = 130000;
-      openingCash = 22500;
-    } else if (openingBankUpi === 0 && openingCash === 0) {
-      openingBankUpi = Math.round(incomeTotal * (130000 / 152500));
-      openingCash = incomeTotal - openingBankUpi;
+      openingBankUpi = incomeTotal;
+      openingCash = 0;
     }
 
     const openingBal = incomeTotal;
-    const paidToEmployees = taskStats.salaryPaid || 36300;
+    const paidToEmployees = taskStats.salaryPaid || 0;
 
     // Calculate paidBankUpi and paidCash from recorded employee payments and bata transactions
     let paidBankUpi = 0;
@@ -272,11 +249,8 @@ export const Dashboard: React.FC = () => {
     };
   }, [incomeExpenses, incomeExpenseSummary, taskStats.salaryPaid]);
 
-  // Legacy fallback metrics
   const totalOperatorReceived = useMemo(() => {
-    const sum = (organizerPayments || []).reduce((acc: number, p: any) => acc + (Number(p.amount) || 0), 0);
-    if (sum > 0) return sum;
-    return 1450000;
+    return (organizerPayments || []).reduce((acc: number, p: any) => acc + (Number(p.amount) || 0), 0);
   }, [organizerPayments]);
 
   const totalStaffPayout = taskStats.totalSalaryObligation;
@@ -501,22 +475,6 @@ export const Dashboard: React.FC = () => {
       });
     });
 
-    // Reference buses from Image 1 to populate full 5-row view
-    const sampleTyreBuses = [
-      { busNo: 'AP 16 TC 2080', condition: 'Good', lastChanged: '08-09-2026', nextDueKm: '10,000', status: 'OK' },
-      { busNo: 'TS 09 UB 6734', condition: 'Need Check', lastChanged: '—', nextDueKm: '10,000', status: 'Pending' },
-      { busNo: 'KA 01 AB 4567', condition: 'Good', lastChanged: '15-08-2026', nextDueKm: '10,000', status: 'OK' },
-      { busNo: 'TN 07 CD 7890', condition: 'Replace', lastChanged: '20-07-2026', nextDueKm: '10,000', status: 'Pending' },
-      { busNo: 'AP 39 EF 1122', condition: 'Good', lastChanged: '10-09-2026', nextDueKm: '10,000', status: 'OK' }
-    ];
-
-    sampleTyreBuses.forEach((sample) => {
-      if (rows.length < 5 && !seenBuses.has(sample.busNo)) {
-        seenBuses.add(sample.busNo);
-        rows.push(sample);
-      }
-    });
-
     return rows;
   }, [buses, wheelAllotments, tyreAirCheckups]);
 
@@ -551,7 +509,7 @@ export const Dashboard: React.FC = () => {
       if (isExpired) status = 'Pending';
       else if (isPending) status = 'Pending';
 
-      const lastService = formatTableDate(acRec?.filter_cleaning_date || acRec?.inspection_date || '2026-10-30');
+      const lastService = formatTableDate(acRec?.filter_cleaning_date || acRec?.inspection_date);
 
       rows.push({
         busNo: bNum,
@@ -560,22 +518,6 @@ export const Dashboard: React.FC = () => {
         nextDueKm: '10,000',
         status
       });
-    });
-
-    // Reference buses from Image 1 to populate full 5-row view
-    const sampleAcBuses = [
-      { busNo: 'AP 16 TC 2080', acStatus: 'Working', lastService: '05-09-2026', nextDueKm: '10,000', status: 'OK' },
-      { busNo: 'TS 09 UB 6734', acStatus: 'Not Cooling', lastService: '12-08-2026', nextDueKm: '10,000', status: 'Pending' },
-      { busNo: 'KA 01 AB 4567', acStatus: 'Working', lastService: '18-07-2026', nextDueKm: '10,000', status: 'OK' },
-      { busNo: 'TN 07 CD 7890', acStatus: 'Working', lastService: '02-09-2026', nextDueKm: '10,000', status: 'OK' },
-      { busNo: 'AP 39 EF 1122', acStatus: 'Working', lastService: '09-09-2026', nextDueKm: '10,000', status: 'OK' }
-    ];
-
-    sampleAcBuses.forEach((sample) => {
-      if (rows.length < 5 && !seenBuses.has(sample.busNo)) {
-        seenBuses.add(sample.busNo);
-        rows.push(sample);
-      }
     });
 
     return rows;

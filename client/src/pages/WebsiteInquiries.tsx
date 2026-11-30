@@ -58,29 +58,7 @@ export const WebsiteInquiries: React.FC = () => {
           return parsed.filter((x: any) => x && !deletedIds.has(String(x.id)) && x?.is_archived !== 1);
         }
       }
-      const initial = [
-        {
-          id: 1,
-          name: 'Raghavendra Rao',
-          phone: '9849011223',
-          email: 'raghavendra@techsolutions.com',
-          service_type: 'Corporate Staff Bus Rental',
-          message: 'Looking for 3 air-conditioned 45-seater buses for daily employee transit between Miyapur and Gachibowli.',
-          date: '2026-10-23',
-          status: 'New' as const
-        },
-        {
-          id: 2,
-          name: 'Priyanka Sharma',
-          phone: '9701044556',
-          email: 'priyanka@springdales.edu',
-          service_type: 'School Transport Contract',
-          message: 'Require 5 buses with GPS tracking, CCTV, and verified lady helpers for the academic year.',
-          date: '2026-10-22',
-          status: 'Contacted' as const
-        }
-      ];
-      return initial.filter((x) => !deletedIds.has(String(x.id)));
+      return [];
     } catch {
       return [];
     }

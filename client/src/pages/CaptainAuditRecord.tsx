@@ -632,15 +632,7 @@ export const CaptainAuditRecord: React.FC = () => {
 
   // Search Options for Operator, Bus, Route, Captain, Drivers, Helper
   const operatorSearchOptions: SearchOption[] = useMemo(() => {
-    const rawOps: string[] = [
-      'Sri Krishna Travels',
-      'Vyshnavi Travels',
-      'Chandrika Finance',
-      'Orange Travels',
-      'Kaveri Travels',
-      'SRS Travels',
-      'Morning Star Travels'
-    ];
+    const rawOps: string[] = [];
     tasks.forEach((t: any) => {
       if (t.client_name) rawOps.push(t.client_name);
       if (t.operator_name) rawOps.push(t.operator_name);

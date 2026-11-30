@@ -24,71 +24,7 @@ export interface RegisteredOperator {
 }
 
 // Default established operators in the system
-export const DEFAULT_PRESET_OPERATORS: RegisteredOperator[] = [
-  {
-    id: 'op-1',
-    name: 'Sri Krishna Travels',
-    contactPerson: 'Karthik / Ravi Kumar',
-    phone: '8519821491',
-    email: 'admin1@gmail.com',
-    address: 'Plot 42, Transport Nagar, LB Nagar, Hyderabad',
-    gstOrPan: '36RRHHT879IK'
-  },
-  {
-    id: 'op-2',
-    name: 'Yolobus Private Limited',
-    contactPerson: 'Operations Fleet Manager',
-    phone: '9848033445',
-    email: 'ops@yolobus.in',
-    address: 'Unit 330, JMD Megapolis, Sohna Road, Gurugram, Haryana',
-    gstOrPan: '07AAECY9012K1Z8'
-  },
-  {
-    id: 'op-3',
-    name: 'Charvik Staffing Consultancy',
-    contactPerson: 'Ramya',
-    phone: '9505151527',
-    email: 'charvikstaffingconsulrancy@gmail.com',
-    address: 'Hyderabad, Telangana',
-    gstOrPan: '36GGGGG0000WG6G'
-  },
-  {
-    id: 'op-4',
-    name: 'Vyshnavi Travels Operator',
-    contactPerson: 'Fleet Dispatcher',
-    phone: '9848011223',
-    email: 'info@vyshnavitravels.in',
-    address: 'Auto Nagar Main Road, Vijayawada, Andhra Pradesh',
-    gstOrPan: '36AABCY5013H1ZV'
-  },
-  {
-    id: 'op-5',
-    name: 'Orange Tours & Travels',
-    contactPerson: 'Dispatch Manager',
-    phone: '9848022334',
-    email: 'booking@orangetravels.com',
-    address: 'Ameerpet, Hyderabad, Telangana',
-    gstOrPan: '36AABCO9912L1ZU'
-  },
-  {
-    id: 'op-6',
-    name: 'VRL Logistics Ltd',
-    contactPerson: 'Regional Incharge',
-    phone: '9848044556',
-    email: 'customercare@vrllogistics.com',
-    address: 'Hubli-Dharwad / Hyderabad Central Depot',
-    gstOrPan: '29AABCV1234M1ZX'
-  },
-  {
-    id: 'op-7',
-    name: 'Kaveri Travels',
-    contactPerson: 'Fleet Operations Lead',
-    phone: '9848055667',
-    email: 'support@kaveritravels.com',
-    address: 'Benz Circle, Vijayawada, Andhra Pradesh',
-    gstOrPan: '37AABCK4567N1ZY'
-  }
-];
+export const DEFAULT_PRESET_OPERATORS: RegisteredOperator[] = [];
 
 interface OperatorSearchSelectProps {
   label?: string;
@@ -106,7 +42,7 @@ export const OperatorSearchSelect: React.FC<OperatorSearchSelectProps> = ({
   value,
   onChange,
   onSelectOperator,
-  placeholder = 'e.g. Yolobus Private Limited / Sri Krishna Travels',
+  placeholder = 'Search registered operator...',
   className = ''
 }) => {
   const [isOpen, setIsOpen] = useState(false);

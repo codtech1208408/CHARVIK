@@ -193,23 +193,38 @@ export const DonationManagement: React.FC = () => {
     return {
       totalAmount,
       totalCount,
-      thisMonthAmount: thisMonthAmount > 0 ? thisMonthAmount : totalAmount,
+      thisMonthAmount,
       verifiedStaffCount
     };
   }, [donations]);
 
-  // Dynamic / Mockup-aligned trend data
+  // Dynamic trend data calculated from actual donations
   const trendMonths = useMemo(() => {
-    const activeAmount = stats.totalAmount > 0 ? stats.totalAmount : 85000;
-    return [
-      { label: 'Jun 2026', amount: 15000, pct: 15 },
-      { label: 'Jul 2026', amount: 28000, pct: 28 },
-      { label: 'Aug 2026', amount: 33000, pct: 33 },
-      { label: 'Sep 2026', amount: 48000, pct: 48 },
-      { label: 'Oct 2026', amount: 62000, pct: 62 },
-      { label: 'Nov 2026', amount: activeAmount, pct: 85 }
-    ];
-  }, [stats.totalAmount]);
+    const months: { label: string; amount: number; pct: number }[] = [];
+    const now = new Date();
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const label = d.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+      months.push({ label, amount: 0, pct: 0 });
+    }
+
+    donations.forEach((d) => {
+      const amt = Number(d.amount) || 0;
+      if (amt <= 0 || !d.donation_date) return;
+      const dDate = new Date(d.donation_date);
+      const dLabel = dDate.toLocaleString('en-US', { month: 'short', year: 'numeric' });
+      const found = months.find((m) => m.label === dLabel);
+      if (found) {
+        found.amount += amt;
+      }
+    });
+
+    const maxAmt = Math.max(...months.map((m) => m.amount), 1);
+    return months.map((m) => ({
+      ...m,
+      pct: m.amount > 0 ? Math.round((m.amount / maxAmt) * 100) : 0
+    }));
+  }, [donations]);
 
   // Donut chart payment mode breakdown
   const donutBreakdown = useMemo(() => {
@@ -227,13 +242,13 @@ export const DonationManagement: React.FC = () => {
     const total = upi + bank + cash;
     if (total === 0) {
       return {
-        total: 85000,
-        upiAmount: 25000,
-        upiPct: 29,
-        bankAmount: 50000,
-        bankPct: 59,
-        cashAmount: 10000,
-        cashPct: 12
+        total: 0,
+        upiAmount: 0,
+        upiPct: 0,
+        bankAmount: 0,
+        bankPct: 0,
+        cashAmount: 0,
+        cashPct: 0
       };
     }
 

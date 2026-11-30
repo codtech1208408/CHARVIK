@@ -149,9 +149,9 @@ export const VehicleMaintenance: React.FC = () => {
     current_odometer_km: '',
     last_service_date: '',
     last_service_km: '',
-    parking_location: 'Delhi Depot – Bay 1',
+    parking_location: '',
     driver_name: '',
-    operations_manager: 'Priya Sharma'
+    operations_manager: ''
   });
 
   const [previewPhotoModal, setPreviewPhotoModal] = useState<string | null>(null);
@@ -474,9 +474,9 @@ export const VehicleMaintenance: React.FC = () => {
       current_odometer_km: '',
       last_service_date: '',
       last_service_km: '',
-      parking_location: 'Delhi Depot – Bay 1',
+      parking_location: '',
       driver_name: '',
-      operations_manager: 'Priya Sharma'
+      operations_manager: ''
     });
     setIsAddVehicleOpen(true);
   };
@@ -492,9 +492,9 @@ export const VehicleMaintenance: React.FC = () => {
       current_odometer_km: veh.current_odometer_km != null ? String(veh.current_odometer_km) : '',
       last_service_date: veh.last_service_date || '',
       last_service_km: veh.last_service_km != null ? String(veh.last_service_km) : '',
-      parking_location: veh.parking_location || 'Delhi Depot – Bay 1',
+      parking_location: veh.parking_location || '',
       driver_name: veh.driver_name || '',
-      operations_manager: veh.operations_manager || 'Priya Sharma'
+      operations_manager: veh.operations_manager || ''
     });
     setIsAddVehicleOpen(true);
   };
@@ -511,9 +511,9 @@ export const VehicleMaintenance: React.FC = () => {
       current_odometer_km: '',
       last_service_date: '',
       last_service_km: '',
-      parking_location: 'Delhi Depot – Bay 1',
+      parking_location: '',
       driver_name: '',
-      operations_manager: 'Priya Sharma'
+      operations_manager: ''
     });
   };
 
@@ -542,8 +542,8 @@ export const VehicleMaintenance: React.FC = () => {
         chassis_number: vehicleForm.chassis_number,
         engine_number: vehicleForm.engine_number,
         current_odometer_km: Number(vehicleForm.current_odometer_km) || 0,
-        parking_location: vehicleForm.parking_location || 'Delhi Depot – Bay 1',
-        operations_manager: vehicleForm.operations_manager || 'Priya Sharma',
+        parking_location: vehicleForm.parking_location || '',
+        operations_manager: vehicleForm.operations_manager || '',
         driver_name: vehicleForm.driver_name || '',
         last_service_date: vehicleForm.last_service_date || null,
         last_service_km: Number(vehicleForm.last_service_km) || 0
@@ -2166,21 +2166,16 @@ export const VehicleMaintenance: React.FC = () => {
                         <span className="text-xs font-bold text-slate-400">KM</span>
                       </div>
                     </div>
-                    <div className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 text-[11px] font-bold flex items-center gap-1 shadow-2xs">
-                      <Fuel className="w-3 h-3 text-sky-500" />
-                      <span>Fuel: {78 - ((idx * 11) % 25)}%</span>
-                    </div>
                   </div>
-
                   {/* Meta: Location and Driver */}
                   <div className="mt-2.5 flex items-center gap-3 text-[11px] text-slate-500 truncate">
                     <span className="flex items-center gap-1 truncate">
                       <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                      <span className="truncate">{bus.parking_location || 'Delhi Depot – Bay 1'}</span>
+                      <span className="truncate">{bus.parking_location || '-'}</span>
                     </span>
                     <span className="flex items-center gap-1 truncate">
                       <User className="w-3 h-3 text-slate-400 shrink-0" />
-                      <span className="truncate">{bus.driver_name || 'Sunil Yadav'}</span>
+                      <span className="truncate">{bus.driver_name || '-'}</span>
                     </span>
                   </div>
 

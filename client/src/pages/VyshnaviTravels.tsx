@@ -3638,9 +3638,9 @@ export const VyshnaviTravels: React.FC = () => {
                     const matchedOp = DEFAULT_PRESET_OPERATORS.find(
                       (o) => o.name.toLowerCase() === rawName || rawName.includes(o.name.toLowerCase()) || o.name.toLowerCase().includes(rawName)
                     );
-                    const clientAddress = printingRecord.bill_to_address || matchedOp?.address || 'Hyderabad, Telangana';
-                    const clientPhone = printingRecord.bill_to_phone || matchedOp?.phone || '9309019527';
-                    const clientPan = printingRecord.bill_to_pan || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 10 ? matchedOp.gstOrPan : '') || 'SAAKY9813M1ZZ';
+                    const clientAddress = printingRecord.bill_to_address || matchedOp?.address || '';
+                    const clientPhone = printingRecord.bill_to_phone || matchedOp?.phone || '';
+                    const clientPan = printingRecord.bill_to_pan || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 10 ? matchedOp.gstOrPan : '') || '';
 
                     return (
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '12px' }}>
@@ -3660,7 +3660,7 @@ export const VyshnaviTravels: React.FC = () => {
                             BILLED TO (CLIENT / OPERATOR)
                           </div>
                           <h3 style={{ margin: '0 0 3px 0', fontSize: '16px', fontWeight: '900', color: '#004b93' }}>
-                            {printingRecord.bill_to_name || 'Sri Krishna Travels'}
+                            {printingRecord.bill_to_name || '-'}
                           </h3>
                           <div style={{ fontSize: '12px', fontWeight: '600', color: '#000000', marginBottom: '2px' }}>
                             {clientAddress}

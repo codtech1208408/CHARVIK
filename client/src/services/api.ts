@@ -2808,6 +2808,11 @@ export const api = {
     buses = mergeSeedCollection(buses, BASE_FLEET_MAINTENANCE_BUSES);
 
     // Clean and validate buses: ensure no bus has empty registration_number/bus_number
+    const DUMMY_BUS_REGS = new Set([
+      'DL01A1024', 'HR55X1200', 'MH12Q8811', 'UP16T9988', 'KA01F4492', 'NL01B3309',
+      'AP16TV1234', 'AP16TC4567', 'AP16TC2080', 'TS09UB6734', 'KA01AB4567', 'TN07CD7890', 'AP39EF1122'
+    ]);
+
     buses = buses
       .map((b) => {
         if ((!b.registration_number || !b.registration_number.trim()) && (!b.bus_number || !b.bus_number.trim())) {
@@ -2818,7 +2823,12 @@ export const api = {
         }
         return b;
       })
-      .filter((b) => b && (b.registration_number?.trim() || b.bus_number?.trim()));
+      .filter((b) => {
+        if (!b) return false;
+        const reg = (b.registration_number || b.bus_number || '').replace(/[\s-]/g, '').toUpperCase();
+        if (DUMMY_BUS_REGS.has(reg)) return false;
+        return Boolean(b.registration_number?.trim() || b.bus_number?.trim());
+      });
 
     setLocalCollection('buses', buses);
     return buses;
@@ -3331,7 +3341,14 @@ export const api = {
     let vehiclesNeedingAttention = 0;
 
     const busSource = (await getReliableCollection<any>('buses'))?.filter((b: any) => b && b.is_archived !== 1);
-    const activeBuses = Array.isArray(busSource) && busSource.length > 0 ? busSource : BASE_FLEET_MAINTENANCE_BUSES;
+    const activeBuses = Array.isArray(busSource) ? busSource : [];
+
+    if (activeBuses.length === 0) {
+      return {
+        summary: { fleetDueSoon: 0, fleetOverdue: 0, vehiclesNeedingAttention: 0, totalBuses: 0 },
+        buses: []
+      };
+    }
 
     const buses = activeBuses.map((b) => {
       let busKm = Number(b.current_odometer_km) || 0;
@@ -3360,53 +3377,6 @@ export const api = {
 
         let lastDoneKm = latest ? Number(latest.odometer_km) || 0 : Math.max(0, busKm - (spec.intervalType === 'km' ? Math.round(spec.interval * 0.7) : 0));
         let lastDoneDate = latest?.completion_date || b.last_service_date || todayStr;
-
-        if (!latest && b.bus_number === 'DL01A1024') {
-          if (spec.key === 'general_bus_service') { lastDoneKm = 190000; lastDoneDate = '2025-09-13'; }
-          else if (spec.key === 'diesel_filter_replacement') { lastDoneKm = 270000; lastDoneDate = '2026-06-20'; }
-          else if (spec.key === 'adblue_filter_replacement') { lastDoneKm = 285000; lastDoneDate = '2026-08-04'; }
-          else if (spec.key === 'dpf_filter_cleaning') { lastDoneKm = 232000; lastDoneDate = '2026-02-20'; }
-          else if (spec.key === 'wheel_alignment') { lastDoneKm = 305000; lastDoneDate = '2026-10-08'; }
-          else if (spec.key === 'tyre_rotation') { lastDoneKm = 304000; lastDoneDate = '2026-10-06'; }
-          else if (spec.key === 'ac_filter_cleaning') { lastDoneKm = 312000; lastDoneDate = '2026-11-01'; }
-          else if (spec.key === 'radiator_cleaning') { lastDoneKm = 220000; lastDoneDate = '2026-01-15'; }
-          else if (spec.key === 'ac_general_service') { lastDoneKm = 310000; lastDoneDate = '2026-10-10'; }
-          else if (spec.key === 'vehicle_schedule_service') { lastDoneKm = 270000; lastDoneDate = '2026-06-20'; }
-          else if (spec.key === 'battery_service') { lastDoneKm = 240000; lastDoneDate = '2026-03-10'; }
-          else if (spec.key === 'vehicle_deep_cleaning') { lastDoneDate = '2026-10-25'; }
-          else if (spec.key === 'break_liner') { lastDoneKm = 295000; lastDoneDate = '2026-09-15'; }
-          else if (spec.key === 'vehicle_greecing') { lastDoneDate = '2026-11-04'; }
-        } else if (!latest && b.bus_number === 'HR55X1200') {
-          if (spec.key === 'general_bus_service') { lastDoneKm = 5000; lastDoneDate = '2026-05-10'; }
-          else if (spec.key === 'diesel_filter_replacement') { lastDoneKm = 36000; lastDoneDate = '2026-08-15'; }
-          else if (spec.key === 'adblue_filter_replacement') { lastDoneKm = 36000; lastDoneDate = '2026-08-15'; }
-          else if (spec.key === 'dpf_filter_cleaning') { lastDoneKm = 15000; lastDoneDate = '2026-04-01'; }
-          else if (spec.key === 'wheel_alignment') { lastDoneKm = 61000; lastDoneDate = '2026-10-20'; }
-          else if (spec.key === 'tyre_rotation') { lastDoneKm = 55000; lastDoneDate = '2026-09-12'; }
-          else if (spec.key === 'ac_filter_cleaning') { lastDoneKm = 65000; lastDoneDate = '2026-11-05'; }
-          else if (spec.key === 'radiator_cleaning') { lastDoneKm = 0; lastDoneDate = '2026-01-01'; }
-          else if (spec.key === 'ac_general_service') { lastDoneKm = 60000; lastDoneDate = '2026-10-20'; }
-          else if (spec.key === 'vehicle_schedule_service') { lastDoneKm = 36000; lastDoneDate = '2026-08-15'; }
-          else if (spec.key === 'battery_service') { lastDoneKm = 0; lastDoneDate = '2026-01-01'; }
-          else if (spec.key === 'vehicle_deep_cleaning') { lastDoneDate = '2026-10-28'; }
-          else if (spec.key === 'break_liner') { lastDoneKm = 45000; lastDoneDate = '2026-07-10'; }
-          else if (spec.key === 'vehicle_greecing') { lastDoneDate = '2026-11-05'; }
-        } else if (!latest && b.bus_number === 'MH12Q8811') {
-          if (spec.key === 'general_bus_service') { lastDoneKm = 12000; lastDoneDate = '2026-06-15'; }
-          else if (spec.key === 'diesel_filter_replacement') { lastDoneKm = 60000; lastDoneDate = '2026-09-01'; }
-          else if (spec.key === 'adblue_filter_replacement') { lastDoneKm = 78000; lastDoneDate = '2026-10-15'; }
-          else if (spec.key === 'dpf_filter_cleaning') { lastDoneKm = 40000; lastDoneDate = '2026-07-20'; }
-          else if (spec.key === 'wheel_alignment') { lastDoneKm = 82500; lastDoneDate = '2026-10-25'; }
-          else if (spec.key === 'tyre_rotation') { lastDoneKm = 77000; lastDoneDate = '2026-09-20'; }
-          else if (spec.key === 'ac_filter_cleaning') { lastDoneKm = 87000; lastDoneDate = '2026-10-30'; }
-          else if (spec.key === 'radiator_cleaning') { lastDoneKm = 0; lastDoneDate = '2026-01-01'; }
-          else if (spec.key === 'ac_general_service') { lastDoneKm = 85000; lastDoneDate = '2026-10-09'; }
-          else if (spec.key === 'vehicle_schedule_service') { lastDoneKm = 60000; lastDoneDate = '2026-09-01'; }
-          else if (spec.key === 'battery_service') { lastDoneKm = 0; lastDoneDate = '2026-01-01'; }
-          else if (spec.key === 'vehicle_deep_cleaning') { lastDoneDate = '2026-10-20'; }
-          else if (spec.key === 'break_liner') { lastDoneKm = 70000; lastDoneDate = '2026-08-20'; }
-          else if (spec.key === 'vehicle_greecing') { lastDoneDate = '2026-11-03'; }
-        }
 
         let nextDueKm = 0;
         let nextDueDate = '';

@@ -14,94 +14,7 @@ export interface AuditLogEntry {
 
 const STORAGE_KEY = 'charvik_admin_audit_logs';
 
-// Initial seed entries so the log is immediately informative
-const defaultSeedLogs: AuditLogEntry[] = [
-  {
-    id: 'log-1',
-    timestamp: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
-    formatted_time: new Date(Date.now() - 1000 * 60 * 12).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
-    }),
-    user: 'Admin',
-    module: 'AC Maintenance',
-    action_type: 'Renewal',
-    description: 'Renewed AC Filter for Bus AP16TV1234. Expiry set to 5 days.'
-  },
-  {
-    id: 'log-2',
-    timestamp: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
-    formatted_time: new Date(Date.now() - 1000 * 60 * 25).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
-    }),
-    user: 'Admin',
-    module: 'Tyre Maintenance',
-    action_type: 'Tab Switch',
-    description: 'Switched to Wheel Allotment & Tyre Rotation tab'
-  },
-  {
-    id: 'log-3',
-    timestamp: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
-    formatted_time: new Date(Date.now() - 1000 * 60 * 45).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
-    }),
-    user: 'Admin',
-    module: 'Daily Checkup',
-    action_type: 'Update',
-    description: 'Updated Starting KM to 45,200 KM for AP16TV1234'
-  },
-  {
-    id: 'log-4',
-    timestamp: new Date(Date.now() - 1000 * 60 * 90).toISOString(),
-    formatted_time: new Date(Date.now() - 1000 * 60 * 90).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
-    }),
-    user: 'Admin',
-    module: 'Tyre Maintenance',
-    action_type: 'Update',
-    description: 'Logged Tyre Air Checkup for fleet bus AP16TV1234 (110 PSI)'
-  },
-  {
-    id: 'log-5',
-    timestamp: new Date(Date.now() - 1000 * 60 * 180).toISOString(),
-    formatted_time: new Date(Date.now() - 1000 * 60 * 180).toLocaleString('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true
-    }),
-    user: 'Admin',
-    module: 'Dashboard',
-    action_type: 'Navigation',
-    description: 'Admin logged in and viewed Fleet Operations Live Dashboard'
-  }
-];
+const defaultSeedLogs: AuditLogEntry[] = [];
 
 export const auditLogger = {
   getLogs(): AuditLogEntry[] {
@@ -109,18 +22,14 @@ export const auditLogger = {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
+        if (Array.isArray(parsed)) {
           return parsed;
         }
       }
     } catch (e) {
       console.warn('Failed to parse audit logs from storage', e);
     }
-    // Default seed
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultSeedLogs));
-    } catch {}
-    return defaultSeedLogs;
+    return [];
   },
 
   log(entry: Omit<AuditLogEntry, 'id' | 'timestamp' | 'formatted_time'>): AuditLogEntry {

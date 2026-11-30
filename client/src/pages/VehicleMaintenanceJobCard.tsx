@@ -151,13 +151,6 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
       const name = o.organization_name || o.name;
       if (name) set.add(name.trim());
     });
-    // Add default fallbacks if empty
-    if (set.size === 0) {
-      set.add('Sri Krishna Travels');
-      set.add('Vyshnavi Travels');
-      set.add('Orange Travels');
-      set.add('Kaveri Travels');
-    }
     return Array.from(set);
   }, [operators]);
 

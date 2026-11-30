@@ -50,20 +50,7 @@ export interface BusRatingRecord {
 
 const INITIAL_RATINGS: BusRatingRecord[] = [];
 
-const KNOWN_OPERATORS = [
-  'SR Travels',
-  'Vaishnavi Travels',
-  'YoloBus',
-  'Charvik Travels',
-  'KVR Travels',
-  'Orange Travels',
-  'Morning Star Travels',
-  'VRL Travels',
-  'SRS Travels',
-  'GreenLine Travels',
-  'Kallada Travels',
-  'Jabbar Travels'
-];
+const KNOWN_OPERATORS: string[] = [];
 
 export interface AutoServiceOption {
   serviceNumber: string;
@@ -124,7 +111,7 @@ export const BusRating: React.FC = () => {
           name: `${r.route_number || r.service_number || `SR-${r.id}`} (${r.origin || 'Origin'} → ${r.destination || 'Destination'})`,
           origin: r.origin || '',
           destination: r.destination || '',
-          operator: r.operator_name || r.operator || 'SR Travels'
+          operator: r.operator_name || r.operator || ''
         }));
         setServicesList((prev) => {
           const merged = [...prev];
@@ -140,7 +127,7 @@ export const BusRating: React.FC = () => {
       if (busesRes.status === 'fulfilled' && Array.isArray(busesRes.value) && busesRes.value.length > 0) {
         const liveBuses: AutoVehicleOption[] = busesRes.value.map((b: any) => ({
           busNumber: b.plate_number || b.bus_number || b.registration_number || '',
-          operator: b.operator_name || b.operator || 'Vaishnavi Travels',
+          operator: b.operator_name || b.operator || '',
           model: b.model || b.bus_type || ''
         })).filter((b: any) => b.busNumber);
 
@@ -164,7 +151,7 @@ export const BusRating: React.FC = () => {
 
   // Form state
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formOperator, setFormOperator] = useState('SR Travels');
+  const [formOperator, setFormOperator] = useState('');
   const [formDate, setFormDate] = useState(new Date().toISOString().slice(0, 10));
   const [formTripBusNo, setFormTripBusNo] = useState('');
   const [formPnr, setFormPnr] = useState('');
@@ -755,17 +742,13 @@ export const BusRating: React.FC = () => {
                   Operator Name <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
-                  <select
+                  <input
+                    type="text"
                     value={formOperator}
                     onChange={(e) => setFormOperator(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
-                  >
-                    {KNOWN_OPERATORS.map((op) => (
-                      <option key={op} value={op}>
-                        {op}
-                      </option>
-                    ))}
-                  </select>
+                    placeholder="e.g. Travel Agency / Operator Name"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
                 </div>
               </div>
 
@@ -1123,7 +1106,7 @@ export const BusRating: React.FC = () => {
                 className="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 cursor-pointer focus:ring-2 focus:ring-blue-500"
               >
                 <option value="All">All Operators</option>
-                {KNOWN_OPERATORS.map((op) => (
+                {Array.from(new Set(records.map((r) => r.operatorName).filter(Boolean))).map((op) => (
                   <option key={op} value={op}>
                     {op}
                   </option>
