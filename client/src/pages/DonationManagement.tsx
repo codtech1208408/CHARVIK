@@ -32,12 +32,15 @@ import {
   PieChart,
   Zap,
   UserCheck,
-  Sprout
+  Sprout,
+  QrCode,
+  RefreshCw
 } from 'lucide-react';
 import { api } from '../services/api';
 import { useToast } from '../components/common/Toast';
 import { printSheet } from '../utils/printSheet';
 import { exportTableToExcel } from '../utils/exportToExcel';
+import { DEFAULT_DONATION_QR_CONFIG, type DonationQrConfig } from '../services/seedData';
 
 export interface DonationRecord {
   id: string | number;
@@ -111,13 +114,27 @@ export const DonationManagement: React.FC = () => {
   // Details Modal State
   const [viewingDonation, setViewingDonation] = useState<DonationRecord | null>(null);
 
+  // Public Website Donation QR Code & Banking Configuration State
+  const [qrConfig, setQrConfig] = useState<DonationQrConfig>(() => {
+    try {
+      const saved = localStorage.getItem('charvik_donation_qr_config');
+      if (saved) return { ...DEFAULT_DONATION_QR_CONFIG, ...JSON.parse(saved) };
+    } catch (e) {}
+    return DEFAULT_DONATION_QR_CONFIG;
+  });
+  const [isQrConfigModalOpen, setIsQrConfigModalOpen] = useState(false);
+  const [qrFormData, setQrFormData] = useState<DonationQrConfig>(DEFAULT_DONATION_QR_CONFIG);
+  const [uploadingQrFile, setUploadingQrFile] = useState(false);
+  const [savingQr, setSavingQr] = useState(false);
+
   // Fetch initial data
   const loadData = async () => {
     try {
       setLoading(true);
-      const [donationsRes, empRes] = await Promise.all([
+      const [donationsRes, empRes, settingsRes] = await Promise.all([
         api.getDonations(),
-        api.getEmployees()
+        api.getEmployees(),
+        api.getSettings().catch(() => ({}))
       ]);
 
       const formattedDonations = (donationsRes || []).filter((d: any) =>
@@ -134,6 +151,17 @@ export const DonationManagement: React.FC = () => {
 
       setDonations(formattedDonations);
       setEmployees(empRes || []);
+
+      if (settingsRes && settingsRes.charvik_donation_qr_config) {
+        try {
+          const parsed = typeof settingsRes.charvik_donation_qr_config === 'string'
+            ? JSON.parse(settingsRes.charvik_donation_qr_config)
+            : settingsRes.charvik_donation_qr_config;
+          const merged = { ...DEFAULT_DONATION_QR_CONFIG, ...parsed };
+          setQrConfig(merged);
+          localStorage.setItem('charvik_donation_qr_config', JSON.stringify(merged));
+        } catch (e) {}
+      }
     } catch (err: any) {
       toastError(err.message || 'Failed to load donations');
     } finally {
@@ -508,6 +536,94 @@ export const DonationManagement: React.FC = () => {
     setIsLightboxOpen(true);
   };
 
+  // Open QR Code Management Modal
+  const handleOpenQrModal = () => {
+    setQrFormData({ ...qrConfig });
+    setIsQrConfigModalOpen(true);
+  };
+
+  // Upload or read new QR Code image
+  const handleQrFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      toastError('Please select a valid image file (PNG, JPG, WebP)');
+      return;
+    }
+
+    setUploadingQrFile(true);
+    try {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64Data = reader.result as string;
+        try {
+          const res = await api.uploadFile(file);
+          const finalUrl = res?.url || base64Data;
+          setQrFormData((prev) => ({
+            ...prev,
+            qr_image: finalUrl,
+            is_qr_enabled: true
+          }));
+          success('QR Code image uploaded successfully!');
+        } catch {
+          setQrFormData((prev) => ({
+            ...prev,
+            qr_image: base64Data,
+            is_qr_enabled: true
+          }));
+          success('QR Code image attached!');
+        } finally {
+          setUploadingQrFile(false);
+        }
+      };
+      reader.readAsDataURL(file);
+    } catch (err: any) {
+      toastError(err.message || 'Failed to process QR image');
+      setUploadingQrFile(false);
+    }
+  };
+
+  // Delete QR Code (Removes image and pauses QR)
+  const handleDeleteQrCode = () => {
+    setQrFormData((prev) => ({
+      ...prev,
+      qr_image: '',
+      is_qr_enabled: false
+    }));
+    success('QR Code deleted! Payment paused until a new QR is saved.');
+  };
+
+  // Reset to default QR Code
+  const handleResetDefaultQr = () => {
+    setQrFormData({ ...DEFAULT_DONATION_QR_CONFIG });
+    success('Restored default Charvik QR Code and bank details.');
+  };
+
+  // Save QR Code & Banking Configuration
+  const handleSaveQrConfig = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setSavingQr(true);
+    try {
+      const payloadString = JSON.stringify(qrFormData);
+      await api.saveSettings({
+        charvik_donation_qr_config: payloadString
+      }).catch((err) => {
+        console.warn('API saveSettings notice:', err);
+      });
+
+      localStorage.setItem('charvik_donation_qr_config', payloadString);
+      window.dispatchEvent(new Event('charvik_donation_qr_updated'));
+      setQrConfig({ ...qrFormData });
+      setIsQrConfigModalOpen(false);
+      success('Public Donation QR Code and banking details updated successfully!');
+    } catch (err: any) {
+      toastError(err.message || 'Failed to save QR configuration');
+    } finally {
+      setSavingQr(false);
+    }
+  };
+
   // Print official donation receipt slip
   const handlePrintSlip = (donation: DonationRecord) => {
     const formattedDate = new Date(donation.donation_date).toLocaleDateString('en-IN', {
@@ -769,6 +885,17 @@ export const DonationManagement: React.FC = () => {
             <span>Public Website View</span>
           </Link>
 
+          {/* Public QR Code Management Option */}
+          <button
+            type="button"
+            onClick={handleOpenQrModal}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 text-white text-xs font-black shadow-md hover:shadow-lg transition-all cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0"
+            title="Edit or Delete Public Website Donation QR Code & Bank Details"
+          >
+            <QrCode className="w-4 h-4 stroke-[2.5]" />
+            <span>Edit / Delete QR Code</span>
+          </button>
+
           {/* SEPARATE OPTION: Add which employee took amount from whom */}
           <button
             type="button"
@@ -875,6 +1002,78 @@ export const DonationManagement: React.FC = () => {
               <CheckCircle2 className="w-3.5 h-3.5" /> Matched with registered crew
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* 2.5 Public Website Donation Gateway & QR Code Overview */}
+      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-4 sm:p-5 rounded-2xl text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-4 border border-indigo-900/50">
+        <div className="flex items-center gap-4 w-full md:w-auto">
+          {/* QR thumbnail or paused icon */}
+          <div className="w-16 h-16 rounded-xl bg-white p-1 shrink-0 flex items-center justify-center shadow-xs overflow-hidden">
+            {qrConfig.is_qr_enabled && qrConfig.qr_image ? (
+              <img
+                src={qrConfig.qr_image}
+                alt="Active QR"
+                className="w-full h-full object-contain rounded-lg"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center text-slate-400 text-center">
+                <QrCode className="w-6 h-6 stroke-[1.5]" />
+                <span className="text-[8px] font-bold mt-0.5 text-slate-500">PAUSED</span>
+              </div>
+            )}
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-black tracking-wide uppercase text-indigo-300">
+                Public Website QR & Bank Gateway
+              </span>
+              <span className={`px-2 py-0.5 rounded-full text-[10px] font-black ${
+                qrConfig.is_qr_enabled && qrConfig.qr_image
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                  : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+              }`}>
+                {qrConfig.is_qr_enabled && qrConfig.qr_image ? '● LIVE ON WEBSITE' : '○ QR PAUSED / DELETED'}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300 mt-1">
+              <span>UPI: <strong className="text-white font-mono">{qrConfig.upi_id}</strong></span>
+              <span>A/C: <strong className="text-white font-mono">{qrConfig.account_number}</strong></span>
+              <span>Bank: <strong className="text-white">{qrConfig.bank_name} ({qrConfig.ifsc_code})</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0 w-full md:w-auto justify-end">
+          {qrConfig.qr_image && (
+            <button
+              type="button"
+              onClick={async () => {
+                if (window.confirm('Are you sure you want to delete / remove the public QR Code? Public website visitors will be shown a notice to use direct bank transfer.')) {
+                  handleDeleteQrCode();
+                  const updated = { ...qrConfig, qr_image: '', is_qr_enabled: false };
+                  const payloadString = JSON.stringify(updated);
+                  await api.saveSettings({ charvik_donation_qr_config: payloadString }).catch(() => {});
+                  localStorage.setItem('charvik_donation_qr_config', payloadString);
+                  window.dispatchEvent(new Event('charvik_donation_qr_updated'));
+                  setQrConfig(updated);
+                  success('QR Code removed from public website!');
+                }
+              }}
+              className="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/40 text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete QR</span>
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleOpenQrModal}
+            className="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black transition-all cursor-pointer shadow-sm flex items-center gap-1.5"
+          >
+            <Edit2 className="w-3.5 h-3.5" />
+            <span>Edit QR & Bank Details</span>
+          </button>
         </div>
       </div>
 
@@ -1993,6 +2192,290 @@ export const DonationManagement: React.FC = () => {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Manage Public Donation QR Code & Gateway Modal */}
+      {isQrConfigModalOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200 overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            {/* Modal Header */}
+            <div className="p-5 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-indigo-300">
+                  <QrCode className="w-5 h-5 stroke-[2.5]" />
+                </div>
+                <div>
+                  <h3 className="text-base font-black tracking-tight">
+                    Manage Public Donation QR Code & Banking
+                  </h3>
+                  <p className="text-xs text-indigo-200/80 mt-0.5">
+                    Changes immediately reflect on the public website Donations page
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsQrConfigModalOpen(false)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleSaveQrConfig} className="p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+              {/* Status Toggle & Visibility */}
+              <div className="p-4 rounded-2xl bg-indigo-50/60 border border-indigo-100 flex items-center justify-between">
+                <div>
+                  <div className="text-xs font-black text-slate-900">QR Code Display Status</div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    {qrFormData.is_qr_enabled && qrFormData.qr_image
+                      ? 'Active: Visitors will see and can scan this QR code.'
+                      : 'Paused / Hidden: Visitors will only see direct Bank & UPI details.'}
+                  </div>
+                </div>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={qrFormData.is_qr_enabled && !!qrFormData.qr_image}
+                    onChange={(e) =>
+                      setQrFormData((prev) => ({ ...prev, is_qr_enabled: e.target.checked }))
+                    }
+                    className="sr-only peer"
+                  />
+                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+              </div>
+
+              {/* QR Code Visual Box & Action Buttons */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center gap-5">
+                <div className="relative group shrink-0">
+                  <div className="w-36 h-36 bg-white rounded-2xl border-2 border-slate-200 p-2 flex items-center justify-center shadow-xs overflow-hidden">
+                    {qrFormData.qr_image ? (
+                      <img
+                        src={qrFormData.qr_image}
+                        alt="QR Code Preview"
+                        className="w-full h-full object-contain rounded-lg"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-slate-400 text-center p-2">
+                        <QrCode className="w-8 h-8 stroke-[1.5] text-slate-300 mb-1" />
+                        <span className="text-[10px] font-bold text-slate-500">No QR Code Image</span>
+                        <span className="text-[9px] text-slate-400">Upload or reset below</span>
+                      </div>
+                    )}
+                  </div>
+                  {uploadingQrFile && (
+                    <div className="absolute inset-0 bg-black/60 rounded-2xl flex flex-col items-center justify-center text-white text-xs font-bold gap-2">
+                      <RefreshCw className="w-5 h-5 animate-spin text-white" />
+                      <span>Uploading...</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex-1 w-full space-y-3">
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      Upload New QR Image File
+                    </label>
+                    <div className="flex items-center gap-2">
+                      <label className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-xs cursor-pointer inline-flex items-center gap-1.5 transition-colors">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>Browse QR Image</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleQrFileUpload}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={handleResetDefaultQr}
+                        className="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                        title="Restore original Charvik QR image"
+                      >
+                        <RefreshCw className="w-3.5 h-3.5 text-slate-500" />
+                        <span>Reset Default</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      Or Image URL / Path
+                    </label>
+                    <input
+                      type="text"
+                      value={qrFormData.qr_image}
+                      onChange={(e) =>
+                        setQrFormData((prev) => ({
+                          ...prev,
+                          qr_image: e.target.value,
+                          is_qr_enabled: e.target.value.trim().length > 0
+                        }))
+                      }
+                      placeholder="/charvik-donation-qr.png or https://..."
+                      className="w-full text-xs font-mono px-3 py-2 bg-white rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  {qrFormData.qr_image && (
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={handleDeleteQrCode}
+                        className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                        <span>Delete Current QR Code</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Banking & UPI Particulars */}
+              <div className="space-y-4">
+                <h4 className="text-xs font-black text-slate-800 uppercase tracking-wider pb-1 border-b border-slate-100 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span>Associated Bank & UPI Account Particulars</span>
+                </h4>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* UPI ID */}
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      UPI ID / Mobile Pay
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={qrFormData.upi_id}
+                      onChange={(e) =>
+                        setQrFormData((prev) => ({ ...prev, upi_id: e.target.value }))
+                      }
+                      placeholder="e.g. 9505151527@ybl"
+                      className="w-full text-xs font-mono font-bold px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  {/* Account Number */}
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      Account Number
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={qrFormData.account_number}
+                      onChange={(e) =>
+                        setQrFormData((prev) => ({ ...prev, account_number: e.target.value }))
+                      }
+                      placeholder="e.g. 50200095051515"
+                      className="w-full text-xs font-mono font-bold px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  {/* Bank Name */}
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      Bank Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={qrFormData.bank_name}
+                      onChange={(e) =>
+                        setQrFormData((prev) => ({ ...prev, bank_name: e.target.value }))
+                      }
+                      placeholder="e.g. HDFC Bank"
+                      className="w-full text-xs font-semibold px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  {/* IFSC Code */}
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      IFSC Code
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={qrFormData.ifsc_code}
+                      onChange={(e) =>
+                        setQrFormData((prev) => ({ ...prev, ifsc_code: e.target.value }))
+                      }
+                      placeholder="e.g. HDFC0000542"
+                      className="w-full text-xs font-mono font-bold px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  {/* Account Holder Name */}
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      Account Holder Name
+                    </label>
+                    <input
+                      type="text"
+                      value={qrFormData.account_holder || ''}
+                      onChange={(e) =>
+                        setQrFormData((prev) => ({ ...prev, account_holder: e.target.value }))
+                      }
+                      placeholder="Charvik Staffing Consultancy"
+                      className="w-full text-xs font-semibold px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  {/* WhatsApp Support Number */}
+                  <div>
+                    <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider block mb-1">
+                      WhatsApp Screenshot Receipt Number
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={qrFormData.whatsapp_number}
+                      onChange={(e) =>
+                        setQrFormData((prev) => ({ ...prev, whatsapp_number: e.target.value }))
+                      }
+                      placeholder="e.g. +91 9505151527"
+                      className="w-full text-xs font-semibold px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Modal Actions */}
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setIsQrConfigModalOpen(false)}
+                  className="px-5 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-700 hover:bg-slate-50 text-xs cursor-pointer transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingQr}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-black text-xs shadow-md transition-all cursor-pointer flex items-center gap-2 disabled:opacity-50"
+                >
+                  {savingQr ? (
+                    <>
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving Changes...</span>
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" />
+                      <span>Save QR & Bank Gateway</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

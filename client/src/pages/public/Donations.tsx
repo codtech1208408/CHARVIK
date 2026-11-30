@@ -28,6 +28,7 @@ import {
 import { Link } from 'react-router-dom';
 import { SEO } from '../../components/common/SEO';
 import { api } from '../../services/api';
+import { DEFAULT_DONATION_QR_CONFIG, type DonationQrConfig } from '../../services/seedData';
 
 export interface PublicDonationItem {
   id: string | number;
@@ -65,6 +66,50 @@ export const Donations: React.FC = () => {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+
+  // Dynamic QR Code & Bank Account Configuration
+  const [qrConfig, setQrConfig] = useState<DonationQrConfig>(() => {
+    try {
+      const saved = localStorage.getItem('charvik_donation_qr_config');
+      if (saved) return { ...DEFAULT_DONATION_QR_CONFIG, ...JSON.parse(saved) };
+    } catch (e) {}
+    return DEFAULT_DONATION_QR_CONFIG;
+  });
+
+  useEffect(() => {
+    async function loadQrConfig() {
+      try {
+        const settings = await api.getSettings();
+        if (settings && settings.charvik_donation_qr_config) {
+          const parsed = typeof settings.charvik_donation_qr_config === 'string'
+            ? JSON.parse(settings.charvik_donation_qr_config)
+            : settings.charvik_donation_qr_config;
+          const merged = { ...DEFAULT_DONATION_QR_CONFIG, ...parsed };
+          setQrConfig(merged);
+          localStorage.setItem('charvik_donation_qr_config', JSON.stringify(merged));
+        }
+      } catch (e) {
+        // Fallback to local storage if API call fails
+      }
+    }
+    loadQrConfig();
+
+    const handleSync = () => {
+      try {
+        const saved = localStorage.getItem('charvik_donation_qr_config');
+        if (saved) {
+          setQrConfig({ ...DEFAULT_DONATION_QR_CONFIG, ...JSON.parse(saved) });
+        }
+      } catch (err) {}
+    };
+
+    window.addEventListener('charvik_donation_qr_updated', handleSync);
+    window.addEventListener('storage', handleSync);
+    return () => {
+      window.removeEventListener('charvik_donation_qr_updated', handleSync);
+      window.removeEventListener('storage', handleSync);
+    };
+  }, []);
 
   useEffect(() => {
     async function fetchDonations() {
@@ -487,26 +532,40 @@ export const Donations: React.FC = () => {
 
                 {/* QR Code Display Card */}
                 <div className="flex flex-col items-center justify-center py-1">
-                  <div
-                    onClick={() => setIsQrModalOpen(true)}
-                    className="p-2.5 bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm relative group cursor-pointer hover:border-blue-500 transition-colors"
-                    title="Click to view QR code full size"
-                  >
-                    <img
-                      src="/charvik-donation-qr.png"
-                      alt="Charvik Staffing Consultancy UPI QR Code"
-                      className="w-36 h-36 sm:w-40 sm:h-40 object-contain rounded-lg"
-                    />
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex items-center justify-center text-white text-[11px] font-bold gap-1 pointer-events-none">
-                      <Eye className="w-3.5 h-3.5" /> Enlarge QR
+                  {qrConfig.is_qr_enabled && qrConfig.qr_image ? (
+                    <>
+                      <div
+                        onClick={() => setIsQrModalOpen(true)}
+                        className="p-2.5 bg-white rounded-2xl border-2 border-slate-200/90 shadow-sm relative group cursor-pointer hover:border-blue-500 transition-colors"
+                        title="Click to view QR code full size"
+                      >
+                        <img
+                          src={qrConfig.qr_image}
+                          alt="Charvik Staffing Consultancy UPI QR Code"
+                          className="w-36 h-36 sm:w-40 sm:h-40 object-contain rounded-lg"
+                        />
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex items-center justify-center text-white text-[11px] font-bold gap-1 pointer-events-none">
+                          <Eye className="w-3.5 h-3.5" /> Enlarge QR
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-2 text-[10px] font-bold text-slate-600">
+                        <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">GPay</span>
+                        <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">PhonePe</span>
+                        <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Paytm</span>
+                        <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">Any UPI</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="w-full py-6 px-4 bg-slate-50/80 rounded-2xl border-2 border-dashed border-slate-200 text-center flex flex-col items-center justify-center">
+                      <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
+                        <QrCode className="w-6 h-6 stroke-[1.5]" />
+                      </div>
+                      <p className="text-xs font-bold text-slate-700">QR Code Currently Paused</p>
+                      <p className="text-[11px] text-slate-500 mt-0.5 max-w-[200px]">
+                        Please use Direct Bank Transfer or UPI ID below.
+                      </p>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-2 text-[10px] font-bold text-slate-600">
-                    <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">GPay</span>
-                    <span className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">PhonePe</span>
-                    <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">Paytm</span>
-                    <span className="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">Any UPI</span>
-                  </div>
+                  )}
                 </div>
 
                 {/* Bank Account Particulars */}
@@ -518,12 +577,12 @@ export const Donations: React.FC = () => {
                         Account Number
                       </span>
                       <span className="font-mono font-bold text-slate-900 text-xs tracking-wider">
-                        50200095051515
+                        {qrConfig.account_number}
                       </span>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy('50200095051515', 'account')}
+                      onClick={() => handleCopy(qrConfig.account_number, 'account')}
                       className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
                       title="Copy Account Number"
                     >
@@ -542,12 +601,12 @@ export const Donations: React.FC = () => {
                         Bank & IFSC Code
                       </span>
                       <div className="font-bold text-slate-800 text-xs">
-                        HDFC Bank • <span className="font-mono text-slate-600">HDFC0000542</span>
+                        {qrConfig.bank_name} • <span className="font-mono text-slate-600">{qrConfig.ifsc_code}</span>
                       </div>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy('HDFC0000542', 'ifsc')}
+                      onClick={() => handleCopy(qrConfig.ifsc_code, 'ifsc')}
                       className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
                       title="Copy IFSC Code"
                     >
@@ -566,12 +625,12 @@ export const Donations: React.FC = () => {
                         UPI ID / Mobile Pay
                       </span>
                       <span className="font-mono font-bold text-slate-800 text-xs">
-                        9505151527@ybl
+                        {qrConfig.upi_id}
                       </span>
                     </div>
                     <button
                       type="button"
-                      onClick={() => handleCopy('9505151527@ybl', 'upi')}
+                      onClick={() => handleCopy(qrConfig.upi_id, 'upi')}
                       className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
                       title="Copy UPI ID"
                     >
@@ -591,12 +650,12 @@ export const Donations: React.FC = () => {
                 <span className="leading-snug">
                   After transfer, share screenshot via WhatsApp to{' '}
                   <a
-                    href="https://wa.me/919505151527?text=Hello%20Charvik%20Staffing%2C%20I%20have%20made%20a%20welfare%20donation.%20Please%20find%20attached%20payment%20proof."
+                    href={`https://wa.me/${qrConfig.whatsapp_number.replace(/\D/g, '')}?text=Hello%20Charvik%20Staffing%2C%20I%20have%20made%20a%20welfare%20donation.%20Please%20find%20attached%20payment%20proof.`}
                     target="_blank"
                     rel="noreferrer"
                     className="font-bold underline text-emerald-950"
                   >
-                    +91 9505151527
+                    {qrConfig.whatsapp_number}
                   </a>{' '}
                   for instant receipt and public ledger entry.
                 </span>
@@ -936,7 +995,7 @@ export const Donations: React.FC = () => {
             {/* Crisp QR Code Container */}
             <div className="p-3 bg-white rounded-2xl border-2 border-slate-200 shadow-md">
               <img
-                src="/charvik-donation-qr.png"
+                src={qrConfig.qr_image || '/charvik-donation-qr.png'}
                 alt="Charvik Donation QR Code"
                 className="w-56 h-56 object-contain rounded-xl"
               />
@@ -955,11 +1014,11 @@ export const Donations: React.FC = () => {
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div>
                   <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">UPI ID</span>
-                  <span className="font-mono font-bold text-slate-800 text-xs">9505151527@ybl</span>
+                  <span className="font-mono font-bold text-slate-800 text-xs">{qrConfig.upi_id}</span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleCopy('9505151527@ybl', 'modal-upi')}
+                  onClick={() => handleCopy(qrConfig.upi_id, 'modal-upi')}
                   className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-blue-600 text-xs font-bold transition-colors cursor-pointer"
                 >
                   {copiedField === 'modal-upi' ? 'Copied!' : 'Copy'}
@@ -968,12 +1027,14 @@ export const Donations: React.FC = () => {
 
               <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div>
-                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Account No. (HDFC)</span>
-                  <span className="font-mono font-bold text-slate-800 text-xs">50200095051515</span>
+                  <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">
+                    Account No. ({qrConfig.bank_name})
+                  </span>
+                  <span className="font-mono font-bold text-slate-800 text-xs">{qrConfig.account_number}</span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => handleCopy('50200095051515', 'modal-account')}
+                  onClick={() => handleCopy(qrConfig.account_number, 'modal-account')}
                   className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-blue-600 text-xs font-bold transition-colors cursor-pointer"
                 >
                   {copiedField === 'modal-account' ? 'Copied!' : 'Copy'}

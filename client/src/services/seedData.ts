@@ -344,3 +344,25 @@ export const BASE_WEBSITE_SERVICES: any[] = [
     is_active: 1
   }
 ];
+
+export interface DonationQrConfig {
+  qr_image: string;
+  account_number: string;
+  bank_name: string;
+  ifsc_code: string;
+  account_holder?: string;
+  upi_id: string;
+  whatsapp_number: string;
+  is_qr_enabled: boolean;
+}
+
+export const DEFAULT_DONATION_QR_CONFIG: DonationQrConfig = {
+  qr_image: '/charvik-donation-qr.png',
+  account_number: '50200095051515',
+  bank_name: 'HDFC Bank',
+  ifsc_code: 'HDFC0000542',
+  account_holder: 'Charvik Staffing Consultancy',
+  upi_id: '9505151527@ybl',
+  whatsapp_number: '+91 9505151527',
+  is_qr_enabled: true
+};
