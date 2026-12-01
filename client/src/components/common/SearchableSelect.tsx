@@ -192,11 +192,11 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
                 No matching results found
               </div>
             ) : (
-              filteredOptions.map((opt) => {
+              filteredOptions.map((opt, idx) => {
                 const isSelected = opt.value === value;
                 return (
                   <button
-                    key={opt.value}
+                    key={`${opt.value}-${opt.sublabel || idx}-${idx}`}
                     type="button"
                     onClick={() => handleSelect(opt)}
                     className={`w-full flex items-center justify-between px-3 py-2 text-xs rounded-lg text-left transition-colors cursor-pointer ${

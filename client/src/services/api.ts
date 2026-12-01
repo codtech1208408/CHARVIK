@@ -459,6 +459,26 @@ async function syncEmployeesCloudBackup(list: any[]) {
   } catch { }
 }
 
+function computeSequentialEmployeeCode(role: string, existing: any[]): string {
+  const r = String(role || 'Driver').toLowerCase();
+  let prefix = 'DRV';
+  if (r.includes('helper') || r.includes('cleaner')) prefix = 'HLP';
+  else if (r.includes('captain') || r.includes('supervisor')) prefix = 'CPT';
+
+  const regex = new RegExp(`^${prefix}-(\\d+)$`, 'i');
+  let maxNum = 1000;
+  for (const emp of existing || []) {
+    if (!emp || emp.is_archived === 1 || isDummySeedEmployee(emp)) continue;
+    const code = String(emp.employee_code || '').trim();
+    const match = code.match(regex);
+    if (match) {
+      const num = parseInt(match[1], 10);
+      if (!isNaN(num) && num > maxNum) maxNum = num;
+    }
+  }
+  return `${prefix}-${maxNum + 1}`;
+}
+
 async function syncEmployeeToSupabase(record: any) {
   const packed = packEmployeeMeta(record);
   const empPayload: Record<string, any> = {
@@ -530,7 +550,7 @@ async function syncEmployeeToSupabase(record: any) {
       try {
         const { data: colliding } = await supabase
           .from('employees')
-          .select('id, created_at, is_archived')
+          .select('id, created_at, is_archived, full_name')
           .eq('employee_code', empPayload.employee_code)
           .maybeSingle();
         if (colliding && (colliding.is_archived === 1 || (String(colliding.created_at || '').startsWith('2026-10-27') && ['1', '2', '3', '4'].includes(String(colliding.id))))) {
@@ -539,14 +559,13 @@ async function syncEmployeeToSupabase(record: any) {
             .update({ is_archived: 1, employee_code: `LEGACY-${colliding.id}-${empPayload.employee_code}` })
             .eq('id', colliding.id);
           continue;
-        } else if (colliding) {
-          const updatePayload = { ...empPayload };
-          delete updatePayload.id;
-          const { error: updErr } = await supabase.from('employees').update(updatePayload).eq('id', colliding.id);
-          if (!updErr) {
-            insertedOk = true;
-            break;
-          }
+        } else if (colliding && String(colliding.id) !== String(empPayload.id)) {
+          // Never overwrite another active employee's record; assign next available sequential code
+          const { data: allCodes } = await supabase.from('employees').select('id, employee_code, is_archived, created_at');
+          const nextCode = computeSequentialEmployeeCode(empPayload.role, Array.isArray(allCodes) ? allCodes : []);
+          empPayload.employee_code = nextCode;
+          record.employee_code = nextCode;
+          continue;
         }
       } catch { }
     }
@@ -645,8 +664,49 @@ async function loadMergedEmployees(filterOpts?: { role?: string; status?: string
     .filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x))
     .map(unpackEmployeeMeta);
 
+  // 4b. Deduplicate accidental double-submits (same role + name + phone + code)
+  const deduped: any[] = [];
+  const seenIdentity = new Set<string>();
+  let needsCloudResync = false;
+  for (const emp of merged) {
+    const idSig = `${String(emp.role || '').trim().toLowerCase()}|${String(emp.full_name || '').trim().toLowerCase()}|${String(emp.phone_number || '').trim()}|${String(emp.employee_code || '').trim().toUpperCase()}`;
+    if (seenIdentity.has(idSig)) {
+      needsCloudResync = true;
+      continue;
+    }
+    seenIdentity.add(idSig);
+    deduped.push(emp);
+  }
+
+  // 4c. Auto-heal any remaining duplicate employee_code across DIFFERENT employees
+  const usedCodes = new Set<string>();
+  const healedRecords: any[] = [];
+  // Process oldest first so the original keeps DRV-1001 and newer ones auto-increment to DRV-1002, DRV-1003...
+  const chronological = [...deduped].sort((a, b) => Number(a.id || 0) - Number(b.id || 0));
+  for (const emp of chronological) {
+    const codeUpper = String(emp.employee_code || '').trim().toUpperCase();
+    if (!codeUpper || usedCodes.has(codeUpper)) {
+      const nextCode = computeSequentialEmployeeCode(emp.role || 'Driver', chronological);
+      emp.employee_code = nextCode;
+      usedCodes.add(nextCode.toUpperCase());
+      needsCloudResync = true;
+      healedRecords.push(emp);
+    } else {
+      usedCodes.add(codeUpper);
+    }
+  }
+
+  // Keep newest-first display or original order cleanly
+  merged = deduped;
+
   // 5. IMPORTANT: Save the FULL UNFILTERED list to local cache BEFORE applying view filters!
   setLocalCollection('employees', merged);
+  if (needsCloudResync && merged.length > 0) {
+    syncEmployeesCloudBackup(merged).catch(() => { });
+    healedRecords.forEach((emp) => {
+      syncEmployeeToSupabase(emp).catch(() => { });
+    });
+  }
 
   // 6. Apply requested filters only to the returned view array
   let result = merged;
@@ -1511,7 +1571,14 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     return res as any;
   }
 
-  // 5. EMPLOYEES CRUD
+  // 5. NEXT EMPLOYEE CODE GENERATION (Must precede /employees/:id matcher!)
+  if (path === '/employees/next-code') {
+    const role = (params.get('role') || 'Driver').toLowerCase();
+    const existing = await loadMergedEmployees().catch(async () => (await getReliableCollection<any>('employees')) || BASE_FLEET_EMPLOYEES);
+    return { nextCode: computeSequentialEmployeeCode(role, existing) } as any;
+  }
+
+  // 5B. EMPLOYEES CRUD
   if (path === '/employees' || path.startsWith('/employees/')) {
     const parts = path.split('/').filter(Boolean);
     const isItemRoute = parts.length > 1;
@@ -1528,9 +1595,22 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
       if (method === 'POST') {
         const newId = body.id || Date.now();
+        const existingMerged = await loadMergedEmployees().catch(async () => (await getReliableCollection<any>('employees')) || []);
+        const cleanExisting = existingMerged.filter(x => String(x.id) !== String(newId) && !isDummySeedEmployee(x));
+
+        // Ensure unique sequential employee_code (auto-increment if missing or already used by another employee)
+        const requestedCode = String(body.employee_code || '').trim().toUpperCase();
+        const codeTaken = requestedCode && cleanExisting.some(
+          x => String(x.employee_code || '').trim().toUpperCase() === requestedCode
+        );
+        const finalCode = (!requestedCode || codeTaken)
+          ? computeSequentialEmployeeCode(body.role || 'Driver', cleanExisting)
+          : String(body.employee_code).trim();
+
         const record = unpackEmployeeMeta({
           ...body,
           id: newId,
+          employee_code: finalCode,
           employment_status: body.employment_status || body.status || 'Active',
           status: body.employment_status || body.status || 'Active',
           is_archived: 0,
@@ -1548,13 +1628,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           }
         } catch { }
 
-        const existing = await getReliableCollection<any>('employees');
-        const list = existing.filter(x =>
-          String(x.id) !== String(newId) &&
-          !(record.employee_code && String(x.employee_code || '').trim().toUpperCase() === String(record.employee_code).trim().toUpperCase()) &&
-          !isDummySeedEmployee(x)
-        );
-        list.unshift(record);
+        const list = [record, ...cleanExisting];
         setLocalCollection('employees', list);
         await setIdbCollection('employees', list);
 
@@ -1570,6 +1644,10 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         } catch (syncErr) {
           console.warn('Note: Cloud employee sync note (saved locally):', syncErr);
         }
+
+        // Persist again in case syncEmployeeToSupabase adjusted code on a cloud race
+        setLocalCollection('employees', list);
+        await setIdbCollection('employees', list);
 
         return record as any;
       }
@@ -2697,27 +2775,6 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     return handleFallbackTableCrud('captain_audit_records', 'captain_audit_records', path, method, body, params, {
       idGenerator: () => Date.now()
     }) as any;
-  }
-
-  // 17K. NEXT EMPLOYEE CODE GENERATION FALLBACK
-  if (path === '/employees/next-code') {
-    const role = (params.get('role') || 'Driver').toLowerCase();
-    const existing = await loadMergedEmployees().catch(async () => (await getReliableCollection<any>('employees')) || BASE_FLEET_EMPLOYEES);
-    let prefix = 'DRV';
-    if (role.includes('helper') || role.includes('cleaner')) prefix = 'HLP';
-    else if (role.includes('captain') || role.includes('supervisor')) prefix = 'CPT';
-
-    const regex = new RegExp(`^${prefix}-(\\d+)$`, 'i');
-    let maxNum = 1000;
-    for (const emp of existing) {
-      const code = String(emp.employee_code || '').trim();
-      const match = code.match(regex);
-      if (match) {
-        const num = parseInt(match[1], 10);
-        if (!isNaN(num) && num > maxNum) maxNum = num;
-      }
-    }
-    return { nextCode: `${prefix}-${maxNum + 1}` } as any;
   }
 
   // 17L. DAILY VEHICLE MAINTENANCE FALLBACK
