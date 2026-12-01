@@ -377,6 +377,11 @@ function isDummySeedEmployee(e: any): boolean {
   if (code === 'EMP-DRV-001' && (name.includes('ramesh') || name.includes('kumar'))) return true;
   if (code === 'EMP-CPT-001' && (name.includes('mohammad') || name.includes('rafiq'))) return true;
   if (code === 'EMP-HLP-001' && (name.includes('suresh') || name.includes('reddy'))) return true;
+  // Filter ONLY the 4 original 2026-10-27 legacy test rows by exact ID + 2026-10-27 created_at
+  const createdAt = String(e.created_at || '');
+  if (createdAt.startsWith('2026-10-27') && ['1', '2', '3', '4'].includes(String(e.id))) {
+    return true;
+  }
   return false;
 }
 
@@ -498,6 +503,7 @@ async function syncEmployeeToSupabase(record: any) {
 
   let insertedOk = false;
   let usePlainInsert = false;
+  let resolvedCodeCollision = false;
   for (let attempt = 0; attempt < 15; attempt++) {
     const res = usePlainInsert
       ? await supabase.from('employees').insert([empPayload])
@@ -518,6 +524,31 @@ async function syncEmployeeToSupabase(record: any) {
         if (v === '') empPayload[k] = null;
       }
       continue;
+    }
+    if ((error.code === '23505' || msg.includes('employees_employee_code_key')) && !resolvedCodeCollision && empPayload.employee_code) {
+      resolvedCodeCollision = true;
+      try {
+        const { data: colliding } = await supabase
+          .from('employees')
+          .select('id, created_at, is_archived')
+          .eq('employee_code', empPayload.employee_code)
+          .maybeSingle();
+        if (colliding && (colliding.is_archived === 1 || (String(colliding.created_at || '').startsWith('2026-10-27') && ['1', '2', '3', '4'].includes(String(colliding.id))))) {
+          await supabase
+            .from('employees')
+            .update({ is_archived: 1, employee_code: `LEGACY-${colliding.id}-${empPayload.employee_code}` })
+            .eq('id', colliding.id);
+          continue;
+        } else if (colliding) {
+          const updatePayload = { ...empPayload };
+          delete updatePayload.id;
+          const { error: updErr } = await supabase.from('employees').update(updatePayload).eq('id', colliding.id);
+          if (!updErr) {
+            insertedOk = true;
+            break;
+          }
+        }
+      } catch { }
     }
     // If upsert failed (e.g. RLS allows INSERT to anon but not UPDATE), switch to plain insert
     if (!usePlainInsert) {
@@ -1529,11 +1560,16 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
         // Sync to Supabase employees + driver_details tables AND cloud_sync_employees backup
         try {
-          await syncEmployeeToSupabase(record);
+          await Promise.race([
+            Promise.allSettled([
+              syncEmployeeToSupabase(record),
+              syncEmployeesCloudBackup(list)
+            ]),
+            new Promise((resolve) => setTimeout(resolve, 3000))
+          ]);
         } catch (syncErr) {
-          console.warn('Note: Cloud employee table sync note (saved locally & backup):', syncErr);
+          console.warn('Note: Cloud employee sync note (saved locally):', syncErr);
         }
-        syncEmployeesCloudBackup(list).catch(() => { });
 
         return record as any;
       }
