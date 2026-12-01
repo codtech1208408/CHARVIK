@@ -171,13 +171,14 @@ export const NewTyres: React.FC = () => {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [tyresData, busesData, checkupsData] = await Promise.all([
+      const [tyresData, busesData, checkupsData, tasksData] = await Promise.all([
         api.getNewTyres().catch(() => []),
         api.getBuses().catch(() => []),
-        api.getBusConditions().catch(() => [])
+        api.getBusConditions().catch(() => []),
+        api.getTasks().catch(() => [])
       ]);
 
-      // 1. Gather all buses from API, localStorage, and baseline seed data
+      // 1. Gather all buses from API, localStorage, baseline seed data, checkups, and trip tasks
       const seedBuses = [...BASE_FLEET_BUSES, ...BASE_FLEET_MAINTENANCE_BUSES];
       let storedBuses: any[] = [];
       try {
@@ -185,8 +186,28 @@ export const NewTyres: React.FC = () => {
         if (raw) storedBuses = JSON.parse(raw);
       } catch { }
 
+      const fallbackVehiclesFromCheckups = (Array.isArray(checkupsData) ? checkupsData : [])
+        .map((c: any) => ({
+          id: c.bus_id || c.id,
+          registration_number: c.registration_number || c.bus_number || c.vehicle_number || '',
+          bus_number: c.bus_number || c.registration_number || c.vehicle_number || '',
+          current_odometer_km: c.odometer_km || c.starting_km || 0
+        }));
+      const fallbackVehiclesFromTasks = (Array.isArray(tasksData) ? tasksData : [])
+        .map((t: any) => ({
+          id: t.bus_id || t.id,
+          registration_number: t.vehicle_number || t.registration_number || '',
+          bus_number: t.vehicle_number || t.bus_number || ''
+        }));
+
       const busMap = new Map<string, any>();
-      [...seedBuses, ...(Array.isArray(storedBuses) ? storedBuses : []), ...(Array.isArray(busesData) ? busesData : [])].forEach((b: any) => {
+      [
+        ...seedBuses,
+        ...(Array.isArray(storedBuses) ? storedBuses : []),
+        ...(Array.isArray(busesData) ? busesData : []),
+        ...fallbackVehiclesFromCheckups,
+        ...fallbackVehiclesFromTasks
+      ].forEach((b: any) => {
         if (!b) return;
         const rawReg = (b.registration_number || b.bus_number || '').split('(')[0].trim();
         const normKey = normalizeVeh(rawReg);

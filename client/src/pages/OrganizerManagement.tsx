@@ -270,6 +270,7 @@ export const OrganizerManagement: React.FC = () => {
     try {
       localStorage.setItem('charvik_organizer_payments_data', JSON.stringify(updated));
     } catch { }
+    api.deleteOrganizerPayment(payId).catch(() => { });
     success('Payment record removed.');
   };
 

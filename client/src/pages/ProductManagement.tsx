@@ -209,12 +209,33 @@ export const ProductManagement: React.FC = () => {
   useEffect(() => {
     const loadAllData = async () => {
       try {
-        const [bData, pData, uData] = await Promise.all([
+        const [bData, pData, uData, condData, tData] = await Promise.all([
           api.getBuses().catch(() => []),
           api.getProducts().catch(() => []),
-          api.getProductUsageRecords().catch(() => [])
+          api.getProductUsageRecords().catch(() => []),
+          api.getBusConditions().catch(() => []),
+          api.getTasks().catch(() => [])
         ]);
-        if (Array.isArray(bData)) setBuses(bData);
+        const mergedVehicles: any[] = [...(Array.isArray(bData) ? bData : [])];
+        const addVeh = (v: any, regRaw: string) => {
+          const clean = (regRaw || '').split('(')[0].trim().toUpperCase();
+          if (!clean || clean === '-' || clean === '—') return;
+          if (!mergedVehicles.some((m) => String(m.registration_number || m.bus_number || '').trim().toUpperCase() === clean)) {
+            mergedVehicles.push({
+              id: v?.bus_id || v?.id || clean,
+              registration_number: clean,
+              bus_number: clean,
+              current_odometer_km: v?.odometer_km || v?.starting_km || 0
+            });
+          }
+        };
+        if (Array.isArray(condData)) {
+          condData.forEach((c: any) => addVeh(c, c?.registration_number || c?.bus_number || c?.vehicle_number || ''));
+        }
+        if (Array.isArray(tData)) {
+          tData.forEach((t: any) => addVeh(t, t?.vehicle_number || t?.registration_number || ''));
+        }
+        setBuses(mergedVehicles);
         if (Array.isArray(pData) && pData.length > 0) setProducts(pData);
         if (Array.isArray(uData) && uData.length > 0) setUsageHistory(uData);
       } catch (err) {

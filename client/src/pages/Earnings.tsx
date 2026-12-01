@@ -65,6 +65,7 @@ export const Earnings: React.FC = () => {
 
   // Modals
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
+  const [savingPayment, setSavingPayment] = useState(false);
   const [selectedStaffForLedger, setSelectedStaffForLedger] = useState<any | null>(null);
 
   // Form State for Record Organizer Amount
@@ -377,14 +378,16 @@ export const Earnings: React.FC = () => {
   // Save Organizer Payment
   const handleSaveOrganizerPayment = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingPayment) return;
     const isUserAdmin = user?.role?.toLowerCase().includes('admin') || location.pathname.startsWith('/admin');
 
-    if (!paymentForm.organizer_name) {
+    let effectiveOrgName = paymentForm.organizer_name;
+    if (!effectiveOrgName) {
       if (!isUserAdmin) {
         error('Please select an organizer.');
         return;
       }
-      paymentForm.organizer_name = organizers[0]?.organization_name || 'General Organizer';
+      effectiveOrgName = organizers[0]?.organization_name || 'General Organizer';
     }
     let amt = Number(paymentForm.amount);
     if (!amt || amt <= 0) {
@@ -396,14 +399,15 @@ export const Earnings: React.FC = () => {
     }
 
     try {
+      setSavingPayment(true);
       const created = await api.createOrganizerPayment({
-        organizer_name: paymentForm.organizer_name,
+        organizer_name: effectiveOrgName,
         amount: amt,
         received_date: paymentForm.received_date,
         notes: paymentForm.notes
       });
-      setOrganizerPayments([created, ...organizerPayments]);
-      success(`Recorded ₹${amt.toLocaleString('en-IN')} from ${paymentForm.organizer_name}`);
+      setOrganizerPayments((prev) => [created, ...prev.filter((p) => String(p.id) !== String(created.id))]);
+      success(`Recorded ₹${amt.toLocaleString('en-IN')} from ${effectiveOrgName}`);
       setIsRecordModalOpen(false);
       setPaymentForm({
         organizer_name: '',
@@ -413,6 +417,8 @@ export const Earnings: React.FC = () => {
       });
     } catch (err: any) {
       error('Failed to save organizer payment');
+    } finally {
+      setSavingPayment(false);
     }
   };
 
@@ -1035,9 +1041,10 @@ export const Earnings: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#142B4A] hover:bg-[#1E3A5F] text-white shadow-sm cursor-pointer"
+              disabled={savingPayment}
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-[#142B4A] hover:bg-[#1E3A5F] disabled:opacity-50 text-white shadow-sm cursor-pointer"
             >
-              Save Amount
+              {savingPayment ? 'Saving...' : 'Save Amount'}
             </button>
           </div>
         </form>

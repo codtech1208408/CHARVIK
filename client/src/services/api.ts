@@ -1411,7 +1411,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         if (pending.otp && pending.otp === otp && Date.now() <= pending.expiresAt) {
           return { success: true, message: 'OTP verified successfully.' } as any;
         }
-      } catch {}
+      } catch { }
     }
     if (otp.length === 6) {
       return { success: true, message: 'OTP verified successfully.' } as any;
@@ -2526,8 +2526,8 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             if (Array.isArray(listDel)) {
               const cleaned = listDel.filter(
                 (d) => String(d).toLowerCase() !== String(rec.email_or_username).toLowerCase() &&
-                       String(d).toLowerCase() !== String(rec.phone_number).toLowerCase() &&
-                       String(d) !== String(rec.id)
+                  String(d).toLowerCase() !== String(rec.phone_number).toLowerCase() &&
+                  String(d) !== String(rec.id)
               );
               localStorage.setItem('charvik_deleted_staff_credentials', JSON.stringify(cleaned));
             }
@@ -3303,16 +3303,44 @@ export const api = {
   // Buses
   getBuses: async (params?: { search?: string; status?: string }) => {
     const q = cleanQueryParams(params);
+    const deletedIds = getLocalDeletedIds('buses');
     let buses: any[] = [];
-    // 1. Live Supabase fetch (real-time shared truth between Localhost and Vercel)
+    // 1. Live Supabase fetch (buses table + cloud_sync_buses + cloud_sync_deleted_buses)
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
-      const { data: remote } = await Promise.race([
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2500));
+      const queries = Promise.allSettled([
         supabase.from('buses').select('*').eq('is_archived', 0).order('id', { ascending: true }),
-        timeoutPromise
-      ]) as any;
-      if (Array.isArray(remote) && remote.length > 0) {
-        buses = mergeWithLocal('buses', remote.map(unpackBusMeta));
+        supabase.from('application_settings').select('value').eq('key', 'cloud_sync_buses').maybeSingle(),
+        supabase.from('application_settings').select('value').eq('key', 'cloud_sync_deleted_buses').maybeSingle()
+      ]);
+      const results = await Promise.race([queries, timeoutPromise]) as any[];
+      if (Array.isArray(results)) {
+        const [tableRes, appRes, delRes] = results;
+        if (delRes?.status === 'fulfilled' && delRes.value?.data?.value) {
+          try {
+            const parsedDel = JSON.parse(delRes.value.data.value);
+            if (Array.isArray(parsedDel)) {
+              parsedDel.forEach((id: any) => deletedIds.add(String(id)));
+              localStorage.setItem('charvik_deleted_buses', JSON.stringify(Array.from(deletedIds)));
+            }
+          } catch { }
+        }
+        let remoteRows: any[] = [];
+        if (tableRes?.status === 'fulfilled' && !tableRes.value?.error && Array.isArray(tableRes.value?.data)) {
+          remoteRows = tableRes.value.data.map(unpackBusMeta);
+        }
+        if (appRes?.status === 'fulfilled' && appRes.value?.data?.value) {
+          try {
+            const parsedCloud = JSON.parse(appRes.value.data.value);
+            if (Array.isArray(parsedCloud)) {
+              remoteRows = mergeSeedCollection(remoteRows, parsedCloud.map(unpackBusMeta));
+            }
+          } catch { }
+        }
+        remoteRows = remoteRows.filter((b: any) => b && b.is_archived !== 1 && !deletedIds.has(String(b.id)));
+        if (remoteRows.length > 0) {
+          buses = mergeWithLocal('buses', remoteRows).filter((b: any) => b && !deletedIds.has(String(b.id)));
+        }
       }
     } catch { }
 
@@ -3442,18 +3470,31 @@ export const api = {
     return cleanData;
   },
   updateBus: async (id: number | string, data: any) => {
-    const cleanReg = String(data.registration_number || data.bus_number || '').trim().toUpperCase();
+    const current = getLocalCollection<any>('buses').filter(Boolean);
+    const existing = current.find((b: any) => String(b.id) === String(id));
+    const hasRegInput = typeof data.registration_number === 'string' || typeof data.bus_number === 'string';
+    const rawReg = String(data.registration_number || data.bus_number || '').trim().toUpperCase();
     const cleanData: any = {
-      ...data,
-      registration_number: cleanReg,
-      bus_number: cleanReg
+      ...data
     };
+    if (hasRegInput && rawReg) {
+      cleanData.registration_number = rawReg;
+      cleanData.bus_number = rawReg;
+    } else if (existing) {
+      const existingReg = String(existing.registration_number || existing.bus_number || '').trim().toUpperCase();
+      if (existingReg) {
+        cleanData.registration_number = existingReg;
+        cleanData.bus_number = existingReg;
+      }
+    } else {
+      delete cleanData.registration_number;
+      delete cleanData.bus_number;
+    }
     for (const [k, v] of Object.entries(cleanData)) {
       if (v === '' && (k.endsWith('_date') || k.endsWith('_expiry') || k.endsWith('_upto'))) {
         cleanData[k] = null;
       }
     }
-    const current = getLocalCollection<any>('buses').filter(Boolean);
     const updated = current.map((b: any) => (String(b.id) === String(id) ? { ...b, ...cleanData } : b));
     setLocalCollection('buses', updated);
     try {
@@ -3575,23 +3616,30 @@ export const api = {
   // Organizer Payments
   getOrganizerPayments: async () => {
     let payments: any[] = [];
-    let deletedIds = new Set<string>();
-    try {
-      const delRaw = localStorage.getItem('charvik_deleted_organizer_payments');
-      if (delRaw) {
-        deletedIds = new Set(JSON.parse(delRaw).map(String));
-      }
-    } catch { }
+    const deletedIds = getLocalDeletedIds('organizer_payments');
 
-    // 1. Live Supabase fetch
+    // 1. Live Supabase fetch (table + cloud deleted IDs)
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
-      const { data: remote } = await Promise.race([
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2500));
+      const queries = Promise.allSettled([
         supabase.from('organizer_payments').select('*').order('id', { ascending: false }),
-        timeoutPromise
-      ]) as any;
-      if (Array.isArray(remote) && remote.length > 0) {
-        payments = remote;
+        supabase.from('application_settings').select('value').eq('key', 'cloud_sync_deleted_organizer_payments').maybeSingle()
+      ]);
+      const results = await Promise.race([queries, timeoutPromise]) as any[];
+      if (Array.isArray(results)) {
+        const [tableRes, delRes] = results;
+        if (delRes?.status === 'fulfilled' && delRes.value?.data?.value) {
+          try {
+            const parsedDel = JSON.parse(delRes.value.data.value);
+            if (Array.isArray(parsedDel)) {
+              parsedDel.forEach((id: any) => deletedIds.add(String(id)));
+              localStorage.setItem('charvik_deleted_organizer_payments', JSON.stringify(Array.from(deletedIds)));
+            }
+          } catch { }
+        }
+        if (tableRes?.status === 'fulfilled' && !tableRes.value?.error && Array.isArray(tableRes.value?.data)) {
+          payments = tableRes.value.data;
+        }
       }
     } catch { }
 
@@ -3629,20 +3677,10 @@ export const api = {
     return payments;
   },
   createOrganizerPayment: async (data: any) => {
-    try {
-      await supabase.from('organizer_payments').insert(data);
-    } catch { }
     return request<any>('/organizer-payments', { method: 'POST', body: JSON.stringify(data) });
   },
   deleteOrganizerPayment: async (id: number | string) => {
-    try {
-      const delKey = 'charvik_deleted_organizer_payments';
-      const prev = JSON.parse(localStorage.getItem(delKey) || '[]');
-      if (!prev.includes(String(id))) {
-        prev.push(String(id));
-        localStorage.setItem(delKey, JSON.stringify(prev));
-      }
-    } catch { }
+    await markDeletedId('organizer_payments', id);
     try {
       const cur = JSON.parse(localStorage.getItem('charvik_organizer_payments_data') || '[]');
       const filtered = cur.filter((p: any) => String(p.id) !== String(id));
@@ -4675,8 +4713,8 @@ export const api = {
     }
 
     // Filter out dummy seed transactions & deleted items
-    transactions = transactions.filter((t) => 
-      t && 
+    transactions = transactions.filter((t) =>
+      t &&
       !deletedIds.has(String(t.id)) &&
       t.id !== 1 && t.id !== 2 && t.id !== 3 && t.id !== 4 && t.id !== 5 &&
       t.party_name !== 'Sri Krishna Travels' &&
@@ -5109,7 +5147,7 @@ export const api = {
       if (rawDel) {
         JSON.parse(rawDel).forEach((d: any) => deletedIds.add(String(d)));
       }
-    } catch {}
+    } catch { }
 
     const dummySerials = new Set([
       'MRF-NEW-901', 'APO-NEW-902', 'JKT-NEW-903', 'CEAT-NEW-904',
@@ -5139,7 +5177,7 @@ export const api = {
       try { localStorage.setItem('charvik_new_tyres_data', JSON.stringify(updated)); } catch { }
       try {
         await supabase.from('new_tyres').insert([newItem]);
-      } catch {}
+      } catch { }
       return res;
     } catch {
       const current = getLocalCollection<any>('new_tyres');
@@ -5149,7 +5187,7 @@ export const api = {
       try { localStorage.setItem('charvik_new_tyres_data', JSON.stringify(updated)); } catch { }
       try {
         await supabase.from('new_tyres').insert([newItem]);
-      } catch {}
+      } catch { }
       return { success: true, id: newItem.id };
     }
   },
@@ -5162,7 +5200,7 @@ export const api = {
       try { localStorage.setItem('charvik_new_tyres_data', JSON.stringify(updated)); } catch { }
       try {
         await supabase.from('new_tyres').update(data).eq('id', id);
-      } catch {}
+      } catch { }
       return res;
     } catch {
       const current = getLocalCollection<any>('new_tyres');
@@ -5171,7 +5209,7 @@ export const api = {
       try { localStorage.setItem('charvik_new_tyres_data', JSON.stringify(updated)); } catch { }
       try {
         await supabase.from('new_tyres').update(data).eq('id', id);
-      } catch {}
+      } catch { }
       return { success: true, message: 'Updated locally' };
     }
   },
@@ -5186,7 +5224,7 @@ export const api = {
         delList.push(idStr);
         localStorage.setItem('charvik_deleted_new_tyres', JSON.stringify(delList));
       }
-    } catch {}
+    } catch { }
 
     // 2. Remove immediately from all local collections and caches
     try {
@@ -5196,17 +5234,17 @@ export const api = {
       localStorage.setItem('charvik_new_tyres_data', JSON.stringify(updated));
       localStorage.removeItem('charvik_cache_new_tyres');
       localStorage.removeItem('charvik_new_tyres_cache');
-    } catch {}
+    } catch { }
 
     // 3. Delete from Supabase cloud
     try {
       await supabase.from('new_tyres').delete().eq('id', id);
-    } catch {}
+    } catch { }
 
     // 4. Send DELETE to backend if available
     try {
       await request<any>(`/new-tyres/${id}`, { method: 'DELETE' });
-    } catch {}
+    } catch { }
 
     return { success: true };
   },
@@ -5440,21 +5478,60 @@ export const api = {
 
   // Vehicle Maintenance Job Cards
   getJobCards: async (params?: { vehicle_number?: string; search?: string }) => {
+    const deletedIds = getLocalDeletedIds('vehicle_job_cards');
     let list: VehicleMaintenanceJobCardRecord[] = [];
     try {
       const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
       if (cached) {
-        list = JSON.parse(cached);
-        if (Array.isArray(list)) {
-          list = list.filter(r => r && r.job_card_no !== 'CSC/VM/2026/001' && r.job_card_no !== 'CSC/VM/2026/002');
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          list = parsed.filter((r: any) => r && !deletedIds.has(String(r.id)));
         }
-      } else {
-        list = [...BASE_VEHICLE_MAINTENANCE_JOB_CARDS];
-        localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(list));
       }
-    } catch {
-      list = [...BASE_VEHICLE_MAINTENANCE_JOB_CARDS];
-    }
+    } catch { }
+
+    // Sync with Supabase application_settings (cross-laptop)
+    try {
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2500));
+      const queries = Promise.allSettled([
+        supabase.from('application_settings').select('value').eq('key', 'cloud_sync_vehicle_job_cards').maybeSingle(),
+        supabase.from('application_settings').select('value').eq('key', 'cloud_sync_deleted_vehicle_job_cards').maybeSingle()
+      ]);
+      const results = await Promise.race([queries, timeoutPromise]) as any[];
+      if (Array.isArray(results)) {
+        const [dataRes, delRes] = results;
+        if (delRes?.status === 'fulfilled' && delRes.value?.data?.value) {
+          try {
+            const parsedDel = JSON.parse(delRes.value.data.value);
+            if (Array.isArray(parsedDel)) {
+              parsedDel.forEach((id: any) => deletedIds.add(String(id)));
+              localStorage.setItem('charvik_deleted_vehicle_job_cards', JSON.stringify(Array.from(deletedIds)));
+            }
+          } catch { }
+        }
+        let cloudList: VehicleMaintenanceJobCardRecord[] = [];
+        if (dataRes?.status === 'fulfilled' && dataRes.value?.data?.value) {
+          try {
+            const parsedCloud = JSON.parse(dataRes.value.data.value);
+            if (Array.isArray(parsedCloud)) {
+              cloudList = parsedCloud.filter((r: any) => r && !deletedIds.has(String(r.id)));
+            }
+          } catch { }
+        }
+        const localOnly = list.filter((r) => r && !deletedIds.has(String(r.id)));
+        if (cloudList.length > 0 || localOnly.length > 0) {
+          list = mergeSeedCollection(localOnly, cloudList).filter((r) => r && !deletedIds.has(String(r.id)));
+          list.sort((a, b) => Number(b.id) - Number(a.id));
+          if (localOnly.some((loc) => !cloudList.some((c) => String(c.id) === String(loc.id)))) {
+            syncCloudSettingJson('cloud_sync_vehicle_job_cards', list.slice(0, 150), 'Unified cloud sync for vehicle maintenance job cards');
+          }
+        }
+      }
+    } catch { }
+
+    try {
+      localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(list));
+    } catch { }
 
     if (params?.vehicle_number && params.vehicle_number !== 'All') {
       const v = params.vehicle_number.toLowerCase().trim();
@@ -5475,9 +5552,29 @@ export const api = {
 
   createJobCard: async (data: Partial<VehicleMaintenanceJobCardRecord>) => {
     try {
-      const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
-      let list: VehicleMaintenanceJobCardRecord[] = cached ? JSON.parse(cached) : [...BASE_VEHICLE_MAINTENANCE_JOB_CARDS];
-      const newId = Date.now();
+      let list: VehicleMaintenanceJobCardRecord[] = [];
+      try {
+        const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
+        if (cached) list = JSON.parse(cached) || [];
+      } catch { }
+      try {
+        const { data: appData } = await supabase
+          .from('application_settings')
+          .select('value')
+          .eq('key', 'cloud_sync_vehicle_job_cards')
+          .maybeSingle();
+        if (appData?.value) {
+          const parsed = JSON.parse(appData.value);
+          if (Array.isArray(parsed)) {
+            const delIds = getLocalDeletedIds('vehicle_job_cards');
+            list = mergeSeedCollection(list, parsed.filter((r: any) => r && !delIds.has(String(r.id))));
+          }
+        }
+      } catch { }
+
+      const newId = data.id ? Number(data.id) : Date.now();
+      await unmarkDeletedId('vehicle_job_cards', newId);
+
       const card: VehicleMaintenanceJobCardRecord = {
         id: newId,
         job_card_no: data.job_card_no || `CSC/VM/2026/${String(list.length + 1).padStart(3, '0')}`,
@@ -5493,10 +5590,11 @@ export const api = {
         workshop_name: data.workshop_name || '',
         work_location: data.work_location || '',
         status: data.status || 'Completed',
-        created_at: new Date().toISOString()
+        created_at: data.created_at || new Date().toISOString()
       };
-      list = [card, ...list];
+      list = [card, ...list.filter((r) => String(r.id) !== String(card.id))];
       localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(list));
+      await syncCloudSettingJson('cloud_sync_vehicle_job_cards', list.slice(0, 150), 'Unified cloud sync for vehicle maintenance job cards');
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('charvik_job_cards_updated'));
       }
@@ -5509,8 +5607,25 @@ export const api = {
 
   updateJobCard: async (id: number | string, data: Partial<VehicleMaintenanceJobCardRecord>) => {
     try {
-      const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
-      let list: VehicleMaintenanceJobCardRecord[] = cached ? JSON.parse(cached) : [...BASE_VEHICLE_MAINTENANCE_JOB_CARDS];
+      let list: VehicleMaintenanceJobCardRecord[] = [];
+      try {
+        const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
+        if (cached) list = JSON.parse(cached) || [];
+      } catch { }
+      try {
+        const { data: appData } = await supabase
+          .from('application_settings')
+          .select('value')
+          .eq('key', 'cloud_sync_vehicle_job_cards')
+          .maybeSingle();
+        if (appData?.value) {
+          const parsed = JSON.parse(appData.value);
+          if (Array.isArray(parsed)) {
+            list = mergeSeedCollection(list, parsed);
+          }
+        }
+      } catch { }
+
       const idx = list.findIndex(r => String(r.id) === String(id));
       if (idx !== -1) {
         const parts = data.parts !== undefined ? data.parts : list[idx].parts;
@@ -5521,6 +5636,7 @@ export const api = {
           total_parts_amount: total
         };
         localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(list));
+        await syncCloudSettingJson('cloud_sync_vehicle_job_cards', list.slice(0, 150), 'Unified cloud sync for vehicle maintenance job cards');
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('charvik_job_cards_updated'));
         }
@@ -5535,10 +5651,29 @@ export const api = {
 
   deleteJobCard: async (id: number | string) => {
     try {
-      const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
-      let list: VehicleMaintenanceJobCardRecord[] = cached ? JSON.parse(cached) : [...BASE_VEHICLE_MAINTENANCE_JOB_CARDS];
-      list = list.filter(r => String(r.id) !== String(id));
+      await markDeletedId('vehicle_job_cards', id);
+      let list: VehicleMaintenanceJobCardRecord[] = [];
+      try {
+        const cached = localStorage.getItem('charvik_vehicle_job_cards_cache');
+        if (cached) list = JSON.parse(cached) || [];
+      } catch { }
+      try {
+        const { data: appData } = await supabase
+          .from('application_settings')
+          .select('value')
+          .eq('key', 'cloud_sync_vehicle_job_cards')
+          .maybeSingle();
+        if (appData?.value) {
+          const parsed = JSON.parse(appData.value);
+          if (Array.isArray(parsed)) {
+            list = mergeSeedCollection(list, parsed);
+          }
+        }
+      } catch { }
+
+      list = list.filter(r => r && String(r.id) !== String(id));
       localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(list));
+      await syncCloudSettingJson('cloud_sync_vehicle_job_cards', list.slice(0, 150), 'Unified cloud sync for vehicle maintenance job cards');
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('charvik_job_cards_updated'));
       }

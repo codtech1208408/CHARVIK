@@ -291,16 +291,6 @@ export function App() {
         }
       }
 
-      // 10. Purge dummy vehicle maintenance job cards
-      const jc = localStorage.getItem('charvik_vehicle_job_cards_cache');
-      if (jc) {
-        const parsed = JSON.parse(jc);
-        if (Array.isArray(parsed)) {
-          const cleaned = parsed.filter((r: any) => r && r.job_card_no !== 'CSC/VM/2026/001' && r.job_card_no !== 'CSC/VM/2026/002');
-          localStorage.setItem('charvik_vehicle_job_cards_cache', JSON.stringify(cleaned));
-        }
-      }
-
       // 11. Purge dummy website inquiries
       const inq = localStorage.getItem('charvik_website_inquiries_v1');
       if (inq) {

@@ -136,7 +136,7 @@ export const VyshnaviTravels: React.FC = () => {
   useEffect(() => {
     if (tabParam === 'transactions' || tabParam === 'ledger' || tabParam === 'income-expense') {
       setActiveTab('transactions');
-    } else if (tabParam === 'records') {
+    } else {
       setActiveTab('records');
     }
   }, [tabParam]);

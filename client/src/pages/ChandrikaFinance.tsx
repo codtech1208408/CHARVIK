@@ -1,5 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { supabase } from '../services/supabase';
 import {
   Calendar,
@@ -326,7 +326,14 @@ export function reconcileCustomerTransactions(custs: FinanceCustomer[], currentT
 
 export const ChandrikaFinance: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { success, error: toastError } = useToast();
+  const portalPrefix = location.pathname.startsWith('/captain')
+    ? '/captain'
+    : (location.pathname.startsWith('/operator') || location.pathname.startsWith('/supporter'))
+      ? '/operator'
+      : '/admin';
+  const hasLoadedCloudRef = useRef(false);
 
   // Customers State (Cleaned of all dummy data; persists real user-added borrowers)
   const SEED_CUSTOMERS: FinanceCustomer[] = [];
@@ -379,19 +386,65 @@ export const ChandrikaFinance: React.FC = () => {
     return reconcileCustomerTransactions(customers, list);
   });
 
+  // Load latest cloud data on mount & merge with localStorage
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [custRes, txRes] = await Promise.all([
+          supabase.from('application_settings').select('value').eq('key', 'cloud_sync_chandrika_finance_customers').maybeSingle(),
+          supabase.from('application_settings').select('value').eq('key', 'cloud_sync_chandrika_finance_transactions').maybeSingle()
+        ]);
+        if (!active) return;
+        let mergedCusts = customers;
+        if (custRes?.data?.value) {
+          try {
+            const parsedC = JSON.parse(custRes.data.value);
+            if (Array.isArray(parsedC) && parsedC.length > 0) {
+              const map = new Map<string, FinanceCustomer>();
+              [...parsedC, ...customers].forEach((c) => {
+                if (c) map.set(String(c.id || c.customerCode || c.name), c);
+              });
+              mergedCusts = Array.from(map.values());
+              setCustomers(mergedCusts);
+            }
+          } catch { }
+        }
+        if (txRes?.data?.value) {
+          try {
+            const parsedT = JSON.parse(txRes.data.value);
+            if (Array.isArray(parsedT) && parsedT.length > 0) {
+              const map = new Map<string, FinanceTransaction>();
+              [...parsedT, ...transactions].forEach((t) => {
+                if (t) map.set(String(t.id), t);
+              });
+              setTransactions(reconcileCustomerTransactions(mergedCusts, Array.from(map.values())));
+            }
+          } catch { }
+        }
+      } catch { } finally {
+        hasLoadedCloudRef.current = true;
+      }
+    })();
+    return () => { active = false; };
+  }, []);
+
   // Persist transactions to localStorage & cloud backup
   useEffect(() => {
     try {
       localStorage.setItem('charvik_chandrika_finance_transactions', JSON.stringify(transactions));
     } catch { }
-    try {
-      supabase.from('application_settings').upsert({
-        key: 'cloud_sync_chandrika_finance_transactions',
-        value: JSON.stringify(transactions.slice(0, 300)),
-        description: 'Cloud backup for chandrika_finance_transactions',
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'key' }).then(() => {}).catch(() => {});
-    } catch { }
+    if (!hasLoadedCloudRef.current && transactions.length === 0) return;
+    (async () => {
+      try {
+        await supabase.from('application_settings').upsert({
+          key: 'cloud_sync_chandrika_finance_transactions',
+          value: JSON.stringify(transactions.slice(0, 300)),
+          description: 'Cloud backup for chandrika_finance_transactions',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+      } catch { }
+    })();
   }, [transactions]);
 
   // Persist customers to localStorage & cloud backup
@@ -399,14 +452,17 @@ export const ChandrikaFinance: React.FC = () => {
     try {
       localStorage.setItem('charvik_chandrika_finance_customers', JSON.stringify(customers));
     } catch { }
-    try {
-      supabase.from('application_settings').upsert({
-        key: 'cloud_sync_chandrika_finance_customers',
-        value: JSON.stringify(customers),
-        description: 'Cloud backup for chandrika_finance_customers',
-        updated_at: new Date().toISOString()
-      }, { onConflict: 'key' }).then(() => {}).catch(() => {});
-    } catch { }
+    if (!hasLoadedCloudRef.current && customers.length === 0) return;
+    (async () => {
+      try {
+        await supabase.from('application_settings').upsert({
+          key: 'cloud_sync_chandrika_finance_customers',
+          value: JSON.stringify(customers),
+          description: 'Cloud backup for chandrika_finance_customers',
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'key' });
+      } catch { }
+    })();
   }, [customers]);
 
   const customerCount = customers.length;
@@ -419,14 +475,14 @@ export const ChandrikaFinance: React.FC = () => {
   const totalPrincipalReceived = useMemo(() => {
     return customers.reduce((sum, c) => {
       const f = computeCustomerFinancials(c, transactions);
-      return sum + (f.principalPaid || 0);
+      return sum + (f.totalPrincipalPaid || 0);
     }, 0);
   }, [customers, transactions]);
 
   const totalInterestReceived = useMemo(() => {
     return customers.reduce((sum, c) => {
       const f = computeCustomerFinancials(c, transactions);
-      return sum + (f.interestPaid || 0);
+      return sum + (f.totalInterestPaid || 0);
     }, 0);
   }, [customers, transactions]);
 
@@ -438,8 +494,11 @@ export const ChandrikaFinance: React.FC = () => {
   }, [customers, transactions]);
 
   const totalInvestment = useMemo(() => {
-    return totalLoanGiven;
-  }, [totalLoanGiven]);
+    const invested = transactions
+      .filter((t) => t.type === 'Investment Added')
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    return totalLoanGiven + invested;
+  }, [totalLoanGiven, transactions]);
 
   const todayStr = useMemo(() => {
     const today = new Date();
@@ -560,11 +619,10 @@ export const ChandrikaFinance: React.FC = () => {
       toastError('Please enter a valid investment amount.');
       return;
     }
-    setTotalInvestment((prev) => prev + amt);
     setTransactions((prev) => [
       {
         id: Date.now(),
-        date: '14 Nov 2026',
+        date: formatDisplayDate(new Date().toISOString().split('T')[0]),
         customerName: investmentForm.investor || 'Partner Investment',
         type: 'Investment Added',
         amount: amt,
@@ -972,11 +1030,9 @@ export const ChandrikaFinance: React.FC = () => {
         },
         ...prev
       ]);
-      setTotalLoanGiven((prev) => prev + initialLoanAmt);
     }
 
     setCustomers((prev) => [newCustomer, ...prev]);
-    setCustomerCount((prev) => prev + 1);
 
     success(`Customer ${newCustomer.name} (${newCustomer.customerCode}) registered successfully!`);
     setIsCustomerModalOpen(false);
@@ -997,7 +1053,6 @@ export const ChandrikaFinance: React.FC = () => {
       return;
     }
     const rateVal = parseFloat(loanForm.interestRate) || 2.0;
-    setTotalLoanGiven((prev) => prev + amt);
     const displayDate = formatDisplayDate(loanForm.paymentDate);
 
     setTransactions((prev) => [
@@ -1025,7 +1080,7 @@ export const ChandrikaFinance: React.FC = () => {
             ...c,
             loanAmount: (c.loanAmount || 0) + amt,
             interestRate: rateVal,
-            repaymentFrequency: loanForm.repaymentFrequency || c.repaymentFrequency || 'Monthly',
+            repaymentFrequency: (loanForm.repaymentFrequency || c.repaymentFrequency || 'Monthly') as 'Monthly' | 'Weekly' | 'Daily',
             loanTermMonths: parseInt(loanForm.loanTermMonths) || c.loanTermMonths || 12,
             startDate: loanForm.paymentDate || c.startDate,
             disbursementMode: loanForm.mode,
@@ -1057,15 +1112,6 @@ export const ChandrikaFinance: React.FC = () => {
     }
 
     const isInterest = collectionForm.type === 'Collection (Interest)' || collectionForm.type === 'Month of Interest';
-
-    if (!isInterest) {
-      setTotalPrincipalReceived((prev) => prev + amt);
-    } else {
-      setTotalInterestReceived((prev) => prev + amt);
-      setThisMonthInterest((prev) => prev + amt);
-    }
-    setTodayCollection((prev) => prev + amt);
-    setThisMonthCollection((prev) => prev + amt);
 
     const displayDate = formatDisplayDate(collectionForm.paymentDate);
     const monthNote = isInterest ? `Month of Interest: ${collectionForm.monthOfInterest}` : '';
@@ -1179,6 +1225,11 @@ export const ChandrikaFinance: React.FC = () => {
   };
 
   useEffect(() => {
+    setIsInvestmentModalOpen(false);
+    setIsCustomersDirectoryOpen(false);
+    setIsLoanModalOpen(false);
+    setIsCollectionModalOpen(false);
+    setIsViewAllModalOpen(false);
     if (!activeTabParam) return;
     if (activeTabParam === 'investment') {
       setIsInvestmentModalOpen(true);
@@ -1278,7 +1329,7 @@ export const ChandrikaFinance: React.FC = () => {
       });
       success('Finance report exported to Excel successfully!');
     } catch (err: any) {
-      error(`Export failed: ${err.message || 'Unknown error'}`);
+      toastError(`Export failed: ${err.message || 'Unknown error'}`);
     }
   };
 
@@ -1455,7 +1506,7 @@ export const ChandrikaFinance: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto shrink-0">
           <button
-            onClick={() => navigate('/admin/letter-pad?company=chandrika')}
+            onClick={() => navigate(`${portalPrefix}/letter-pad?company=chandrika`)}
             className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-slate-950 border border-amber-400 rounded-xl text-xs font-black transition-all cursor-pointer shadow-2xs hover:shadow-xs"
             title="Open Official Letter Pad for Chandrika Finance"
           >
@@ -3656,7 +3707,6 @@ export const ChandrikaFinance: React.FC = () => {
                                 onClick={() => {
                                   if (confirm(`Are you sure you want to remove customer ${c.name}?`)) {
                                     setCustomers((prev) => prev.filter((item) => item.id !== c.id));
-                                    setCustomerCount((prev) => Math.max(0, prev - 1));
                                     success(`Customer ${c.name} removed`);
                                   }
                                 }}

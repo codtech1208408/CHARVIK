@@ -58,6 +58,7 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [savingCard, setSavingCard] = useState(false);
   const [companyDetails, setCompanyDetails] = useState<CharvikCompanyDetails>(getSavedCharvikCompanyDetails());
 
   const [editingCard, setEditingCard] = useState<VehicleMaintenanceJobCardRecord | null>(null);
@@ -85,13 +86,30 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [cardsData, busesData, organizersData] = await Promise.all([
+      const [cardsData, busesData, organizersData, condData, tasksData] = await Promise.all([
         api.getJobCards(),
         api.getBuses(),
-        api.getOrganizers()
+        api.getOrganizers(),
+        api.getBusConditions().catch(() => []),
+        api.getTasks().catch(() => [])
       ]);
+      const mergedBuses: any[] = [...(Array.isArray(busesData) ? busesData : [])];
+      const addVeh = (v: any, regRaw: string) => {
+        const clean = (regRaw || '').split('(')[0].trim().toUpperCase();
+        if (!clean || clean === '-' || clean === '—') return;
+        if (!mergedBuses.some((m) => String(m.registration_number || m.bus_number || '').trim().toUpperCase() === clean)) {
+          mergedBuses.push({
+            id: v?.bus_id || v?.id || clean,
+            registration_number: clean,
+            bus_number: clean
+          });
+        }
+      };
+      if (Array.isArray(condData)) condData.forEach((c: any) => addVeh(c, c?.registration_number || c?.bus_number || c?.vehicle_number || ''));
+      if (Array.isArray(tasksData)) tasksData.forEach((t: any) => addVeh(t, t?.vehicle_number || t?.registration_number || ''));
+
       setCards(cardsData || []);
-      setBuses(busesData || []);
+      setBuses(mergedBuses);
       setOperators(organizersData || []);
     } catch (err) {
       console.error('Failed to load job cards data', err);
@@ -157,7 +175,11 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
   // Open Create Modal
   const handleOpenCreateModal = () => {
     setEditingCard(null);
-    const nextNum = `CSC/VM/2026/${String(cards.length + 1).padStart(3, '0')}`;
+    const maxSeq = cards.reduce((max, c) => {
+      const match = String(c.job_card_no || '').match(/(\d+)$/);
+      return match ? Math.max(max, parseInt(match[1], 10)) : max;
+    }, 0);
+    const nextNum = `CSC/VM/2026/${String(maxSeq + 1).padStart(3, '0')}`;
     setJobCardNo(nextNum);
     setDateOfRequest(new Date().toISOString().split('T')[0]);
     setKmReading('');
@@ -270,6 +292,7 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
   // Save Card
   const handleSaveCard = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingCard) return;
     if (!vehicleNumber) {
       toastError('Please select or enter vehicle number');
       return;
@@ -299,11 +322,14 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
     };
 
     try {
+      setSavingCard(true);
       if (editingCard) {
-        await api.updateJobCard(editingCard.id, payload);
+        const updated = await api.updateJobCard(editingCard.id, payload);
+        setCards((prev) => prev.map((c) => (String(c.id) === String(editingCard.id) ? updated : c)));
         success('Vehicle Maintenance Job Card updated successfully!');
       } else {
-        await api.createJobCard(payload);
+        const created = await api.createJobCard(payload);
+        setCards((prev) => [created, ...prev.filter((c) => String(c.id) !== String(created.id))]);
         success('Vehicle Maintenance Job Card created successfully!');
       }
       setIsModalOpen(false);
@@ -311,6 +337,8 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
     } catch (err) {
       console.error('Save job card failed', err);
       toastError('Failed to save Vehicle Maintenance Job Card');
+    } finally {
+      setSavingCard(false);
     }
   };
 
@@ -1244,10 +1272,11 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-[#0E52A5] hover:bg-[#072B56] text-white font-black text-xs shadow-md transition-all cursor-pointer flex items-center gap-2"
+              disabled={savingCard}
+              className="px-6 py-2.5 rounded-xl bg-[#0E52A5] hover:bg-[#072B56] disabled:opacity-50 text-white font-black text-xs shadow-md transition-all cursor-pointer flex items-center gap-2"
             >
               <Check className="w-4 h-4" />
-              <span>Save Job Card</span>
+              <span>{savingCard ? 'Saving...' : 'Save Job Card'}</span>
             </button>
           </div>
         </form>
