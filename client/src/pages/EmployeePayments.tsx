@@ -805,26 +805,66 @@ export const EmployeePayments: React.FC = () => {
     }
   };
 
-  // Period filtered tasks
-  const periodFilteredTasks = useMemo(() => {
+  // Shared period matcher for both trips and recorded payments
+  const matchesSelectedPeriod = (dateStr?: string): boolean => {
+    if (period === "All") return true;
+    if (!dateStr) return false;
     const today = new Date();
     const todayStr = today.toISOString().split("T")[0];
-    return tasks.filter((t) => {
-      if (!t.trip_start_date) return false;
-      if (period === "Today") return t.trip_start_date === todayStr;
-      if (period === "Week") {
-        const diff = (today.getTime() - new Date(t.trip_start_date).getTime()) / (1000 * 3600 * 24);
-        return diff >= 0 && diff <= 7;
-      }
-      if (period === "Month") return t.trip_start_date.startsWith(todayStr.substring(0, 7));
-      if (period === "Year") return t.trip_start_date.startsWith(todayStr.substring(0, 4));
-      return true;
-    });
+    if (period === "Today") return dateStr === todayStr;
+    if (period === "Week") {
+      const diff = (today.getTime() - new Date(dateStr).getTime()) / (1000 * 3600 * 24);
+      return diff >= 0 && diff <= 7;
+    }
+    if (period === "Month") return dateStr.startsWith(todayStr.substring(0, 7));
+    if (period === "Year") return dateStr.startsWith(todayStr.substring(0, 4));
+    return true;
+  };
+
+  // Period filtered tasks
+  const periodFilteredTasks = useMemo(() => {
+    return tasks.filter((t) => Boolean(t.trip_start_date) && matchesSelectedPeriod(t.trip_start_date));
   }, [tasks, period]);
 
-  // Aggregate all employee records across registered staff & task rosters
+  // Period filtered recorded payments
+  const periodFilteredPayments = useMemo(() => {
+    return paymentHistory.filter((p) => matchesSelectedPeriod(p.payment_date || (p as any).date));
+  }, [paymentHistory, period]);
+
+  // Aggregate all employee records across registered staff, task rosters & recorded payments
   const allEmployeeRecords = useMemo((): EmployeePaymentRecord[] => {
     const map = new Map<string, EmployeePaymentRecord>();
+
+    const findOrCreateRecord = (
+      name: string,
+      code: string,
+      defaultRole: "Driver" | "Helper" | "Captain"
+    ): EmployeePaymentRecord => {
+      const key = (code || name).toLowerCase();
+      let rec = map.get(key);
+      if (rec) return rec;
+      const byCode = code
+        ? Array.from(map.values()).find((r) => r.employee_code && r.employee_code.toLowerCase() === code.toLowerCase())
+        : undefined;
+      if (byCode) return byCode;
+      const byName = Array.from(map.values()).find((r) => r.full_name.toLowerCase() === name.toLowerCase());
+      if (byName) return byName;
+
+      rec = {
+        id: key,
+        full_name: name,
+        employee_code: code || "-",
+        role: defaultRole,
+        tasksHandled: 0,
+        salaryEarned: 0,
+        pendingDue: 0,
+        settledTotal: 0,
+        advancePaid: 0,
+        trips: []
+      };
+      map.set(key, rec);
+      return rec;
+    };
 
     // 1. Initialize registered employees
     employees.forEach((emp) => {
@@ -862,31 +902,7 @@ export const EmployeePayments: React.FC = () => {
         if (!data || !data.employee_name) return;
         const name = String(data.employee_name).trim();
         const code = (data.employee_code || "").trim();
-        const key = (code || name).toLowerCase();
-
-        let rec = map.get(key);
-        if (!rec) {
-          const byName = Array.from(map.values()).find(
-            (r) => r.full_name.toLowerCase() === name.toLowerCase()
-          );
-          if (byName) {
-            rec = byName;
-          } else {
-            rec = {
-              id: key,
-              full_name: name,
-              employee_code: code || "-",
-              role: defaultRole,
-              tasksHandled: 0,
-              salaryEarned: 0,
-              pendingDue: 0,
-              settledTotal: 0,
-              advancePaid: 0,
-              trips: []
-            };
-            map.set(key, rec);
-          }
-        }
+        const rec = findOrCreateRecord(name, code, defaultRole);
 
         const sal = Number(data.salary_amount) || 0;
         const adv = Number(data.advance_amount) || 0;
@@ -917,12 +933,45 @@ export const EmployeePayments: React.FC = () => {
       });
     });
 
+    // 3. Reconcile direct recorded payments (so Bata/Salary/Advance payouts show even if trip salary was ₹0)
+    const recordedTotalsMap = new Map<EmployeePaymentRecord, { totalPaid: number; nonAdvancePaid: number }>();
+    periodFilteredPayments.forEach((p) => {
+      const amt = Number(p.amount) || 0;
+      if (amt <= 0) return;
+      const name = String(p.employee_name || "").trim();
+      const code = String(p.employee_code || "").trim();
+      if (!name && !code) return;
+      const defaultRole: "Driver" | "Helper" | "Captain" =
+        p.role === "Helper" || p.role === "Captain" ? (p.role as any) : "Driver";
+      const rec = findOrCreateRecord(name || code, code, defaultRole);
+
+      const entry = recordedTotalsMap.get(rec) || { totalPaid: 0, nonAdvancePaid: 0 };
+      entry.totalPaid += amt;
+      if (p.payment_type !== "Advance") {
+        entry.nonAdvancePaid += amt;
+      }
+      recordedTotalsMap.set(rec, entry);
+    });
+
+    recordedTotalsMap.forEach((totals, rec) => {
+      const excessPaid = Math.max(0, totals.totalPaid - rec.advancePaid);
+      if (excessPaid > 0) {
+        rec.advancePaid = totals.totalPaid;
+        rec.settledTotal = Math.max(rec.settledTotal, totals.totalPaid);
+        rec.pendingDue = Math.max(0, rec.pendingDue - excessPaid);
+      }
+      if (totals.nonAdvancePaid > rec.salaryEarned) {
+        rec.salaryEarned = totals.nonAdvancePaid;
+        rec.pendingDue = Math.max(0, rec.salaryEarned - rec.advancePaid);
+      }
+    });
+
     const list = Array.from(map.values());
     list.forEach((r) =>
       r.trips.sort((a, b) => parseTripDateToTime(a.date) - parseTripDateToTime(b.date))
     );
     return list;
-  }, [employees, periodFilteredTasks]);
+  }, [employees, periodFilteredTasks, periodFilteredPayments]);
 
   // Profile View Staff & Category Switcher State (Separate Category & Employee with Search & Select)
   const [profileCategorySearch, setProfileCategorySearch] = useState("");
@@ -1000,12 +1049,12 @@ export const EmployeePayments: React.FC = () => {
     if (!selectedEmployeeRecord) return [];
     const nameKey = selectedEmployeeRecord.full_name.toLowerCase();
     const codeKey = selectedEmployeeRecord.employee_code.toLowerCase();
-    return paymentHistory.filter(
+    return periodFilteredPayments.filter(
       (p) =>
         p.employee_name.toLowerCase() === nameKey ||
         (p.employee_code && p.employee_code.toLowerCase() === codeKey)
     );
-  }, [selectedEmployeeRecord, paymentHistory]);
+  }, [selectedEmployeeRecord, periodFilteredPayments]);
 
   // Filtered employees for directory view
   const filteredEmployees = useMemo(() => {
@@ -1167,9 +1216,9 @@ export const EmployeePayments: React.FC = () => {
     const receiptNo = "REC-" + Date.now().toString().slice(-6);
     const newRecord: RecordedPayment = {
       id: receiptNo,
-      employee_name: targetStaff.full_name,
-      employee_code: targetStaff.employee_code,
-      role: targetStaff.role,
+      employee_name: effectiveStaff.full_name,
+      employee_code: effectiveStaff.employee_code,
+      role: effectiveStaff.role,
       amount: payAmount,
       payment_date: paymentFormData.date,
       payment_type: paymentFormData.payment_type,
@@ -1189,14 +1238,14 @@ export const EmployeePayments: React.FC = () => {
     });
 
     setIsRecordModalOpen(false);
-    success(`Payment of ₹${payAmount.toLocaleString("en-IN")} recorded successfully for ${targetStaff.full_name}!`);
+    success(`Payment of ₹${payAmount.toLocaleString("en-IN")} recorded successfully for ${effectiveStaff.full_name}!`);
 
     // If user clicked "Confirm & Print Receipt"
     if (shouldPrint) {
       const slipData: PaymentSlipData = {
         voucherNumber: receiptNo,
-        employeeName: `${targetStaff.full_name} (${targetStaff.role})`,
-        employeeCode: formatEmployeeId(targetStaff.employee_code, targetStaff.role),
+        employeeName: `${effectiveStaff.full_name} (${effectiveStaff.role})`,
+        employeeCode: formatEmployeeId(effectiveStaff.employee_code, effectiveStaff.role),
         grossSalary: payAmount,
         advanceAmount: paymentFormData.payment_type === 'Advance' ? payAmount : 0,
         balanceDue: 0,
@@ -1381,9 +1430,12 @@ export const EmployeePayments: React.FC = () => {
       (a, b) => parseTripDateToTime(a.payment_date) - parseTripDateToTime(b.payment_date)
     );
 
-    const totalSal = sortedTrips.reduce((a, b) => a + (b.salary || 0), 0);
-    const totalPaid = sortedTrips.reduce((a, b) => a + (b.advance || 0), 0);
-    const totalDue = sortedTrips.reduce((a, b) => a + (b.balance_due || 0), 0);
+    const tripSal = sortedTrips.reduce((a, b) => a + (b.salary || 0), 0);
+    const tripPaid = sortedTrips.reduce((a, b) => a + (b.advance || 0), 0);
+    const tripDue = sortedTrips.reduce((a, b) => a + (b.balance_due || 0), 0);
+    const totalSal = Math.max(tripSal, employee.salaryEarned || 0);
+    const totalPaid = Math.max(tripPaid, employee.advancePaid || 0);
+    const totalDue = employee.pendingDue !== undefined ? employee.pendingDue : tripDue;
 
     const formattedTrips =
       sortedTrips.length > 0
