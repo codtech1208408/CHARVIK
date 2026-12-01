@@ -57,6 +57,9 @@ export function mergeSeedCollection<T extends { id?: any; service_number?: any; 
     const merged: any = { ...current };
     for (const prop of Object.keys(item)) {
       const val = (item as any)[prop];
+      if (val === '[stored_in_idb]' && merged[prop] && merged[prop] !== '[stored_in_idb]') {
+        continue;
+      }
       if (val !== '' && val !== null && val !== undefined) {
         merged[prop] = val;
       } else if (merged[prop] === undefined) {
@@ -163,8 +166,17 @@ async function setIdbCollection<T>(key: string, items: T[]): Promise<void> {
   try {
     const db = await openCharvikIDB();
     if (!db) return;
-    const tx = db.transaction(IDB_STORE, 'readwrite');
-    tx.objectStore(IDB_STORE).put(items, key);
+    await new Promise<void>((resolve) => {
+      try {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(items, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => resolve();
+        tx.onabort = () => resolve();
+      } catch {
+        resolve();
+      }
+    });
   } catch { }
 }
 
@@ -198,9 +210,12 @@ async function getReliableCollection<T>(key: string): Promise<T[]> {
     const idb = await getIdbCollection<T>(key);
     const local = getLocalCollection<T>(key);
     if (Array.isArray(idb) && idb.length > 0) {
-      if (!local || local.length < idb.length) {
-        setLocalCollection(key, idb);
+      if (!local || local.length === 0) {
         return idb;
+      }
+      if (local.length > idb.length) {
+        // Local has newer additions; hydrate any stripped image placeholders from IDB
+        return mergeSeedCollection(local as any[], idb as any[]) as unknown as T[];
       }
       return idb;
     }
@@ -334,6 +349,296 @@ export function unpackBusMeta(bus: any) {
     }
   }
   return res;
+}
+
+const EMP_META_FIELDS = [
+  'employment_type',
+  'salary',
+  'nominee_name',
+  'nominee_relationship',
+  'nominee_relation',
+  'nominee_phone',
+  'nominee_age',
+  'nominee_aadhaar',
+  'licence_number',
+  'licence_validity_date',
+  'licence_verification_status',
+  'licence_issue_date',
+  'licence_experience_years',
+  'issuing_state',
+  'issuing_rto_office',
+  'criminal_background_details'
+];
+
+function isDummySeedEmployee(e: any): boolean {
+  if (!e) return false;
+  const code = String(e.employee_code || '').trim().toUpperCase();
+  const name = String(e.full_name || e.name || '').trim().toLowerCase();
+  if (code === 'EMP-DRV-001' && (name.includes('ramesh') || name.includes('kumar'))) return true;
+  if (code === 'EMP-CPT-001' && (name.includes('mohammad') || name.includes('rafiq'))) return true;
+  if (code === 'EMP-HLP-001' && (name.includes('suresh') || name.includes('reddy'))) return true;
+  return false;
+}
+
+function packEmployeeMeta(emp: any) {
+  if (!emp || typeof emp !== 'object') return emp;
+  const meta: Record<string, any> = {};
+  for (const field of EMP_META_FIELDS) {
+    const val = emp[field];
+    if (val !== undefined && val !== null && val !== '' && !(typeof val === 'string' && val.startsWith('data:image/'))) {
+      meta[field] = val;
+    }
+  }
+  let existingRemarks = typeof emp.internal_remarks === 'string' ? emp.internal_remarks : '';
+  existingRemarks = existingRemarks.replace(/<!--EMP_META:[^>]+-->/g, '').trim();
+  const finalRemarks = Object.keys(meta).length > 0
+    ? `${existingRemarks}${existingRemarks ? ' ' : ''}<!--EMP_META:${JSON.stringify(meta)}-->`
+    : existingRemarks;
+  return { ...emp, internal_remarks: finalRemarks || null };
+}
+
+function unpackEmployeeMeta(emp: any) {
+  if (!emp || typeof emp !== 'object') return emp;
+  let res = { ...emp };
+  if (typeof res.internal_remarks === 'string' && res.internal_remarks.includes('<!--EMP_META:')) {
+    const match = res.internal_remarks.match(/<!--EMP_META:([^>]+)-->/);
+    if (match && match[1]) {
+      try {
+        const meta = JSON.parse(match[1]);
+        res = { ...meta, ...res };
+        res.internal_remarks = res.internal_remarks.replace(/<!--EMP_META:[^>]+-->/g, '').trim();
+      } catch { }
+    }
+  }
+  if (!res.nominee_relationship && res.nominee_relation) {
+    res.nominee_relationship = res.nominee_relation;
+  }
+  res.full_name = res.full_name || res.name || 'Staff Member';
+  res.employment_status = res.employment_status || res.status || 'Active';
+  res.status = res.employment_status;
+  return res;
+}
+
+function getDeletedEmployeeIds(): Set<string> {
+  try {
+    const raw = localStorage.getItem('charvik_deleted_employees');
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.map((id: any) => String(id)) : []);
+  } catch {
+    return new Set();
+  }
+}
+
+async function syncEmployeesCloudBackup(list: any[]) {
+  try {
+    const clean = (list || []).filter(x => x && x.is_archived !== 1 && !isDummySeedEmployee(x));
+    let payloadStr = JSON.stringify(clean.slice(0, 150));
+    if (payloadStr.length > 400000) {
+      const stripped = clean.slice(0, 150).map((item: any) => {
+        const copy: any = { ...item };
+        for (const k of Object.keys(copy)) {
+          if (typeof copy[k] === 'string' && copy[k].startsWith('data:image/')) {
+            copy[k] = '[stored_in_idb]';
+          }
+        }
+        return copy;
+      });
+      payloadStr = JSON.stringify(stripped);
+    }
+    await supabase.from('application_settings').upsert({
+      key: 'cloud_sync_employees',
+      value: payloadStr,
+      description: 'Cloud backup for employees directory',
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+  } catch { }
+}
+
+async function syncEmployeeToSupabase(record: any) {
+  const packed = packEmployeeMeta(record);
+  const empPayload: Record<string, any> = {
+    id: record.id,
+    employee_code: record.employee_code,
+    role: record.role || 'Driver',
+    full_name: record.full_name || record.name || 'Staff Member',
+    gender: record.gender || 'Male',
+    date_of_birth: record.date_of_birth || null,
+    email: record.email || null,
+    phone_number: record.phone_number || '9999999999',
+    alternative_phone_number: record.alternative_phone_number || null,
+    profile_photo: record.profile_photo || null,
+    aadhaar_number: record.aadhaar_number || null,
+    aadhaar_front_doc: record.aadhaar_front_doc || null,
+    aadhaar_back_doc: record.aadhaar_back_doc || null,
+    pan_number: record.pan_number || null,
+    pan_doc: record.pan_doc || null,
+    bank_name: record.bank_name || null,
+    bank_proof_doc: record.bank_proof_doc || null,
+    account_holder_name: record.account_holder_name || null,
+    account_number: record.account_number || null,
+    ifsc_code: record.ifsc_code || null,
+    branch: record.branch || null,
+    nominee_name: record.nominee_name || null,
+    nominee_relation: record.nominee_relationship || record.nominee_relation || null,
+    nominee_relationship: record.nominee_relationship || record.nominee_relation || null,
+    nominee_phone: record.nominee_phone || null,
+    nominee_age: record.nominee_age ? Number(record.nominee_age) : null,
+    nominee_aadhaar: record.nominee_aadhaar || null,
+    reference_name: record.reference_name || null,
+    reference_phone: record.reference_phone || null,
+    reference_alt_phone: record.reference_alt_phone || null,
+    employment_type: record.employment_type || 'Permanent',
+    salary: record.salary ? Number(record.salary) : 0,
+    joining_date: record.joining_date || null,
+    employment_status: record.employment_status || record.status || 'Active',
+    assigned_bus_id: record.assigned_bus_id ? Number(record.assigned_bus_id) : null,
+    internal_remarks: packed.internal_remarks || null,
+    is_archived: 0
+  };
+
+  let insertedOk = false;
+  let usePlainInsert = false;
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const res = usePlainInsert
+      ? await supabase.from('employees').insert([empPayload])
+      : await supabase.from('employees').upsert([empPayload], { onConflict: 'id' });
+    const { error } = res;
+    if (!error) {
+      insertedOk = true;
+      break;
+    }
+    const msg = error.message || '';
+    const missingCol = msg.match(/Could not find the '([^']+)' column/i);
+    if (missingCol && missingCol[1]) {
+      delete empPayload[missingCol[1]];
+      continue;
+    }
+    if (/invalid input syntax for type (date|timestamp|integer|numeric|bigint)/i.test(msg)) {
+      for (const [k, v] of Object.entries(empPayload)) {
+        if (v === '') empPayload[k] = null;
+      }
+      continue;
+    }
+    // If upsert failed (e.g. RLS allows INSERT to anon but not UPDATE), switch to plain insert
+    if (!usePlainInsert) {
+      usePlainInsert = true;
+      continue;
+    }
+    break;
+  }
+
+  if (insertedOk && (record.licence_number || record.role === 'Driver')) {
+    const driverPayload: Record<string, any> = {
+      employee_id: record.id,
+      licence_number: record.licence_number || 'PENDING',
+      licence_front_doc: record.licence_front_doc || null,
+      licence_back_doc: record.licence_back_doc || null,
+      licence_verification_doc: record.licence_verification_doc || null,
+      licence_verification_status: record.licence_verification_status || 'Pending Verification',
+      issuing_state: record.issuing_state || null,
+      issuing_rto_office: record.issuing_rto_office || null,
+      licence_issue_date: record.licence_issue_date || null,
+      licence_validity_date: record.licence_validity_date || '2028-12-31',
+      licence_experience_years: record.licence_experience_years ? Number(record.licence_experience_years) : 0,
+      criminal_background_details: record.criminal_background_details || null
+    };
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const { error: drvErr } = await supabase.from('driver_details').upsert([driverPayload], { onConflict: 'employee_id' });
+      if (!drvErr) break;
+      const missingCol = (drvErr.message || '').match(/Could not find the '([^']+)' column/i);
+      if (missingCol && missingCol[1]) {
+        delete driverPayload[missingCol[1]];
+        continue;
+      }
+      const { error: drvInsErr } = await supabase.from('driver_details').insert([driverPayload]);
+      if (!drvInsErr) break;
+      break;
+    }
+  }
+}
+
+async function loadMergedEmployees(filterOpts?: { role?: string; status?: string; search?: string }): Promise<any[]> {
+  const deletedIds = getDeletedEmployeeIds();
+
+  // 1. Load reliable local + IndexedDB store
+  let merged = (await getReliableCollection<any>('employees')) || [];
+  merged = merged.filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x));
+
+  // 2. Non-blocking parallel fetch from Supabase (employees table + cloud_sync_employees backup)
+  try {
+    const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject(new Error('timeout')), 2500));
+    const remoteQueries = Promise.allSettled([
+      supabase.from('employees').select('*').eq('is_archived', 0).order('id', { ascending: false }),
+      supabase.from('application_settings').select('value').eq('key', 'cloud_sync_employees').single()
+    ]);
+
+    const results = await Promise.race([remoteQueries, timeoutPromise]);
+    if (Array.isArray(results)) {
+      const [empRes, appRes] = results;
+      if (empRes?.status === 'fulfilled' && !empRes.value?.error && Array.isArray(empRes.value?.data) && empRes.value.data.length > 0) {
+        const remoteValid = empRes.value.data.filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x));
+        merged = mergeSeedCollection(merged, remoteValid);
+      }
+      if (appRes?.status === 'fulfilled' && !appRes.value?.error && appRes.value?.data?.value) {
+        try {
+          const parsed = JSON.parse(appRes.value.data.value);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const backupValid = parsed.filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x));
+            merged = mergeSeedCollection(merged, backupValid);
+          }
+        } catch { }
+      }
+    }
+  } catch { }
+
+  // 3. Merge with localhost Express API if running on localhost
+  const isLocalHost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+  if (isLocalHost) {
+    try {
+      const controller = new AbortController();
+      const tId = setTimeout(() => controller.abort(), 2000);
+      const resp = await fetch(`${API_BASE}/employees`, { headers: getAuthHeaders(), signal: controller.signal });
+      clearTimeout(tId);
+      if (resp.ok && (resp.headers.get('content-type') || '').includes('application/json')) {
+        const localApiData = await resp.json();
+        if (Array.isArray(localApiData) && localApiData.length > 0) {
+          const apiValid = localApiData.filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x));
+          merged = mergeSeedCollection(merged, apiValid);
+        }
+      }
+    } catch { }
+  }
+
+  // 4. Clean, unpack metadata, and standardize fields
+  merged = merged
+    .filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x))
+    .map(unpackEmployeeMeta);
+
+  // 5. IMPORTANT: Save the FULL UNFILTERED list to local cache BEFORE applying view filters!
+  setLocalCollection('employees', merged);
+
+  // 6. Apply requested filters only to the returned view array
+  let result = merged;
+  const role = filterOpts?.role;
+  const status = filterOpts?.status;
+  const search = filterOpts?.search;
+
+  if (role && role !== 'All' && role !== 'undefined' && role !== 'null') {
+    result = result.filter((e: any) => (e.role || '').toLowerCase() === role.toLowerCase());
+  }
+  if (status && status !== 'All' && status !== 'undefined' && status !== 'null') {
+    result = result.filter((e: any) => (e.employment_status || e.status || 'Active').toLowerCase() === status.toLowerCase());
+  }
+  if (search && search !== 'undefined' && search !== 'null') {
+    const s = search.toLowerCase();
+    result = result.filter((e: any) =>
+      (e.full_name || e.name || '').toLowerCase().includes(s) ||
+      (e.employee_code || '').toLowerCase().includes(s) ||
+      (e.phone_number || '').toLowerCase().includes(s)
+    );
+  }
+
+  return result;
 }
 
 /**
@@ -982,21 +1287,21 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     let schedules: any[] = [];
 
     try {
-      const [bRes, eRes, kRes, cRes, sRes] = await Promise.all([
+      const [bRes, mergedEmps, kRes, cRes, sRes] = await Promise.all([
         supabase.from('buses').select('*').eq('is_archived', 0),
-        supabase.from('employees').select('*').eq('is_archived', 0),
+        loadMergedEmployees().catch(() => []),
         supabase.from('daily_kilometer_entries').select('*').order('entry_date', { ascending: false }).limit(50),
         supabase.from('complaints').select('*').order('created_at', { ascending: false }).limit(20),
         supabase.from('maintenance_schedules').select('*').order('next_due_date', { ascending: true }).limit(20)
       ]);
       buses = mergeWithLocal('buses', bRes.data);
-      employees = mergeWithLocal('employees', eRes.data);
+      employees = Array.isArray(mergedEmps) ? mergedEmps : [];
       dailyKm = mergeWithLocal('daily_km', kRes.data);
       complaints = mergeWithLocal('complaints', cRes.data);
       schedules = mergeWithLocal('maintenance_schedules', sRes.data);
     } catch {
       buses = getLocalCollection('buses').filter(b => (b as any).is_archived !== 1);
-      employees = getLocalCollection('employees').filter(e => (e as any).is_archived !== 1);
+      employees = (await loadMergedEmployees().catch(() => getLocalCollection('employees'))).filter(e => (e as any).is_archived !== 1);
       dailyKm = getLocalCollection('daily_km').filter(k => (k as any).is_archived !== 1);
       complaints = getLocalCollection('complaints').filter(c => (c as any).is_archived !== 1);
       schedules = getLocalCollection('maintenance_schedules').filter(s => (s as any).is_archived !== 1);
@@ -1176,16 +1481,6 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
   }
 
   // 5. EMPLOYEES CRUD
-  function isDummySeedEmployee(e: any): boolean {
-    if (!e) return false;
-    const code = String(e.employee_code || '').trim().toUpperCase();
-    const name = String(e.full_name || e.name || '').trim().toLowerCase();
-    if (code === 'EMP-DRV-001' && (name.includes('ramesh') || name.includes('kumar'))) return true;
-    if (code === 'EMP-CPT-001' && (name.includes('mohammad') || name.includes('rafiq'))) return true;
-    if (code === 'EMP-HLP-001' && (name.includes('suresh') || name.includes('reddy'))) return true;
-    return false;
-  }
-
   if (path === '/employees' || path.startsWith('/employees/')) {
     const parts = path.split('/').filter(Boolean);
     const isItemRoute = parts.length > 1;
@@ -1193,160 +1488,76 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
     if (!isItemRoute) {
       if (method === 'GET') {
-        let list: any[] = [];
-        try {
-          // Instant load from reliable local + IndexedDB store (no spinner freeze)
-          const reliable = await getReliableCollection<any>('employees');
-          list = (reliable || []).filter(x => x?.is_archived !== 1 && !isDummySeedEmployee(x));
-
-          // Non-blocking background sync with Supabase (max 1000ms timeout)
-          try {
-            const timeoutPromise = new Promise<any>((_, reject) =>
-              setTimeout(() => reject(new Error('timeout')), 1000)
-            );
-            const supabasePromise = supabase.from('employees').select('*').order('id', { ascending: false });
-            const { data, error } = await Promise.race([supabasePromise, timeoutPromise]);
-            if (!error && Array.isArray(data) && data.length > 0) {
-              list = mergeWithLocal('employees', data);
-              list = (list || []).filter(e => !isDummySeedEmployee(e));
-            }
-          } catch { }
-        } catch {
-          list = getLocalCollection<any>('employees').filter(x => x?.is_archived !== 1 && !isDummySeedEmployee(x));
-        }
-
-        if (!list || list.length === 0) {
-          list = [...BASE_FLEET_EMPLOYEES];
-          setLocalCollection('employees', list);
-        }
-
-        setLocalCollection('employees', list);
-
-        // Enrich & standardize
-        let enriched = list.map(e => ({
-          ...e,
-          full_name: e.full_name || e.name || 'Staff Member',
-          employment_status: e.employment_status || e.status || 'Active',
-          status: e.employment_status || e.status || 'Active'
-        }));
-
-        // Filter safely (never filter out on 'undefined' or 'All')
-        const role = params.get('role');
-        const status = params.get('status');
-        const search = params.get('search');
-
-        if (role && role !== 'All' && role !== 'undefined' && role !== 'null') {
-          enriched = enriched.filter(e => (e.role || '').toLowerCase() === role.toLowerCase());
-        }
-        if (status && status !== 'All' && status !== 'undefined' && status !== 'null') {
-          enriched = enriched.filter(e => (e.employment_status || e.status || '').toLowerCase() === status.toLowerCase());
-        }
-        if (search && search !== 'undefined' && search !== 'null') {
-          const s = search.toLowerCase();
-          enriched = enriched.filter(e =>
-            (e.full_name || '').toLowerCase().includes(s) ||
-            (e.employee_code || '').toLowerCase().includes(s) ||
-            (e.phone_number || '').toLowerCase().includes(s)
-          );
-        }
-
-        return enriched as any;
+        return await loadMergedEmployees({
+          role: params.get('role') || undefined,
+          status: params.get('status') || undefined,
+          search: params.get('search') || undefined
+        }) as any;
       }
 
       if (method === 'POST') {
         const newId = body.id || Date.now();
-        const record = {
+        const record = unpackEmployeeMeta({
           ...body,
           id: newId,
-          employment_status: body.employment_status || 'Active',
-          status: body.employment_status || 'Active',
+          employment_status: body.employment_status || body.status || 'Active',
+          status: body.employment_status || body.status || 'Active',
           is_archived: 0,
-          created_at: new Date().toISOString()
-        };
+          created_at: body.created_at || new Date().toISOString()
+        });
+
+        // Un-blacklist ID if it had been marked deleted
+        try {
+          const delRaw = localStorage.getItem('charvik_deleted_employees');
+          if (delRaw) {
+            const delArr = JSON.parse(delRaw);
+            if (Array.isArray(delArr)) {
+              localStorage.setItem('charvik_deleted_employees', JSON.stringify(delArr.filter((d: any) => String(d) !== String(newId))));
+            }
+          }
+        } catch { }
 
         const existing = await getReliableCollection<any>('employees');
-        const list = existing.filter(x => String(x.id) !== String(newId) && !isDummySeedEmployee(x));
+        const list = existing.filter(x =>
+          String(x.id) !== String(newId) &&
+          !(record.employee_code && String(x.employee_code || '').trim().toUpperCase() === String(record.employee_code).trim().toUpperCase()) &&
+          !isDummySeedEmployee(x)
+        );
         list.unshift(record);
         setLocalCollection('employees', list);
+        await setIdbCollection('employees', list);
 
-        // Also attempt background sync to Supabase safely (separating employees and driver_details)
+        // Sync to Supabase employees + driver_details tables AND cloud_sync_employees backup
         try {
-          const empPayload: any = {
-            id: newId,
-            employee_code: record.employee_code,
-            role: record.role,
-            full_name: record.full_name,
-            gender: record.gender || 'Male',
-            date_of_birth: record.date_of_birth || null,
-            email: record.email || null,
-            phone_number: record.phone_number,
-            alternative_phone_number: record.alternative_phone_number || null,
-            profile_photo: record.profile_photo || null,
-            aadhaar_number: record.aadhaar_number || null,
-            aadhaar_front_doc: record.aadhaar_front_doc || null,
-            aadhaar_back_doc: record.aadhaar_back_doc || null,
-            pan_number: record.pan_number || null,
-            pan_doc: record.pan_doc || null,
-            bank_name: record.bank_name || null,
-            bank_proof_doc: record.bank_proof_doc || null,
-            account_holder_name: record.account_holder_name || null,
-            account_number: record.account_number || null,
-            ifsc_code: record.ifsc_code || null,
-            branch: record.branch || null,
-            nominee_name: record.nominee_name || null,
-            nominee_relationship: record.nominee_relationship || null,
-            nominee_phone: record.nominee_phone || null,
-            nominee_age: record.nominee_age ? Number(record.nominee_age) : null,
-            nominee_aadhaar: record.nominee_aadhaar || null,
-            reference_name: record.reference_name || null,
-            reference_phone: record.reference_phone || null,
-            reference_alt_phone: record.reference_alt_phone || null,
-            employment_type: record.employment_type || 'Permanent',
-            salary: record.salary ? Number(record.salary) : 0,
-            joining_date: record.joining_date || null,
-            employment_status: record.employment_status || 'Active',
-            assigned_bus_id: record.assigned_bus_id ? Number(record.assigned_bus_id) : null,
-            internal_remarks: record.internal_remarks || null,
-            is_archived: 0
-          };
-          const { data: insertedEmp } = await supabase.from('employees').upsert([empPayload], { onConflict: 'id' }).select().single();
-
-          if (insertedEmp && (record.licence_number || record.role === 'Driver')) {
-            await supabase.from('driver_details').insert([{
-              employee_id: insertedEmp.id,
-              licence_number: record.licence_number || 'PENDING',
-              licence_front_doc: record.licence_front_doc || null,
-              licence_back_doc: record.licence_back_doc || null,
-              licence_verification_doc: record.licence_verification_doc || null,
-              licence_verification_status: record.licence_verification_status || 'Pending Verification',
-              issuing_state: record.issuing_state || null,
-              issuing_rto_office: record.issuing_rto_office || null,
-              licence_issue_date: record.licence_issue_date || null,
-              licence_validity_date: record.licence_validity_date || '2028-12-31',
-              licence_experience_years: record.licence_experience_years ? Number(record.licence_experience_years) : 0,
-              criminal_background_details: record.criminal_background_details || null
-            }]);
-          }
+          await syncEmployeeToSupabase(record);
         } catch (syncErr) {
-          console.warn('Note: Cloud background sync caught (cached locally):', syncErr);
+          console.warn('Note: Cloud employee table sync note (saved locally & backup):', syncErr);
         }
+        syncEmployeesCloudBackup(list).catch(() => { });
 
         return record as any;
       }
     } else if (itemId) {
       if (method === 'GET') {
-        const list = await getReliableCollection<any>('employees');
+        const list = await loadMergedEmployees();
         let found = list.find(x => String(x.id) === String(itemId) || String(x.employee_code) === String(itemId));
         if (!found) {
           try {
             const { data } = await supabase.from('employees').select('*').eq('id', itemId).single();
-            if (data) found = data;
+            if (data) found = unpackEmployeeMeta(data);
           } catch { }
         }
+        let driverDetail = found || {};
         if (found) {
+          try {
+            const { data: drvData } = await supabase.from('driver_details').select('*').eq('employee_id', found.id).single();
+            if (drvData) {
+              driverDetail = { ...found, ...drvData };
+            }
+          } catch { }
           return {
             employee: found,
-            driverDetail: found,
+            driverDetail,
             auditHistory: []
           } as any;
         }
@@ -1354,22 +1565,42 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
       }
 
       if (method === 'PUT') {
-        const list = getLocalCollection<any>('employees').map(x =>
-          String(x.id) === String(itemId) ? { ...x, ...body } : x
+        const current = await getReliableCollection<any>('employees');
+        const updatedList = current.map(x =>
+          String(x.id) === String(itemId) ? unpackEmployeeMeta({ ...x, ...body }) : x
         );
-        setLocalCollection('employees', list);
+        setLocalCollection('employees', updatedList);
+        await setIdbCollection('employees', updatedList);
+
+        const updatedRecord = updatedList.find(x => String(x.id) === String(itemId)) || { ...body, id: itemId };
         try {
-          await supabase.from('employees').update(body).eq('id', itemId);
+          await syncEmployeeToSupabase(updatedRecord);
         } catch { }
-        return { success: true, ...body } as any;
+        syncEmployeesCloudBackup(updatedList).catch(() => { });
+        return { success: true, ...updatedRecord } as any;
       }
 
       if (method === 'DELETE') {
-        const list = getLocalCollection<any>('employees').filter(x => String(x.id) !== String(itemId));
-        setLocalCollection('employees', list);
         try {
-          await supabase.from('employees').delete().eq('id', itemId);
+          const existingDeleted = JSON.parse(localStorage.getItem('charvik_deleted_employees') || '[]');
+          if (Array.isArray(existingDeleted) && !existingDeleted.includes(String(itemId))) {
+            existingDeleted.push(String(itemId));
+            localStorage.setItem('charvik_deleted_employees', JSON.stringify(existingDeleted));
+          }
         } catch { }
+
+        const current = await getReliableCollection<any>('employees');
+        const list = current.filter(x => String(x.id) !== String(itemId));
+        setLocalCollection('employees', list);
+        await setIdbCollection('employees', list);
+
+        try {
+          const { error: delErr } = await supabase.from('employees').delete().eq('id', itemId);
+          if (delErr) {
+            await supabase.from('employees').update({ is_archived: 1 }).eq('id', itemId);
+          }
+        } catch { }
+        syncEmployeesCloudBackup(list).catch(() => { });
         return { success: true } as any;
       }
     }
@@ -2435,7 +2666,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
   // 17K. NEXT EMPLOYEE CODE GENERATION FALLBACK
   if (path === '/employees/next-code') {
     const role = (params.get('role') || 'Driver').toLowerCase();
-    const existing = (await getReliableCollection<any>('employees')) || BASE_FLEET_EMPLOYEES;
+    const existing = await loadMergedEmployees().catch(async () => (await getReliableCollection<any>('employees')) || BASE_FLEET_EMPLOYEES);
     let prefix = 'DRV';
     if (role.includes('helper') || role.includes('cleaner')) prefix = 'HLP';
     else if (role.includes('captain') || role.includes('supervisor')) prefix = 'CPT';
@@ -4936,72 +5167,7 @@ export const api = {
 
   // Employees
   getEmployees: async (params?: { role?: string; status?: string; search?: string }) => {
-    let employees: any[] = [];
-    // 1. Live Supabase fetch (real-time source of truth for both Localhost & Vercel)
-    try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
-      const { data: remote } = await Promise.race([
-        supabase.from('employees').select('*').eq('is_archived', 0).order('id', { ascending: true }),
-        timeoutPromise
-      ]) as any;
-      if (Array.isArray(remote) && remote.length > 0) {
-        employees = mergeWithLocal('employees', remote);
-      }
-    } catch { }
-
-    // 2. Localhost server merge (if running on localhost)
-    const isLocalHost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-    if (isLocalHost) {
-      try {
-        const clean: Record<string, string> = {};
-        if (params?.role && params.role !== 'All' && params.role !== 'undefined') clean.role = params.role;
-        if (params?.status && params.status !== 'All' && params.status !== 'undefined') clean.status = params.status;
-        if (params?.search && params.search !== 'undefined') clean.search = params.search;
-        const q = new URLSearchParams(clean).toString();
-        const res = await request<any[]>(`/employees${q ? `?${q}` : ''}`);
-        if (Array.isArray(res) && res.length > 0) {
-          employees = mergeSeedCollection(res, employees);
-        }
-      } catch { }
-    }
-
-    // 3. Fallback only if no records anywhere
-    if (!employees || employees.length === 0) {
-      try {
-        const saved = localStorage.getItem('charvik_cache_employees');
-        if (saved) employees = JSON.parse(saved);
-      } catch { }
-    }
-    if (!employees || employees.length === 0) {
-      employees = [...BASE_FLEET_EMPLOYEES];
-    }
-
-    const DUMMY_EMP_NAMES = new Set(['akhil', 'santhu', 'hari', 'kittu']);
-    const DUMMY_EMP_CODES = new Set(['DRV-1001', 'HLP-1001', 'CPT-1001', 'DRV-1002']);
-    employees = employees.filter((e) =>
-      e &&
-      !DUMMY_EMP_NAMES.has((e.name || '').trim().toLowerCase()) &&
-      !DUMMY_EMP_NAMES.has((e.full_name || '').trim().toLowerCase()) &&
-      !DUMMY_EMP_CODES.has((e.employee_code || '').trim())
-    );
-
-    if (params?.role && params.role !== 'All') {
-      employees = employees.filter((e) => e.role === params.role);
-    }
-    if (params?.status && params.status !== 'All') {
-      employees = employees.filter((e) => e.status === params.status);
-    }
-    if (params?.search) {
-      const s = params.search.toLowerCase();
-      employees = employees.filter((e) =>
-        (e.name || '').toLowerCase().includes(s) ||
-        (e.employee_code || '').toLowerCase().includes(s) ||
-        (e.phone_number || '').toLowerCase().includes(s)
-      );
-    }
-
-    setLocalCollection('employees', employees);
-    return employees;
+    return loadMergedEmployees(params);
   },
   getEmployee: (id: number | string) => request<any>(`/employees/${id}`),
   createEmployee: (data: any) => request<any>('/employees', { method: 'POST', body: JSON.stringify(data) }),

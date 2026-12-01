@@ -232,7 +232,12 @@ export const DriverRegistration: React.FC = () => {
       };
       await api.createEmployee(submissionData);
       success(`Driver ${submissionData.full_name} (${submissionData.employee_code}) registered successfully!`);
-      navigate('/admin/employees');
+      const targetDir = location.pathname.startsWith('/operator')
+        ? '/operator/employees'
+        : location.pathname.startsWith('/captain')
+          ? '/captain/employees'
+          : '/admin/employees';
+      navigate(targetDir);
     } catch (err: any) {
       error(err.message || 'Driver registration failed');
     } finally {

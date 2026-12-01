@@ -139,6 +139,13 @@ export const SupportStaffRegistration: React.FC = () => {
   }, []);
 
   const handleRoleChange = (newRole: 'Helper' | 'Captain') => {
+    // Immediately update role so rapid form submission never saves the previous role
+    const fallbackCode = getNextEmployeeCode(newRole, existingEmployees);
+    setFormData((prev: any) => ({
+      ...prev,
+      role: newRole,
+      employee_code: fallbackCode
+    }));
     api.getNextEmployeeCode(newRole)
       .then((res) => {
         if (res?.nextCode) {
@@ -149,14 +156,7 @@ export const SupportStaffRegistration: React.FC = () => {
           }));
         }
       })
-      .catch(() => {
-        const nextCode = getNextEmployeeCode(newRole, existingEmployees);
-        setFormData((prev: any) => ({
-          ...prev,
-          role: newRole,
-          employee_code: nextCode
-        }));
-      });
+      .catch(() => { });
   };
 
   const handleInputChange = (field: string, value: any) => {
@@ -248,7 +248,12 @@ export const SupportStaffRegistration: React.FC = () => {
       };
       await api.createEmployee(submissionData);
       success(`${submissionData.role} ${submissionData.full_name} (${submissionData.employee_code}) registered successfully!`);
-      navigate('/admin/employees');
+      const targetDir = location.pathname.startsWith('/operator')
+        ? '/operator/employees'
+        : location.pathname.startsWith('/captain')
+          ? '/captain/employees'
+          : '/admin/employees';
+      navigate(targetDir);
     } catch (err: any) {
       error(err.message || 'Registration failed');
     } finally {

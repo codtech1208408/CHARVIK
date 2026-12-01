@@ -502,6 +502,10 @@ export function App() {
               <Route path="vehicle-maintenance" element={<VehicleMaintenance />} />
               <Route path="vehicle-maintenance-card" element={<VehicleMaintenanceJobCard />} />
               <Route path="income-expense" element={<IncomeExpense />} />
+              <Route path="employees" element={<EmployeeRegistration />} />
+              <Route path="employee-registration" element={<EmployeeRegistration />} />
+              <Route path="drivers/new" element={<DriverRegistration />} />
+              <Route path="support-staff/new" element={<SupportStaffRegistration />} />
             </Route>
 
             {/* Protected Operator Routes */}
@@ -513,6 +517,8 @@ export function App() {
               <Route path="employee-registration" element={<EmployeeRegistration />} />
               <Route path="captain-manager-registration" element={<EmployeeRegistration />} />
               <Route path="employees" element={<EmployeeRegistration />} />
+              <Route path="drivers/new" element={<DriverRegistration />} />
+              <Route path="support-staff/new" element={<SupportStaffRegistration />} />
               <Route path="bus-condition" element={<BusCondition />} />
               <Route path="complaints" element={<Complaints />} />
               <Route path="repairs" element={<Repairs />} />

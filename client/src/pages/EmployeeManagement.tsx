@@ -729,17 +729,17 @@ export const EmployeeManagement: React.FC = () => {
                     <span>Create New Employee</span>
                   </button>
                 )}
-                {isAdmin && (
+                {(isAdmin || isOperatorDashboard) && (
                   <>
                     <button
-                      onClick={() => navigate('/admin/drivers/new')}
+                      onClick={() => navigate(location.pathname.startsWith('/operator') ? '/operator/drivers/new' : location.pathname.startsWith('/captain') ? '/captain/drivers/new' : '/admin/drivers/new')}
                       className="inline-flex items-center px-3.5 py-2.5 bg-white text-blue-900 hover:bg-blue-50 text-xs font-black rounded-xl transition-all shadow-md gap-1.5 cursor-pointer"
                     >
                       <UserPlus className="w-4 h-4 text-blue-800" />
                       <span>New Driver</span>
                     </button>
                     <button
-                      onClick={() => navigate('/admin/support-staff/new')}
+                      onClick={() => navigate(location.pathname.startsWith('/operator') ? '/operator/support-staff/new' : location.pathname.startsWith('/captain') ? '/captain/support-staff/new' : '/admin/support-staff/new')}
                       className="inline-flex items-center px-3.5 py-2.5 bg-white/20 hover:bg-white/30 border border-white/30 text-white text-xs font-bold rounded-xl transition-all shadow-xs gap-1.5 cursor-pointer"
                     >
                       <UserPlus className="w-4 h-4 text-white" />
