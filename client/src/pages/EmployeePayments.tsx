@@ -835,35 +835,19 @@ export const EmployeePayments: React.FC = () => {
   const allEmployeeRecords = useMemo((): EmployeePaymentRecord[] => {
     const map = new Map<string, EmployeePaymentRecord>();
 
-    const findOrCreateRecord = (
+    const findRegisteredRecord = (
       name: string,
-      code: string,
-      defaultRole: "Driver" | "Helper" | "Captain"
-    ): EmployeePaymentRecord => {
+      code: string
+    ): EmployeePaymentRecord | null => {
       const key = (code || name).toLowerCase();
-      let rec = map.get(key);
-      if (rec) return rec;
+      const byKey = map.get(key);
+      if (byKey) return byKey;
       const byCode = code
         ? Array.from(map.values()).find((r) => r.employee_code && r.employee_code.toLowerCase() === code.toLowerCase())
         : undefined;
       if (byCode) return byCode;
       const byName = Array.from(map.values()).find((r) => r.full_name.toLowerCase() === name.toLowerCase());
-      if (byName) return byName;
-
-      rec = {
-        id: key,
-        full_name: name,
-        employee_code: code || "-",
-        role: defaultRole,
-        tasksHandled: 0,
-        salaryEarned: 0,
-        pendingDue: 0,
-        settledTotal: 0,
-        advancePaid: 0,
-        trips: []
-      };
-      map.set(key, rec);
-      return rec;
+      return byName || null;
     };
 
     // 1. Initialize registered employees
@@ -888,7 +872,7 @@ export const EmployeePayments: React.FC = () => {
       });
     });
 
-    // 2. Accumulate tasks
+    // 2. Accumulate tasks ONLY for currently registered employees (do not resurrect deleted employees)
     periodFilteredTasks.forEach((t) => {
       const isTripPaid = t.payment_status === "Paid";
       const slots: { data: any; defaultRole: "Driver" | "Helper" | "Captain"; slotKey: "driver1" | "driver2" | "helper" | "captain" }[] = [
@@ -898,11 +882,12 @@ export const EmployeePayments: React.FC = () => {
         { data: t.captain, defaultRole: "Captain", slotKey: "captain" }
       ];
 
-      slots.forEach(({ data, defaultRole, slotKey }) => {
+      slots.forEach(({ data, slotKey }) => {
         if (!data || !data.employee_name) return;
         const name = String(data.employee_name).trim();
         const code = (data.employee_code || "").trim();
-        const rec = findOrCreateRecord(name, code, defaultRole);
+        const rec = findRegisteredRecord(name, code);
+        if (!rec) return;
 
         const sal = Number(data.salary_amount) || 0;
         const adv = Number(data.advance_amount) || 0;
@@ -933,7 +918,7 @@ export const EmployeePayments: React.FC = () => {
       });
     });
 
-    // 3. Reconcile direct recorded payments (so Bata/Salary/Advance payouts show even if trip salary was ₹0)
+    // 3. Reconcile direct recorded payments ONLY for currently registered employees
     const recordedTotalsMap = new Map<EmployeePaymentRecord, { totalPaid: number; nonAdvancePaid: number }>();
     periodFilteredPayments.forEach((p) => {
       const amt = Number(p.amount) || 0;
@@ -941,9 +926,8 @@ export const EmployeePayments: React.FC = () => {
       const name = String(p.employee_name || "").trim();
       const code = String(p.employee_code || "").trim();
       if (!name && !code) return;
-      const defaultRole: "Driver" | "Helper" | "Captain" =
-        p.role === "Helper" || p.role === "Captain" ? (p.role as any) : "Driver";
-      const rec = findOrCreateRecord(name || code, code, defaultRole);
+      const rec = findRegisteredRecord(name || code, code);
+      if (!rec) return;
 
       const entry = recordedTotalsMap.get(rec) || { totalPaid: 0, nonAdvancePaid: 0 };
       entry.totalPaid += amt;

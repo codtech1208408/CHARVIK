@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '../components/common/Toast';
 import { Modal } from '../components/common/Modal';
+import { api } from '../services/api';
 import * as XLSX from 'xlsx';
 
 
@@ -42,7 +43,12 @@ export interface ServicePartner {
   createdAt?: string;
 }
 
-const INITIAL_SERVICE_PARTNERS: ServicePartner[] = [];
+const isDummyPartner = (p: any) =>
+  !p ||
+  String(p.id).startsWith('SP-10') ||
+  p.name === 'kavya' ||
+  p.contactPerson === 'NEELAM HARISH' ||
+  p.mobile === '+918074194666';
 
 export const ServicePartners: React.FC = () => {
   const { success, error } = useToast();
@@ -53,17 +59,54 @@ export const ServicePartners: React.FC = () => {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          return parsed.filter((p: any) =>
-            !String(p.id).startsWith('SP-10') &&
-            p.name !== 'kavya' &&
-            p.contactPerson !== 'NEELAM HARISH' &&
-            p.mobile !== '+918074194666'
-          );
+          return parsed.filter((p: any) => !isDummyPartner(p));
         }
       }
     } catch { }
     return [];
   });
+  const [loading, setLoading] = useState(true);
+
+  const loadPartners = async () => {
+    try {
+      setLoading(true);
+      const remoteList = await api.getServicePartners();
+      let cleanRemote = (Array.isArray(remoteList) ? remoteList : []).filter((p: any) => !isDummyPartner(p));
+
+      // One-time migration: if local browser has partners created before cloud sync was wired, push them to cloud
+      try {
+        const deletedRaw = localStorage.getItem('charvik_deleted_service_partners');
+        const deletedSet = new Set<string>(deletedRaw ? JSON.parse(deletedRaw).map((x: any) => String(x)) : []);
+        const localRaw = localStorage.getItem('charvik_service_partners');
+        if (localRaw) {
+          const localParsed = JSON.parse(localRaw);
+          if (Array.isArray(localParsed)) {
+            const remoteIds = new Set(cleanRemote.map((r: any) => String(r.id)));
+            const missingInCloud = localParsed.filter(
+              (lp: any) => lp && !isDummyPartner(lp) && !deletedSet.has(String(lp.id)) && !remoteIds.has(String(lp.id))
+            );
+            for (const mp of missingInCloud) {
+              const saved = await api.createServicePartner(mp).catch(() => mp);
+              cleanRemote = [saved, ...cleanRemote.filter((x: any) => String(x.id) !== String(saved.id))];
+            }
+          }
+        }
+      } catch { }
+
+      setPartners(cleanRemote);
+      try {
+        localStorage.setItem('charvik_service_partners', JSON.stringify(cleanRemote));
+      } catch { }
+    } catch (err: any) {
+      error(err?.message || 'Failed to load service partners');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadPartners();
+  }, []);
 
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
@@ -90,7 +133,7 @@ export const ServicePartners: React.FC = () => {
     notes: ''
   });
 
-  // Save to localStorage
+  // Save to localStorage cache
   useEffect(() => {
     try {
       localStorage.setItem('charvik_service_partners', JSON.stringify(partners));
@@ -150,7 +193,7 @@ export const ServicePartners: React.FC = () => {
   };
 
   // Handle Save
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name?.trim()) {
       error('Please enter the Service Partner Name');
@@ -165,37 +208,60 @@ export const ServicePartners: React.FC = () => {
       return;
     }
 
-    if (editingPartner) {
-      setPartners((prev) =>
-        prev.map((p) => (p.id === editingPartner.id ? ({ ...p, ...formData } as ServicePartner) : p))
-      );
-      success(`Partner "${formData.name}" updated successfully.`);
-    } else {
-      const newPartner: ServicePartner = {
-        id: `SP-${Date.now().toString().slice(-4)}`,
-        name: formData.name.trim(),
-        contactPerson: formData.contactPerson.trim(),
-        mobile: formData.mobile.trim(),
-        alternateMobile: formData.alternateMobile?.trim() || '',
-        category: (formData.category as any) || 'Mechanical',
-        location: formData.location?.trim() || 'Hyderabad',
-        address: formData.address?.trim() || '',
-        status: (formData.status as any) || 'Active',
-        notes: formData.notes?.trim() || '',
-        createdAt: new Date().toISOString()
-      };
-      setPartners((prev) => [newPartner, ...prev]);
-      success(`Service Partner "${newPartner.name}" added successfully.`);
+    try {
+      if (editingPartner) {
+        const updatedPartner: ServicePartner = {
+          ...editingPartner,
+          ...formData,
+          name: formData.name.trim(),
+          contactPerson: formData.contactPerson.trim(),
+          mobile: formData.mobile.trim(),
+          alternateMobile: formData.alternateMobile?.trim() || '',
+          category: (formData.category as any) || 'Mechanical',
+          location: formData.location?.trim() || 'Hyderabad',
+          address: formData.address?.trim() || '',
+          status: (formData.status as any) || 'Active',
+          notes: formData.notes?.trim() || ''
+        };
+        await api.updateServicePartner(editingPartner.id, updatedPartner);
+        setPartners((prev) =>
+          prev.map((p) => (p.id === editingPartner.id ? updatedPartner : p))
+        );
+        success(`Partner "${updatedPartner.name}" updated successfully.`);
+      } else {
+        const newPartner: ServicePartner = {
+          id: `SP-${Date.now()}`,
+          name: formData.name.trim(),
+          contactPerson: formData.contactPerson.trim(),
+          mobile: formData.mobile.trim(),
+          alternateMobile: formData.alternateMobile?.trim() || '',
+          category: (formData.category as any) || 'Mechanical',
+          location: formData.location?.trim() || 'Hyderabad',
+          address: formData.address?.trim() || '',
+          status: (formData.status as any) || 'Active',
+          notes: formData.notes?.trim() || '',
+          createdAt: new Date().toISOString()
+        };
+        const saved = await api.createServicePartner(newPartner);
+        setPartners((prev) => [saved || newPartner, ...prev.filter((p) => p.id !== (saved?.id || newPartner.id))]);
+        success(`Service Partner "${newPartner.name}" added successfully.`);
+      }
+      setIsModalOpen(false);
+    } catch (err: any) {
+      error(err?.message || 'Failed to save service partner');
     }
-
-    setIsModalOpen(false);
   };
 
   // Handle Delete
-  const handleDelete = (id: string, name: string) => {
+  const handleDelete = async (id: string, name: string) => {
     if (window.confirm(`Are you sure you want to remove "${name}" from Service Partners?`)) {
-      setPartners((prev) => prev.filter((p) => p.id !== id));
-      success(`Service Partner "${name}" removed.`);
+      try {
+        await api.deleteServicePartner(id);
+        setPartners((prev) => prev.filter((p) => p.id !== id));
+        success(`Service Partner "${name}" removed.`);
+      } catch (err: any) {
+        error(err?.message || 'Failed to remove service partner');
+      }
     }
   };
 

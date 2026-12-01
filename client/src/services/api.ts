@@ -424,9 +424,9 @@ function unpackEmployeeMeta(emp: any) {
   return res;
 }
 
-function getDeletedEmployeeIds(): Set<string> {
+function getLocalDeletedIds(tableKey: string): Set<string> {
   try {
-    const raw = localStorage.getItem('charvik_deleted_employees');
+    const raw = localStorage.getItem(`charvik_deleted_${tableKey}`);
     const parsed = raw ? JSON.parse(raw) : [];
     return new Set(Array.isArray(parsed) ? parsed.map((id: any) => String(id)) : []);
   } catch {
@@ -434,29 +434,77 @@ function getDeletedEmployeeIds(): Set<string> {
   }
 }
 
-async function syncEmployeesCloudBackup(list: any[]) {
+function getDeletedEmployeeIds(): Set<string> {
+  return getLocalDeletedIds('employees');
+}
+
+async function syncCloudSettingJson(
+  settingKey: string,
+  data: any,
+  description: string,
+  maxBytes = 400000
+) {
   try {
-    const clean = (list || []).filter(x => x && x.is_archived !== 1 && !isDummySeedEmployee(x));
-    let payloadStr = JSON.stringify(clean.slice(0, 150));
-    if (payloadStr.length > 400000) {
-      const stripped = clean.slice(0, 150).map((item: any) => {
+    let payloadStr = JSON.stringify(data);
+    if (Array.isArray(data) && payloadStr.length > maxBytes) {
+      const stripped = data.map((item: any) => {
+        if (!item || typeof item !== 'object') return item;
         const copy: any = { ...item };
         for (const k of Object.keys(copy)) {
-          if (typeof copy[k] === 'string' && copy[k].startsWith('data:image/')) {
+          const val = copy[k];
+          if (typeof val === 'string' && val.startsWith('data:image/')) {
             copy[k] = '[stored_in_idb]';
+          } else if (Array.isArray(val)) {
+            copy[k] = val.map((el: any) =>
+              typeof el === 'string' && el.startsWith('data:image/') ? '[stored_in_idb]' : el
+            );
           }
         }
         return copy;
       });
       payloadStr = JSON.stringify(stripped);
     }
-    await supabase.from('application_settings').upsert({
-      key: 'cloud_sync_employees',
-      value: payloadStr,
-      description: 'Cloud backup for employees directory',
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'key' });
+    await supabase.from('application_settings').upsert(
+      {
+        key: settingKey,
+        value: payloadStr,
+        description,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: 'key' }
+    );
   } catch { }
+}
+
+async function markDeletedId(tableKey: string, itemId: any) {
+  const idStr = String(itemId);
+  const set = getLocalDeletedIds(tableKey);
+  if (!set.has(idStr)) {
+    set.add(idStr);
+    const arr = Array.from(set);
+    try {
+      localStorage.setItem(`charvik_deleted_${tableKey}`, JSON.stringify(arr));
+    } catch { }
+    await syncCloudSettingJson(`cloud_sync_deleted_${tableKey}`, arr, `Deleted IDs for ${tableKey}`);
+  }
+}
+
+async function unmarkDeletedId(tableKey: string, itemId: any) {
+  const idStr = String(itemId);
+  const set = getLocalDeletedIds(tableKey);
+  if (set.has(idStr)) {
+    set.delete(idStr);
+    const arr = Array.from(set);
+    try {
+      localStorage.setItem(`charvik_deleted_${tableKey}`, JSON.stringify(arr));
+    } catch { }
+    await syncCloudSettingJson(`cloud_sync_deleted_${tableKey}`, arr, `Deleted IDs for ${tableKey}`);
+  }
+}
+
+async function syncEmployeesCloudBackup(list: any[]) {
+  const clean = (list || []).filter(x => x && x.is_archived !== 1 && !isDummySeedEmployee(x));
+  await syncCloudSettingJson('cloud_sync_employees', clean.slice(0, 150), 'Cloud backup for employees directory');
 }
 
 function computeSequentialEmployeeCode(role: string, existing: any[]): string {
@@ -614,17 +662,27 @@ async function loadMergedEmployees(filterOpts?: { role?: string; status?: string
   let merged = (await getReliableCollection<any>('employees')) || [];
   merged = merged.filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x));
 
-  // 2. Non-blocking parallel fetch from Supabase (employees table + cloud_sync_employees backup)
+  // 2. Non-blocking parallel fetch from Supabase (employees table + cloud_sync_employees + cloud_sync_deleted_employees)
   try {
     const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject(new Error('timeout')), 2500));
     const remoteQueries = Promise.allSettled([
       supabase.from('employees').select('*').eq('is_archived', 0).order('id', { ascending: false }),
-      supabase.from('application_settings').select('value').eq('key', 'cloud_sync_employees').single()
+      supabase.from('application_settings').select('value').eq('key', 'cloud_sync_employees').single(),
+      supabase.from('application_settings').select('value').eq('key', 'cloud_sync_deleted_employees').single()
     ]);
 
     const results = await Promise.race([remoteQueries, timeoutPromise]);
     if (Array.isArray(results)) {
-      const [empRes, appRes] = results;
+      const [empRes, appRes, delRes] = results;
+      if (delRes?.status === 'fulfilled' && !delRes.value?.error && delRes.value?.data?.value) {
+        try {
+          const parsedDel = JSON.parse(delRes.value.data.value);
+          if (Array.isArray(parsedDel)) {
+            parsedDel.forEach((id: any) => deletedIds.add(String(id)));
+            localStorage.setItem('charvik_deleted_employees', JSON.stringify(Array.from(deletedIds)));
+          }
+        } catch { }
+      }
       if (empRes?.status === 'fulfilled' && !empRes.value?.error && Array.isArray(empRes.value?.data) && empRes.value.data.length > 0) {
         const remoteValid = empRes.value.data.filter((x: any) => x && x.is_archived !== 1 && !deletedIds.has(String(x.id)) && !isDummySeedEmployee(x));
         merged = mergeSeedCollection(merged, remoteValid);
@@ -755,20 +813,52 @@ async function handleFallbackTableCrud(
   if (!isItemRoute) {
     if (method === 'GET') {
       // Get deleted IDs to prevent resurrection of deleted items
-      let deletedIds = new Set<string>();
-      try {
-        const delKey = `charvik_deleted_${tableKey}`;
-        const existingDeleted = JSON.parse(localStorage.getItem(delKey) || '[]');
-        if (Array.isArray(existingDeleted)) {
-          deletedIds = new Set(existingDeleted.map((id: any) => String(id)));
-        }
-      } catch { }
+      const deletedIds = getLocalDeletedIds(tableKey);
 
       // 1. First retrieve reliable local items (IndexedDB + localStorage)
       let localList = (await getReliableCollection<any>(tableKey)) || [];
       localList = localList.filter((x: any) => x && x?.is_archived !== 1 && !deletedIds.has(String(x.id)));
 
-      // 2. If local store is empty and user hasn't explicitly deleted all items, seed with baseline operational data
+      // 2. Attempt parallel Supabase sync (table + application_settings cloud_sync backup + cloud deleted IDs)
+      try {
+        const timeoutPromise = new Promise<any>((_, reject) =>
+          setTimeout(() => reject(new Error('timeout')), 2500)
+        );
+        const queries = Promise.allSettled([
+          supabase.from(supabaseTable).select('*').order('id', { ascending: false }),
+          supabase.from('application_settings').select('value').eq('key', `cloud_sync_${tableKey}`).single(),
+          supabase.from('application_settings').select('value').eq('key', `cloud_sync_deleted_${tableKey}`).single()
+        ]);
+        const results = await Promise.race([queries, timeoutPromise]);
+        if (Array.isArray(results)) {
+          const [tableRes, appRes, delRes] = results;
+          if (delRes?.status === 'fulfilled' && !delRes.value?.error && delRes.value?.data?.value) {
+            try {
+              const parsedDel = JSON.parse(delRes.value.data.value);
+              if (Array.isArray(parsedDel)) {
+                parsedDel.forEach((id: any) => deletedIds.add(String(id)));
+                localStorage.setItem(`charvik_deleted_${tableKey}`, JSON.stringify(Array.from(deletedIds)));
+              }
+            } catch { }
+          }
+          if (tableRes?.status === 'fulfilled' && !tableRes.value?.error && Array.isArray(tableRes.value?.data) && tableRes.value.data.length > 0) {
+            const remoteValid = tableRes.value.data.filter((x: any) => x && x?.is_archived !== 1 && !deletedIds.has(String(x.id)));
+            localList = mergeSeedCollection(localList, remoteValid).filter((x: any) => !deletedIds.has(String(x.id)));
+          }
+          if (appRes?.status === 'fulfilled' && !appRes.value?.error && appRes.value?.data?.value) {
+            try {
+              const parsed = JSON.parse(appRes.value.data.value);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                const backupValid = parsed.filter((x: any) => x && x?.is_archived !== 1 && !deletedIds.has(String(x.id)));
+                localList = mergeSeedCollection(localList, backupValid).filter((x: any) => !deletedIds.has(String(x.id)));
+              }
+            } catch { }
+          }
+          setLocalCollection(tableKey, localList);
+        }
+      } catch { }
+
+      // 3. Seed baseline ONLY if no records exist locally or in cloud
       if (localList.length === 0 && deletedIds.size === 0) {
         if (tableKey === 'buses') localList = [...BASE_FLEET_BUSES];
         else if (tableKey === 'routes' || tableKey === 'transit_routes') localList = [...BASE_FLEET_ROUTES];
@@ -799,32 +889,6 @@ async function handleFallbackTableCrud(
         }
       }
 
-      // 3. Attempt non-blocking Supabase sync (max 1500ms timeout)
-      // ONLY merge if Supabase returns 1 or more actual rows! NEVER overwrite with empty array []!
-      try {
-        const timeoutPromise = new Promise<{ data: any; error: any }>((_, reject) =>
-          setTimeout(() => reject(new Error('timeout')), 1500)
-        );
-        const supabasePromise = supabase.from(supabaseTable).select('*').order('id', { ascending: false });
-        const { data, error } = await Promise.race([supabasePromise, timeoutPromise]);
-        if (!error && Array.isArray(data) && data.length > 0) {
-          const remoteValid = data.filter((x: any) => x && x?.is_archived !== 1 && !deletedIds.has(String(x.id)));
-          localList = mergeSeedCollection(remoteValid, localList).filter((x: any) => !deletedIds.has(String(x.id)));
-          setLocalCollection(tableKey, localList);
-        } else {
-          // Cloud sync backup fallback for tables stored as application_settings JSON
-          const { data: appData } = await supabase.from('application_settings').select('value').eq('key', `cloud_sync_${tableKey}`).single();
-          if (appData && appData.value) {
-            const parsed = JSON.parse(appData.value);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              const remoteValid = parsed.filter((x: any) => x && x?.is_archived !== 1 && !deletedIds.has(String(x.id)));
-              localList = mergeSeedCollection(remoteValid, localList).filter((x: any) => !deletedIds.has(String(x.id)));
-              setLocalCollection(tableKey, localList);
-            }
-          }
-        }
-      } catch { }
-
       let list = localList.filter((x: any) => !deletedIds.has(String(x.id)));
       if (tableKey === 'buses') list = list.map(unpackBusMeta);
       if (options?.enrich) list = options.enrich(list);
@@ -845,16 +909,29 @@ async function handleFallbackTableCrud(
         record.id = Date.now();
       }
 
-      // 1. Immediately persist to local collection (IndexedDB + localStorage)
-      const currentList = (await getReliableCollection<any>(tableKey)) || [];
+      await unmarkDeletedId(tableKey, record.id);
+
+      // 1. Pull latest from reliable local + cloud backup so another laptop's items are preserved
+      let currentList = (await getReliableCollection<any>(tableKey)) || [];
+      try {
+        const { data: appData } = await supabase.from('application_settings').select('value').eq('key', `cloud_sync_${tableKey}`).single();
+        if (appData?.value) {
+          const parsed = JSON.parse(appData.value);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            const delIds = getLocalDeletedIds(tableKey);
+            currentList = mergeSeedCollection(currentList, parsed.filter((x: any) => x && !delIds.has(String(x.id))));
+          }
+        }
+      } catch { }
+
       const updatedList = [record, ...currentList.filter((x: any) => String(x.id) !== String(record.id))];
       setLocalCollection(tableKey, updatedList);
+      await setIdbCollection(tableKey, updatedList);
 
-      // 2. Background attempt to insert into Supabase
+      // 2. Sync to Supabase table (if table exists)
       let savedData: any = null;
       let payloadToInsert = { ...record };
 
-      // Convert any empty date/time strings to null so Postgres DATE type doesn't throw syntax error
       for (const [k, v] of Object.entries(payloadToInsert)) {
         if (v === '' && (k.endsWith('_date') || k.endsWith('_expiry') || k.endsWith('_upto'))) {
           payloadToInsert[k] = null;
@@ -862,7 +939,6 @@ async function handleFallbackTableCrud(
       }
       if (tableKey === 'buses') {
         payloadToInsert = packBusMeta(payloadToInsert);
-        // Strip custom columns not present in Supabase buses table schema cache
         delete payloadToInsert.registration_date;
         delete payloadToInsert.tax_valid_upto;
         delete payloadToInsert.aitp_valid_upto;
@@ -895,16 +971,10 @@ async function handleFallbackTableCrud(
       const finalRecord = { ...record, ...(savedData || {}) };
       const reList = [finalRecord, ...currentList.filter((x: any) => String(x.id) !== String(finalRecord.id))];
       setLocalCollection(tableKey, reList);
+      await setIdbCollection(tableKey, reList);
 
-      // Cloud sync backup in application_settings
-      try {
-        supabase.from('application_settings').upsert({
-          key: `cloud_sync_${tableKey}`,
-          value: JSON.stringify(reList.slice(0, 100)),
-          description: `Cloud backup for ${tableKey}`,
-          updated_at: new Date().toISOString()
-        }).catch(() => { });
-      } catch { }
+      // 3. Await reliable cloud backup in application_settings (essential for tables without dedicated Postgres tables or cross-laptop sync)
+      await syncCloudSettingJson(`cloud_sync_${tableKey}`, reList.slice(0, 100), `Cloud backup for ${tableKey}`);
 
       return finalRecord;
     }
@@ -928,8 +998,18 @@ async function handleFallbackTableCrud(
       const updateData = { ...body };
       delete updateData.id;
 
-      // 1. Immediately update local collection
-      const currentList = (await getReliableCollection<any>(tableKey)) || [];
+      // 1. Update local + cloud-merged collection
+      let currentList = (await getReliableCollection<any>(tableKey)) || [];
+      try {
+        const { data: appData } = await supabase.from('application_settings').select('value').eq('key', `cloud_sync_${tableKey}`).single();
+        if (appData?.value) {
+          const parsed = JSON.parse(appData.value);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            currentList = mergeSeedCollection(currentList, parsed);
+          }
+        }
+      } catch { }
+
       let updatedList = currentList.map((x: any) =>
         String(x.id) === String(itemId) ? { ...x, ...updateData } : x
       );
@@ -937,8 +1017,9 @@ async function handleFallbackTableCrud(
         updatedList.unshift({ id: itemId, ...updateData });
       }
       setLocalCollection(tableKey, updatedList);
+      await setIdbCollection(tableKey, updatedList);
 
-      // 2. Background upsert to Supabase
+      // 2. Background upsert to Supabase table (if present)
       try {
         let payloadToUpsert: any = { id: itemId, ...updateData };
 
@@ -974,48 +1055,37 @@ async function handleFallbackTableCrud(
         }
       } catch { }
 
-      try {
-        supabase.from('application_settings').upsert({
-          key: `cloud_sync_${tableKey}`,
-          value: JSON.stringify(updatedList.slice(0, 100)),
-          description: `Cloud backup for ${tableKey}`,
-          updated_at: new Date().toISOString()
-        }).catch(() => { });
-      } catch { }
+      await syncCloudSettingJson(`cloud_sync_${tableKey}`, updatedList.slice(0, 100), `Cloud backup for ${tableKey}`);
 
       const found = updatedList.find((x: any) => String(x.id) === String(itemId));
       return found || { ...body, id: itemId };
     }
 
     if (method === 'DELETE') {
-      // 1. Immediately track deleted ID in localStorage so it can never be re-seeded or revived
+      // 1. Track deleted ID locally AND in cloud so it does not resurrect across laptops
+      await markDeletedId(tableKey, itemId);
+
+      // 2. Immediately delete from local collection + cloud list
+      let currentList = (await getReliableCollection<any>(tableKey)) || [];
       try {
-        const delKey = `charvik_deleted_${tableKey}`;
-        const existingDeleted = JSON.parse(localStorage.getItem(delKey) || '[]');
-        if (Array.isArray(existingDeleted) && !existingDeleted.includes(String(itemId))) {
-          existingDeleted.push(String(itemId));
-          localStorage.setItem(delKey, JSON.stringify(existingDeleted));
+        const { data: appData } = await supabase.from('application_settings').select('value').eq('key', `cloud_sync_${tableKey}`).single();
+        if (appData?.value) {
+          const parsed = JSON.parse(appData.value);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            currentList = mergeSeedCollection(currentList, parsed);
+          }
         }
       } catch { }
-
-      // 2. Immediately delete from local collection
-      const currentList = (await getReliableCollection<any>(tableKey)) || [];
       const updatedList = currentList.filter((x: any) => String(x.id) !== String(itemId));
       setLocalCollection(tableKey, updatedList);
+      await setIdbCollection(tableKey, updatedList);
 
-      // 3. Background delete from Supabase
+      // 3. Delete from Supabase table + update cloud backup
       try {
         await supabase.from(supabaseTable).delete().eq('id', itemId);
       } catch { }
 
-      try {
-        supabase.from('application_settings').upsert({
-          key: `cloud_sync_${tableKey}`,
-          value: JSON.stringify(updatedList.slice(0, 100)),
-          description: `Cloud backup for ${tableKey}`,
-          updated_at: new Date().toISOString()
-        }).catch(() => { });
-      } catch { }
+      await syncCloudSettingJson(`cloud_sync_${tableKey}`, updatedList.slice(0, 100), `Cloud backup for ${tableKey}`);
 
       return { success: true };
     }
@@ -1618,15 +1688,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         });
 
         // Un-blacklist ID if it had been marked deleted
-        try {
-          const delRaw = localStorage.getItem('charvik_deleted_employees');
-          if (delRaw) {
-            const delArr = JSON.parse(delRaw);
-            if (Array.isArray(delArr)) {
-              localStorage.setItem('charvik_deleted_employees', JSON.stringify(delArr.filter((d: any) => String(d) !== String(newId))));
-            }
-          }
-        } catch { }
+        await unmarkDeletedId('employees', newId);
 
         const list = [record, ...cleanExisting];
         setLocalCollection('employees', list);
@@ -1695,13 +1757,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
       }
 
       if (method === 'DELETE') {
-        try {
-          const existingDeleted = JSON.parse(localStorage.getItem('charvik_deleted_employees') || '[]');
-          if (Array.isArray(existingDeleted) && !existingDeleted.includes(String(itemId))) {
-            existingDeleted.push(String(itemId));
-            localStorage.setItem('charvik_deleted_employees', JSON.stringify(existingDeleted));
-          }
-        } catch { }
+        await markDeletedId('employees', itemId);
 
         const current = await getReliableCollection<any>('employees');
         const list = current.filter(x => String(x.id) !== String(itemId));
@@ -1714,7 +1770,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             await supabase.from('employees').update({ is_archived: 1 }).eq('id', itemId);
           }
         } catch { }
-        syncEmployeesCloudBackup(list).catch(() => { });
+        await syncEmployeesCloudBackup(list);
         return { success: true } as any;
       }
     }
@@ -2406,14 +2462,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         } catch { }
 
         // Background sync to Supabase application_settings
-        try {
-          supabase.from('application_settings').upsert({
-            key: 'cloud_sync_staff_credentials',
-            value: JSON.stringify(uniqueCreds),
-            description: 'Unified cloud sync for staff credentials',
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'key' }).catch(() => {});
-        } catch { }
+        await syncCloudSettingJson('cloud_sync_staff_credentials', uniqueCreds, 'Unified cloud sync for staff credentials');
 
         return uniqueCreds as any;
       }
@@ -2732,6 +2781,13 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     }) as any;
   }
 
+  // 17H-2b. SERVICE PARTNERS FALLBACK
+  if (path.startsWith('/service-partners')) {
+    return handleFallbackTableCrud('service_partners', 'service_partners', path, method, body, params, {
+      idGenerator: () => Date.now()
+    }) as any;
+  }
+
   // 17H-3. WEBSITE INQUIRIES FALLBACK
   if (path === '/inquiries' || path.startsWith('/inquiries/')) {
     return handleFallbackTableCrud('website_inquiries', 'website_inquiries', path, method, body, params, {
@@ -2906,16 +2962,49 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
   // 18. NOTIFICATIONS, SETTINGS, AUDIT LOGS, REPORTS
   if (path === '/notifications') return [] as any;
   if (path === '/settings') {
-    if (method === 'POST') {
-      try {
-        localStorage.setItem('charvik_app_settings', JSON.stringify(body));
-      } catch { }
-      return { success: true, ...body } as any;
-    }
+    let localSettings: Record<string, any> = {};
     try {
       const saved = localStorage.getItem('charvik_app_settings');
-      if (saved) return JSON.parse(saved);
+      if (saved) localSettings = JSON.parse(saved) || {};
     } catch { }
+
+    if (method === 'POST' || method === 'PUT') {
+      let cloudSettings: Record<string, any> = {};
+      try {
+        const { data } = await supabase
+          .from('application_settings')
+          .select('value')
+          .eq('key', 'cloud_sync_app_settings')
+          .maybeSingle();
+        if (data?.value) cloudSettings = JSON.parse(data.value) || {};
+      } catch { }
+      const merged = { company_name: 'Charvik Staffing Consultancy', ...cloudSettings, ...localSettings, ...(body || {}) };
+      try {
+        localStorage.setItem('charvik_app_settings', JSON.stringify(merged));
+      } catch { }
+      await syncCloudSettingJson('cloud_sync_app_settings', merged, 'Unified cloud sync for app settings');
+      return { success: true, ...merged } as any;
+    }
+
+    try {
+      const { data } = await supabase
+        .from('application_settings')
+        .select('value')
+        .eq('key', 'cloud_sync_app_settings')
+        .maybeSingle();
+      if (data?.value) {
+        const cloudSettings = JSON.parse(data.value) || {};
+        const merged = { company_name: 'Charvik Staffing Consultancy', ...localSettings, ...cloudSettings };
+        try {
+          localStorage.setItem('charvik_app_settings', JSON.stringify(merged));
+        } catch { }
+        return merged as any;
+      }
+    } catch { }
+
+    if (Object.keys(localSettings).length > 0) {
+      return { company_name: 'Charvik Staffing Consultancy', ...localSettings } as any;
+    }
     return { company_name: 'Charvik Staffing Consultancy' } as any;
   }
   // 17M. FLEET MAINTENANCE VEHICLE UPSERT & DELETE FALLBACK
@@ -3044,14 +3133,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
       const updatedCache = { summary, transactions: list };
       localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
 
-      try {
-        supabase.from('application_settings').upsert({
-          key: 'cloud_sync_income_expenses',
-          value: JSON.stringify(list.slice(0, 200)),
-          description: 'Cloud backup for income & expenses transactions',
-          updated_at: new Date().toISOString()
-        }).catch(() => { });
-      } catch { }
+      await syncCloudSettingJson('cloud_sync_income_expenses', list.slice(0, 200), 'Cloud backup for income & expenses transactions');
 
       return record as any;
     }
@@ -3076,14 +3158,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
       const updatedCache = { summary, transactions: list };
       localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
 
-      try {
-        supabase.from('application_settings').upsert({
-          key: 'cloud_sync_income_expenses',
-          value: JSON.stringify(list.slice(0, 200)),
-          description: 'Cloud backup for income & expenses transactions',
-          updated_at: new Date().toISOString()
-        }).catch(() => { });
-      } catch { }
+      await syncCloudSettingJson('cloud_sync_income_expenses', list.slice(0, 200), 'Cloud backup for income & expenses transactions');
 
       return { success: true } as any;
     }
@@ -3108,14 +3183,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
       const updatedCache = { summary, transactions: list };
       localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
 
-      try {
-        supabase.from('application_settings').upsert({
-          key: 'cloud_sync_income_expenses',
-          value: JSON.stringify(list.slice(0, 200)),
-          description: 'Cloud backup for income & expenses transactions',
-          updated_at: new Date().toISOString()
-        }).catch(() => { });
-      } catch { }
+      await syncCloudSettingJson('cloud_sync_income_expenses', list.slice(0, 200), 'Cloud backup for income & expenses transactions');
 
       return { success: true } as any;
     }
@@ -4886,14 +4954,7 @@ export const api = {
     localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
 
     // 2. Persist to Supabase application_settings
-    try {
-      supabase.from('application_settings').upsert({
-        key: 'cloud_sync_income_expenses',
-        value: JSON.stringify(list.slice(0, 200)),
-        description: 'Cloud backup for income & expenses transactions',
-        updated_at: new Date().toISOString()
-      }).catch(() => { });
-    } catch { }
+    await syncCloudSettingJson('cloud_sync_income_expenses', list.slice(0, 200), 'Cloud backup for income & expenses transactions');
 
     // 3. Network call / cloud fallback
     try {
@@ -4927,14 +4988,7 @@ export const api = {
     const updatedCache = { summary, transactions: list };
     localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
 
-    try {
-      supabase.from('application_settings').upsert({
-        key: 'cloud_sync_income_expenses',
-        value: JSON.stringify(list.slice(0, 200)),
-        description: 'Cloud backup for income & expenses transactions',
-        updated_at: new Date().toISOString()
-      }).catch(() => { });
-    } catch { }
+    await syncCloudSettingJson('cloud_sync_income_expenses', list.slice(0, 200), 'Cloud backup for income & expenses transactions');
 
     try {
       const res = await request<any>(`/income-expenses/${id}`, {
@@ -4967,14 +5021,7 @@ export const api = {
     const updatedCache = { summary, transactions: list };
     localStorage.setItem('charvik_income_expenses_cache', JSON.stringify(updatedCache));
 
-    try {
-      supabase.from('application_settings').upsert({
-        key: 'cloud_sync_income_expenses',
-        value: JSON.stringify(list.slice(0, 200)),
-        description: 'Cloud backup for income & expenses transactions',
-        updated_at: new Date().toISOString()
-      }).catch(() => { });
-    } catch { }
+    await syncCloudSettingJson('cloud_sync_income_expenses', list.slice(0, 200), 'Cloud backup for income & expenses transactions');
 
     try {
       const res = await request<any>(`/income-expenses/${id}`, {
@@ -5330,6 +5377,12 @@ export const api = {
   createDonation: (data: any) => request<any>('/donations', { method: 'POST', body: JSON.stringify(data) }),
   updateDonation: (id: string | number, data: any) => request<any>(`/donations/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteDonation: (id: string | number) => request<any>(`/donations/${id}`, { method: 'DELETE' }),
+
+  // Service Partners Management
+  getServicePartners: () => request<any[]>('/service-partners'),
+  createServicePartner: (data: any) => request<any>('/service-partners', { method: 'POST', body: JSON.stringify(data) }),
+  updateServicePartner: (id: string | number, data: any) => request<any>(`/service-partners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteServicePartner: (id: string | number) => request<any>(`/service-partners/${id}`, { method: 'DELETE' }),
 
   // Website Inquiries Management
   getInquiries: () => request<any[]>('/inquiries'),
