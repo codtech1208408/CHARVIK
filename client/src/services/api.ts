@@ -4487,7 +4487,7 @@ export const api = {
     }
 
     // Filter out dummy seed records & deleted items
-    records = records.filter((r) => r && !deletedIds.has(String(r.id)) && r.record_number !== 'VT-REC-2026-001' && r.record_number !== 'VT-REC-2026-002' && r.bill_to_name !== 'Sri Krishna Travels');
+    records = records.filter((r) => r && !deletedIds.has(String(r.id)) && r.bill_to_name !== 'Sri Krishna Travels');
 
     if (params?.status && params.status !== 'All') {
       records = records.filter((r) => r.payment_status === params.status);
