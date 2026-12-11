@@ -2524,8 +2524,8 @@ export const VyshnaviTravels: React.FC = () => {
                 value={recordForm.bill_to_name}
                 onChange={(val) => setRecordForm({ ...recordForm, bill_to_name: val })}
                 onSelectOperator={(op) => {
-                  const gst = (op.gstOrPan && op.gstOrPan.length === 15) ? op.gstOrPan : '';
-                  const pan = (op.gstOrPan && op.gstOrPan.length === 10) ? op.gstOrPan : (!gst && op.gstOrPan ? op.gstOrPan : '');
+                  const gst = op.gstNumber || ((op.gstOrPan && op.gstOrPan.length === 15) ? op.gstOrPan : '');
+                  const pan = op.panNumber || ((op.gstOrPan && op.gstOrPan.length === 10) ? op.gstOrPan : (!gst && op.gstOrPan ? op.gstOrPan : ''));
                   setRecordForm((prev) => ({
                     ...prev,
                     bill_to_name: op.name,

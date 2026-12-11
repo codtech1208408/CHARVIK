@@ -1439,7 +1439,7 @@ export const RecordManagement: React.FC = () => {
                       operator_name: val,
                       bill_to_address: op?.address || prev.bill_to_address || '',
                       bill_to_phone: op?.phone || prev.bill_to_phone || '',
-                      bill_to_pan: op?.gstOrPan || prev.bill_to_pan || ''
+                      bill_to_pan: op?.panNumber || op?.gstOrPan || prev.bill_to_pan || ''
                     }));
                   }}
                   placeholder="e.g. Yolobus Private Limited / Sri Krishna Travels"

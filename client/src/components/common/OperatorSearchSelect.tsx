@@ -21,6 +21,8 @@ export interface RegisteredOperator {
   email?: string;
   address?: string;
   gstOrPan?: string;
+  panNumber?: string;
+  gstNumber?: string;
 }
 
 // Default established operators in the system
@@ -98,7 +100,9 @@ export const OperatorSearchSelect: React.FC<OperatorSearchSelectProps> = ({
                   phone: o.phone_number || existing?.phone || '',
                   email: o.email || existing?.email || '',
                   address: o.office_address || existing?.address || '',
-                  gstOrPan: o.gst_number || o.pan_number || existing?.gstOrPan || ''
+                  gstOrPan: o.gst_number || o.pan_number || existing?.gstOrPan || '',
+                panNumber: o.pan_number || existing?.panNumber || '',
+                gstNumber: o.gst_number || existing?.gstNumber || ''
                 });
               }
             });
@@ -122,7 +126,9 @@ export const OperatorSearchSelect: React.FC<OperatorSearchSelectProps> = ({
                 phone: o.phone_number || existing?.phone || '',
                 email: o.email || existing?.email || '',
                 address: o.office_address || existing?.address || '',
-                gstOrPan: o.gst_number || o.pan_number || existing?.gstOrPan || ''
+                gstOrPan: o.gst_number || o.pan_number || existing?.gstOrPan || '',
+                panNumber: o.pan_number || existing?.panNumber || '',
+                gstNumber: o.gst_number || existing?.gstNumber || ''
               });
             }
           });
