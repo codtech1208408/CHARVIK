@@ -890,69 +890,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       )}
 
-      {/* Mobile Fixed Bottom Navigation Bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg px-2 py-1.5 flex justify-around items-center">
-        <NavLink
-          to={isCaptain ? '/captain/dashboard' : isOperator ? '/operator/dashboard' : '/admin/dashboard'}
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${isActive
-              ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-            }`
-          }
-        >
-          <LayoutGrid className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] font-bold">Dash</span>
-        </NavLink>
-
-        <NavLink
-          to={isCaptain ? '/captain/buses' : isOperator ? '/operator/employee-registration' : '/admin/employee-registration'}
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${isActive
-              ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-            }`
-          }
-        >
-          <Users className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] font-bold">Staff</span>
-        </NavLink>
-
-        <NavLink
-          to={isCaptain ? '/captain/buses' : isOperator ? '/operator/buses' : '/admin/vehicles'}
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${isActive
-              ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-            }`
-          }
-        >
-          <Truck className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] font-bold">Vehicles</span>
-        </NavLink>
-
-        <NavLink
-          to={isCaptain ? '/captain/daily-kilometers' : isOperator ? '/operator/daily-kilometers' : '/admin/mileage-fueling'}
-          className={({ isActive }) =>
-            `flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${isActive
-              ? 'border-2 border-blue-600 bg-blue-50 text-blue-700 font-bold'
-              : 'text-slate-500 hover:text-slate-800'
-            }`
-          }
-        >
-          <Fuel className="w-5 h-5 mb-0.5" />
-          <span className="text-[10px] font-bold">Fuel</span>
-        </NavLink>
-
-        <button
-          onClick={() => setIsMobileOpen(true)}
-          className="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-slate-800 transition-all cursor-pointer"
-        >
-          <span className="text-base leading-none mb-1 font-black">•••</span>
-          <span className="text-[10px] font-bold">More</span>
-        </button>
-      </div>
-
       {/* Operator Account Selection Modal for Admin */}
       {showOperatorSelectModal && (
         <Modal

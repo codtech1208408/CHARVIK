@@ -50,9 +50,9 @@ import vyshnaviLogo from '../assets/vyshnavi-logo.png';
 const DEFAULT_BANK_DETAILS = {
   bank_name: 'Kotak Mahindra Bank',
   bank_account_name: 'Vyshnavi Travels',
-  bank_account_no: '2848153146',
-  bank_ifsc: 'KKBK0007460',
-  bank_branch: 'VANAS, Hyderabad',
+  bank_account_no: '1489010000001029',
+  bank_ifsc: 'KVBL0001489',
+  bank_branch: 'Hyderabad–Vanasthalipuram',
   upi_id: ''
 };
 
