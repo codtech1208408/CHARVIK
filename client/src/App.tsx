@@ -111,6 +111,14 @@ export function App() {
         localStorage.setItem('charvik_clean_version', CURRENT_CLEAN_VERSION);
       }
 
+      if (localStorage.getItem('charvik_cleanup_v20261211_2') !== '1') {
+        localStorage.removeItem('charvik_income_expenses_cache');
+        localStorage.removeItem('charvik_cloud_income_expenses');
+        localStorage.removeItem('charvik_cloud_tasks');
+        localStorage.removeItem('charvik_trip_duty_management_v2');
+        localStorage.setItem('charvik_cleanup_v20261211_2', '1');
+      }
+
       // 1. Purge dummy Chandrika Finance customers
       const cfCust = localStorage.getItem('charvik_chandrika_finance_customers');
       if (cfCust) {
