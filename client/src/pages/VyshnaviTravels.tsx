@@ -150,6 +150,7 @@ export const VyshnaviTravels: React.FC = () => {
   const [records, setRecords] = useState<VyshnaviRecord[]>([]);
   const [transactions, setTransactions] = useState<VyshnaviTransaction[]>([]);
   const [buses, setBuses] = useState<BusType[]>([]);
+  const [organizers, setOrganizers] = useState<any[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(true);
   const [loadingTransactions, setLoadingTransactions] = useState(true);
 
@@ -418,6 +419,9 @@ export const VyshnaviTravels: React.FC = () => {
     loadTransactions();
     api.getBuses().then((res) => {
       if (Array.isArray(res)) setBuses(res);
+    }).catch(() => { });
+    api.getOrganizers().then((res) => {
+      if (Array.isArray(res)) setOrganizers(res);
     }).catch(() => { });
   }, []);
 
@@ -3629,12 +3633,18 @@ export const VyshnaviTravels: React.FC = () => {
                   {/* Metadata: Billed To Card (Left) & Statement Details Card (Right) */}
                   {(() => {
                     const rawName = (printingRecord.bill_to_name || '').trim().toLowerCase();
+                    const matchedOrg = organizers.find(
+                      (o: any) => {
+                        const oName = (o?.organization_name || o?.name || '').trim().toLowerCase();
+                        return oName && (oName === rawName || rawName.includes(oName) || oName.includes(rawName));
+                      }
+                    );
                     const matchedOp = DEFAULT_PRESET_OPERATORS.find(
                       (o) => o.name.toLowerCase() === rawName || rawName.includes(o.name.toLowerCase()) || o.name.toLowerCase().includes(rawName)
                     );
-                    const clientAddress = printingRecord.bill_to_address || matchedOp?.address || '';
-                    const clientPhone = printingRecord.bill_to_phone || matchedOp?.phone || '';
-                    const clientPan = printingRecord.bill_to_pan || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 10 ? matchedOp.gstOrPan : '') || '';
+                    const clientAddress = printingRecord.bill_to_address || matchedOrg?.office_address || matchedOp?.address || '';
+                    const clientPhone = printingRecord.bill_to_phone || matchedOrg?.phone_number || matchedOp?.phone || '';
+                    const clientPan = printingRecord.bill_to_pan || matchedOrg?.pan_number || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 10 ? matchedOp.gstOrPan : '') || '';
 
                     return (
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '12px' }}>
@@ -3905,13 +3915,19 @@ export const VyshnaviTravels: React.FC = () => {
                   {/* 2. Client & Statement Metadata (2 Side-by-Side Boxes matching template) */}
                   {(() => {
                     const rawName = (printingRecord.bill_to_name || '').trim().toLowerCase();
+                    const matchedOrg = organizers.find(
+                      (o: any) => {
+                        const oName = (o?.organization_name || o?.name || '').trim().toLowerCase();
+                        return oName && (oName === rawName || rawName.includes(oName) || oName.includes(rawName));
+                      }
+                    );
                     const matchedOp = DEFAULT_PRESET_OPERATORS.find(
                       (o) => o.name.toLowerCase() === rawName || rawName.includes(o.name.toLowerCase()) || o.name.toLowerCase().includes(rawName)
                     );
-                    const clientAddress = printingRecord.bill_to_address || matchedOp?.address || '';
-                    const clientPhone = printingRecord.bill_to_phone || matchedOp?.phone || '';
-                    const clientGst = printingRecord.bill_to_gst || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 15 ? matchedOp.gstOrPan : '');
-                    const clientPan = printingRecord.bill_to_pan || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 10 ? matchedOp.gstOrPan : '');
+                    const clientAddress = printingRecord.bill_to_address || matchedOrg?.office_address || matchedOp?.address || '';
+                    const clientPhone = printingRecord.bill_to_phone || matchedOrg?.phone_number || matchedOp?.phone || '';
+                    const clientGst = printingRecord.bill_to_gst || matchedOrg?.gst_number || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 15 ? matchedOp.gstOrPan : '');
+                    const clientPan = printingRecord.bill_to_pan || matchedOrg?.pan_number || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 10 ? matchedOp.gstOrPan : '');
 
                     return (
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
