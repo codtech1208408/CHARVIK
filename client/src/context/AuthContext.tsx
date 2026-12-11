@@ -17,7 +17,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
     try {
-      const saved = localStorage.getItem('charvik_user');
+      const saved = sessionStorage.getItem('charvik_user');
       if (!saved || saved === 'undefined' || saved === 'null') return null;
       return JSON.parse(saved);
     } catch {
@@ -27,7 +27,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [token, setToken] = useState<string | null>(() => {
     try {
-      const saved = localStorage.getItem('charvik_token');
+      const saved = sessionStorage.getItem('charvik_token');
       if (!saved || saved === 'undefined' || saved === 'null') return null;
       return saved;
     } catch {
@@ -40,14 +40,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     async function verifyAuth() {
-      const currentToken = localStorage.getItem('charvik_token');
+      const currentToken = sessionStorage.getItem('charvik_token');
       if (!currentToken) return;
 
       try {
         const res = await api.getMe();
         if (res && res.user && res.user.role) {
           setUser(res.user);
-          localStorage.setItem('charvik_user', JSON.stringify(res.user));
+          sessionStorage.setItem('charvik_user', JSON.stringify(res.user));
         }
       } catch (err: any) {
         // Never log out on background sync or refresh error
@@ -61,14 +61,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const res = await api.login({ email_or_username: emailOrUser, password: pass, portalRole });
     setToken(res.token);
     setUser(res.user);
-    localStorage.setItem('charvik_token', res.token);
-    localStorage.setItem('charvik_user', JSON.stringify(res.user));
+    sessionStorage.setItem('charvik_token', res.token);
+    sessionStorage.setItem('charvik_user', JSON.stringify(res.user));
     return res.user;
   };
 
   const logout = () => {
     setUser(null);
     setToken(null);
+    sessionStorage.removeItem('charvik_token');
+    sessionStorage.removeItem('charvik_user');
     localStorage.removeItem('charvik_token');
     localStorage.removeItem('charvik_user');
   };
