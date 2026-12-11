@@ -552,8 +552,8 @@ export const ServicePartners: React.FC = () => {
                     <td className="py-3.5 px-4 text-center">
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wide ${partner.status === 'Active'
-                            ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
-                            : 'bg-slate-100 text-slate-600 border border-slate-300'
+                          ? 'bg-emerald-100 text-emerald-700 border border-emerald-300'
+                          : 'bg-slate-100 text-slate-600 border border-slate-300'
                           }`}
                       >
                         {partner.status}
