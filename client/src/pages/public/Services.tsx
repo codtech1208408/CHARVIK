@@ -39,7 +39,7 @@ const ICON_MAP: Record<string, any> = {
 };
 
 export const Services: React.FC = () => {
-  const [servicesList, setServicesList] = useState<any[]>(BASE_WEBSITE_SERVICES);
+  const [servicesList, setServicesList] = useState<any[]>([]);
 
   useEffect(() => {
     let isMounted = true;

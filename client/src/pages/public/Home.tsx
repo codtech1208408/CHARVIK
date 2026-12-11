@@ -38,38 +38,7 @@ const HOME_ICON_MAP: Record<string, any> = {
 };
 
 export const Home: React.FC = () => {
-  const [coreServices, setCoreServices] = React.useState<any[]>([
-    {
-      title: 'Travel Services',
-      desc: 'Train, bus, flight tickets, outstation cabs, tour packages & holiday planning across India.',
-      icon: Plane,
-      link: '/services#travel-services',
-    },
-    {
-      title: 'Transport & Cargo Services',
-      desc: 'Door-to-door express parcel delivery, LTL/FTL cargo, cold-chain transit & bus charter.',
-      icon: Truck,
-      link: '/services#cargo-services',
-    },
-    {
-      title: 'Manpower Supply',
-      desc: 'Background-verified heavy vehicle drivers, bus captains, skilled helpers & fleet supervisors.',
-      icon: Users,
-      link: '/services#manpower-supply',
-    },
-    {
-      title: 'Bus 5-Star Rating Service',
-      desc: 'Comprehensive third-party bus quality, safety, comfort, AC performance & hygiene certification.',
-      icon: Star,
-      link: '/services#bus-rating',
-    },
-    {
-      title: 'On-Road Breakdown Support',
-      desc: '24/7 highway emergency mechanic & electrician hiring services anywhere across India.',
-      icon: Wrench,
-      link: '/services#breakdown-support',
-    },
-  ]);
+  const [coreServices, setCoreServices] = React.useState<any[]>([]);
 
   const whyChooseUs = [
     {
@@ -97,7 +66,7 @@ export const Home: React.FC = () => {
   // Full-Width High-Definition Promotional Banners with 3.5s Auto-Scroll & Dynamic Admin Sync
   const [currentSlide, setCurrentSlide] = React.useState(0);
   const [isPaused, setIsPaused] = React.useState(false);
-  const [heroBanners, setHeroBanners] = React.useState<any[]>(BASE_WEBSITE_BANNERS);
+  const [heroBanners, setHeroBanners] = React.useState<any[]>([]);
 
   // Fetch live banners from API / LocalStore
   React.useEffect(() => {
