@@ -48,7 +48,7 @@ import type { VyshnaviRecord, VyshnaviTransaction, VyshnaviServiceItem, Bus as B
 import vyshnaviLogo from '../assets/vyshnavi-logo.png';
 
 const DEFAULT_BANK_DETAILS = {
-  bank_name: 'Kotak Mahindra Bank',
+  bank_name: 'Karur Vysya Bank',
   bank_account_name: 'Vyshnavi Travels',
   bank_account_no: '1489010000001029',
   bank_ifsc: 'KVBL0001489',
