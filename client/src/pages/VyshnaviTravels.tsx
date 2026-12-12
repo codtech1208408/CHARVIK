@@ -3709,7 +3709,7 @@ export const VyshnaviTravels: React.FC = () => {
                     );
                     const clientAddress = printingRecord.bill_to_address || matchedOrg?.office_address || matchedOp?.address || '';
                     const clientPhone = printingRecord.bill_to_phone || matchedOrg?.phone_number || matchedOp?.phone || '';
-                    const clientPan = printingRecord.bill_to_pan || matchedOrg?.pan_number || (matchedOp?.gstOrPan && matchedOp.gstOrPan.length === 10 ? matchedOp.gstOrPan : '') || '';
+                    const clientPan = printingRecord.bill_to_pan || matchedOrg?.pan_number || printingRecord.bill_to_gst || matchedOrg?.gst_number || matchedOp?.gstOrPan || '';
 
                     return (
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '12px' }}>
