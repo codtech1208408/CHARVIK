@@ -14,9 +14,27 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutes
+
+function isSessionExpired(): boolean {
+  try {
+    const last = Number(sessionStorage.getItem('charvik_last_activity') || '0');
+    if (!last) return false;
+    return Date.now() - last > IDLE_TIMEOUT_MS;
+  } catch {
+    return false;
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(() => {
     try {
+      if (isSessionExpired()) {
+        sessionStorage.removeItem('charvik_token');
+        sessionStorage.removeItem('charvik_user');
+        sessionStorage.removeItem('charvik_last_activity');
+        return null;
+      }
       const saved = sessionStorage.getItem('charvik_user');
       if (!saved || saved === 'undefined' || saved === 'null') return null;
       return JSON.parse(saved);
@@ -27,6 +45,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [token, setToken] = useState<string | null>(() => {
     try {
+      if (isSessionExpired()) return null;
       const saved = sessionStorage.getItem('charvik_token');
       if (!saved || saved === 'undefined' || saved === 'null') return null;
       return saved;
@@ -63,6 +82,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(res.user);
     sessionStorage.setItem('charvik_token', res.token);
     sessionStorage.setItem('charvik_user', JSON.stringify(res.user));
+    sessionStorage.setItem('charvik_last_activity', String(Date.now()));
     return res.user;
   };
 
@@ -71,9 +91,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setToken(null);
     sessionStorage.removeItem('charvik_token');
     sessionStorage.removeItem('charvik_user');
+    sessionStorage.removeItem('charvik_last_activity');
     localStorage.removeItem('charvik_token');
     localStorage.removeItem('charvik_user');
   };
+
+  // Auto-logout after 10 minutes of inactivity or tab being idle
+  useEffect(() => {
+    if (!user) return;
+    if (!sessionStorage.getItem('charvik_last_activity')) {
+      sessionStorage.setItem('charvik_last_activity', String(Date.now()));
+    }
+
+    const updateActivity = () => {
+      if (isSessionExpired()) {
+        logout();
+        return;
+      }
+      sessionStorage.setItem('charvik_last_activity', String(Date.now()));
+    };
+
+    const checkExpiry = () => {
+      if (isSessionExpired()) {
+        logout();
+      }
+    };
+
+    const events = ['mousedown', 'keydown', 'touchstart', 'scroll', 'click'];
+    events.forEach((ev) => window.addEventListener(ev, updateActivity, { passive: true }));
+    document.addEventListener('visibilitychange', checkExpiry);
+    const timer = setInterval(checkExpiry, 15000);
+
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, updateActivity));
+      document.removeEventListener('visibilitychange', checkExpiry);
+      clearInterval(timer);
+    };
+  }, [user]);
 
   return (
     <AuthContext.Provider value={{ user, token, loading, login, logout, setUser, isAuthenticated: !!user }}>
