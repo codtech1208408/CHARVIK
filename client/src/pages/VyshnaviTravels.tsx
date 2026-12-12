@@ -73,6 +73,14 @@ export const getSavedCompanyDetails = () => {
   return DEFAULT_COMPANY_DETAILS;
 };
 
+export const getSavedBankDetails = () => {
+  try {
+    const saved = localStorage.getItem('vyshnavi_bank_details');
+    if (saved) return { ...DEFAULT_BANK_DETAILS, ...JSON.parse(saved) };
+  } catch { }
+  return DEFAULT_BANK_DETAILS;
+};
+
 export const getParticularIcon = (desc: string) => {
   const d = (desc || '').toLowerCase();
   if (d.includes('stopping') || d.includes('consistency') || d.includes('week') || d.includes('month') || d.includes('date') || d.includes('stay')) {
@@ -423,6 +431,18 @@ export const VyshnaviTravels: React.FC = () => {
     api.getOrganizers().then((res) => {
       if (Array.isArray(res)) setOrganizers(res);
     }).catch(() => { });
+    api.getSettings().then((settings: any) => {
+      if (settings?.vyshnavi_company_details) {
+        try {
+          localStorage.setItem('vyshnavi_company_details', JSON.stringify({ ...DEFAULT_COMPANY_DETAILS, ...settings.vyshnavi_company_details }));
+        } catch { }
+      }
+      if (settings?.vyshnavi_bank_details) {
+        try {
+          localStorage.setItem('vyshnavi_bank_details', JSON.stringify({ ...DEFAULT_BANK_DETAILS, ...settings.vyshnavi_bank_details }));
+        } catch { }
+      }
+    }).catch(() => { });
   }, []);
 
   // Filtered Records
@@ -602,7 +622,7 @@ export const VyshnaviTravels: React.FC = () => {
         }
       ],
       received_amount: 0,
-      ...DEFAULT_BANK_DETAILS,
+      ...getSavedBankDetails(),
       ...getSavedCompanyDetails(),
       qr_code_url: '',
       remarks: ''
@@ -717,14 +737,28 @@ export const VyshnaviTravels: React.FC = () => {
         success('New record created successfully');
       }
       try {
-        localStorage.setItem('vyshnavi_company_details', JSON.stringify({
+        const compDetails = {
           company_phone: recordForm.company_phone,
           company_email: recordForm.company_email,
           company_website: recordForm.company_website,
           company_gst: recordForm.company_gst,
           company_pan: recordForm.company_pan,
           company_address: recordForm.company_address
-        }));
+        };
+        const bankDetails = {
+          bank_name: recordForm.bank_name,
+          bank_account_name: recordForm.bank_account_name,
+          bank_account_no: recordForm.bank_account_no,
+          bank_ifsc: recordForm.bank_ifsc,
+          bank_branch: recordForm.bank_branch,
+          upi_id: recordForm.upi_id
+        };
+        localStorage.setItem('vyshnavi_company_details', JSON.stringify(compDetails));
+        localStorage.setItem('vyshnavi_bank_details', JSON.stringify(bankDetails));
+        api.saveSettings({
+          vyshnavi_company_details: compDetails,
+          vyshnavi_bank_details: bankDetails
+        }).catch(() => { });
       } catch { }
       setIsRecordModalOpen(false);
       // Sync received_amount to Income & Expense Ledger
