@@ -390,21 +390,23 @@ export const SupportDashboard: React.FC = () => {
                 Operator Operational Panel
               </h2>
               <p className="text-xs sm:text-sm text-blue-100/90 font-medium mt-1">
-                Logged in as <strong className="text-white font-bold">{activeOperator.name}</strong> • Authorized Fleet Operations & Dispatch Management
+                Logged in as <strong className="text-white font-bold">{(user?.role === 'Super Admin' || user?.role === 'Admin') ? activeOperator.name : (user?.name || activeOperator.name)}</strong> • Authorized Fleet Operations & Dispatch Management
               </p>
             </div>
 
             <div className="flex items-center flex-wrap gap-2.5 pt-1">
-              <button
-                onClick={handleReturnToAdmin}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-blue-900 bg-white hover:bg-blue-50 shadow-sm transition-all cursor-pointer"
-                title="Return to Main Admin Dashboard"
-              >
-                <ArrowLeft className="w-3.5 h-3.5 text-blue-700" />
-                <span>Return to Admin Dashboard</span>
-              </button>
+              {(user?.role === 'Super Admin' || user?.role === 'Admin') && (
+                <button
+                  onClick={handleReturnToAdmin}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-blue-900 bg-white hover:bg-blue-50 shadow-sm transition-all cursor-pointer"
+                  title="Return to Main Admin Dashboard"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5 text-blue-700" />
+                  <span>Return to Admin Dashboard</span>
+                </button>
+              )}
 
-              {allOperators.length > 1 && (
+              {(user?.role === 'Super Admin' || user?.role === 'Admin') && allOperators.length > 1 && (
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/20 backdrop-blur-md border border-white/25 shadow-xs">
                   <Users className="w-3.5 h-3.5 text-white" />
                   <span className="text-xs font-bold text-white">Monitor Operator:</span>

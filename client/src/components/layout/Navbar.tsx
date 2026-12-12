@@ -435,7 +435,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {activeUser?.role || (isOperator ? 'Operator' : 'Admin')}
                 </span>
               </div>
-              {isOperator && (
+              {isOperator && String(user?.role || '').toLowerCase().includes('admin') && (
                 <button
                   onClick={() => {
                     setShowProfileMenu(false);

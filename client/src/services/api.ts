@@ -1176,14 +1176,22 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     }
     const isCustomOperatorPassMatch = Boolean(savedOperatorPassword && password === savedOperatorPassword);
 
-    // A. Check Employee Credentials created by Admin in staff_credentials
+    // A. Check Employee Credentials created by Admin in staff_credentials (local + Supabase cloud)
     const localStaffList = getLocalCollection<any>('staff_credentials') || [];
     let savedStaffList: any[] = [];
     try {
       const s = localStorage.getItem('charvik_staff_credentials');
       if (s) savedStaffList = JSON.parse(s);
     } catch { }
-    const combinedStaff = [...localStaffList, ...savedStaffList];
+    let cloudStaffList: any[] = [];
+    try {
+      const { data: cloudCreds } = await supabase.from('application_settings').select('value').eq('key', 'cloud_sync_staff_credentials').maybeSingle();
+      if (cloudCreds?.value) {
+        const parsed = JSON.parse(cloudCreds.value);
+        if (Array.isArray(parsed)) cloudStaffList = parsed;
+      }
+    } catch { }
+    const combinedStaff = [...cloudStaffList, ...localStaffList, ...savedStaffList];
 
     const foundStaff = combinedStaff.find((s: any) => {
       const u = String(s.email_or_username || '').trim().toLowerCase();
@@ -1210,9 +1218,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
       const isPassValid = password === customStaffPwd ||
         password === foundStaff.password ||
-        password === foundStaff.password_hash ||
-        (['Support Staff', 'Operator'].includes(foundStaff.role) && (['operator123', 'supporter123', 'support123'].includes(password) || isCustomOperatorPassMatch)) ||
-        (['Captain', 'Manager'].includes(foundStaff.role) && (['captain123', 'manager123'].includes(password) || isCustomCaptainPassMatch));
+        password === foundStaff.password_hash;
 
       if (isPassValid) {
         matchedUser = {
@@ -1262,9 +1268,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
             const isPassValid = password === found.password_hash ||
               password === customAdminPwd ||
-              (found.role === 'Super Admin' && (['admin123', 'adminpassword', 'Snusrvcc@1527'].includes(password) || isCustomAdminPassMatch)) ||
-              (['Support Staff', 'Operator'].includes(found.role) && (['operator123', 'supporter123', 'support123'].includes(password) || isCustomOperatorPassMatch)) ||
-              (['Captain', 'Manager'].includes(found.role) && (['captain123', 'manager123'].includes(password) || isCustomCaptainPassMatch));
+              (found.role === 'Super Admin' && (['admin123', 'adminpassword', 'Snusrvcc@1527'].includes(password) || isCustomAdminPassMatch));
 
             if (isPassValid) {
               let staffCats: string[] = [];

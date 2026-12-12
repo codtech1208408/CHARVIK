@@ -813,8 +813,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         {/* Footer Area: Actions (Deep Navy Rail Footer) */}
         <div className="p-1.5 border-t border-[#152B4D] bg-[#07152B] shrink-0 flex flex-col items-center space-y-1.5">
-          {/* Operator Mode: Return to Admin Dashboard */}
-          {isOperator ? (
+          {/* Operator Mode: Return to Admin Dashboard (only when Admin is previewing) */}
+          {isOperator && isAdmin ? (
             <button
               onClick={handleReturnToAdmin}
               className="w-full flex flex-col items-center justify-center py-2 px-1 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-sm transition-all cursor-pointer group"
