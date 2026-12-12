@@ -3648,8 +3648,8 @@ export const VyshnaviTravels: React.FC = () => {
                 }}
               >
                 <div>
-                  {/* Top Header: Logo on left, Contact Details on right */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '8px' }}>
+                  {/* Top Header: Logo and Contact Details */}
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '20px', paddingBottom: '8px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <img
                         src={vyshnaviLogo || "/vyshnavi-logo.png"}
@@ -3863,30 +3863,26 @@ export const VyshnaviTravels: React.FC = () => {
                     <div>
                       {/* Bank Details Box */}
                       <div style={{ border: '1.5px solid #000000', borderRadius: '6px', overflow: 'hidden', marginBottom: '8px' }}>
-                        <div style={{ backgroundColor: '#ffffff', color: '#000000', padding: '4px 10px', fontSize: '11px', fontWeight: '900', borderBottom: '1px solid #000000' }}>
+                        <div style={{ backgroundColor: '#ffffff', color: '#000000', padding: '5px 10px', fontSize: '12px', fontWeight: '900', textAlign: 'center', letterSpacing: '0.06em', borderBottom: '1.5px solid #000000' }}>
                           ACCOUNTS
                         </div>
                         <table style={{ width: '100%', borderCollapse: 'collapse', border: 'none', margin: 0, fontSize: '11px', color: '#000000', backgroundColor: '#ffffff' }}>
                           <tbody>
                             <tr style={{ borderBottom: '1px solid #000000' }}>
-                              <td style={{ padding: '3px 10px', border: 'none', fontWeight: '700', width: '95px' }}>Account Name</td>
-                              <td style={{ padding: '3px 4px', border: 'none', fontWeight: '700', width: '10px' }}>:</td>
-                              <td style={{ padding: '3px 8px', border: 'none', fontWeight: '800' }}>{printingRecord.bank_account_name || 'Vyshnavi Travels'}</td>
+                              <td style={{ padding: '4px 10px', border: 'none', borderRight: '1px solid #cbd5e1', fontWeight: '700', width: '105px', whiteSpace: 'nowrap' }}>Account Name</td>
+                              <td style={{ padding: '4px 10px', border: 'none', fontWeight: '800' }}>{printingRecord.bank_account_name || 'Vyshnavi Travels'}</td>
                             </tr>
                             <tr style={{ borderBottom: '1px solid #000000' }}>
-                              <td style={{ padding: '3px 10px', border: 'none', fontWeight: '700' }}>Account No.</td>
-                              <td style={{ padding: '3px 4px', border: 'none', fontWeight: '700' }}>:</td>
-                              <td style={{ padding: '3px 8px', border: 'none', fontWeight: '900' }}>{printingRecord.bank_account_no || '284353146'}</td>
+                              <td style={{ padding: '4px 10px', border: 'none', borderRight: '1px solid #cbd5e1', fontWeight: '700', whiteSpace: 'nowrap' }}>Account No.</td>
+                              <td style={{ padding: '4px 10px', border: 'none', fontWeight: '900', fontFamily: 'monospace' }}>{printingRecord.bank_account_no || '1489010000001029'}</td>
                             </tr>
                             <tr style={{ borderBottom: '1px solid #000000' }}>
-                              <td style={{ padding: '3px 10px', border: 'none', fontWeight: '700' }}>IFSC Code</td>
-                              <td style={{ padding: '3px 4px', border: 'none', fontWeight: '700' }}>:</td>
-                              <td style={{ padding: '3px 8px', border: 'none', fontWeight: '900' }}>{printingRecord.bank_ifsc || 'KKBK0007466'}</td>
+                              <td style={{ padding: '4px 10px', border: 'none', borderRight: '1px solid #cbd5e1', fontWeight: '700', whiteSpace: 'nowrap' }}>IFSC Code</td>
+                              <td style={{ padding: '4px 10px', border: 'none', fontWeight: '900', fontFamily: 'monospace' }}>{printingRecord.bank_ifsc || 'KVBL0001489'}</td>
                             </tr>
                             <tr>
-                              <td style={{ padding: '3px 10px', border: 'none', fontWeight: '700' }}>Bank</td>
-                              <td style={{ padding: '3px 4px', border: 'none', fontWeight: '700' }}>:</td>
-                              <td style={{ padding: '3px 8px', border: 'none', fontWeight: '800' }}>{printingRecord.bank_name || 'Kotak Mahindra Bank'}</td>
+                              <td style={{ padding: '4px 10px', border: 'none', borderRight: '1px solid #cbd5e1', fontWeight: '700', whiteSpace: 'nowrap' }}>Bank</td>
+                              <td style={{ padding: '4px 10px', border: 'none', fontWeight: '800' }}>{printingRecord.bank_name || 'Karur Vysya Bank'}</td>
                             </tr>
                           </tbody>
                         </table>
