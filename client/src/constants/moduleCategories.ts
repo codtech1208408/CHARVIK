@@ -100,6 +100,12 @@ export const adminVyshnaviTravelsSubItems: NavSubItem[] = [
   { label: 'Official Letter Pad', route: '/admin/letter-pad?company=vyshnavi', icon: FileText, iconColor: 'text-amber-500', activeRoutes: ['/admin/letter-pad?company=vyshnavi'] },
 ];
 
+export const adminWebsiteManagementSubItems: NavSubItem[] = [
+  { label: 'Website Inquiries', route: '/admin/inquiries', icon: Bell, iconColor: 'text-indigo-500', activeRoutes: ['/admin/inquiries'] },
+  { label: 'Website Banners', route: '/admin/banners', icon: ImageIcon, iconColor: 'text-sky-500', activeRoutes: ['/admin/banners', '/admin/banner-management', '/admin/website-banners'] },
+  { label: 'Website Services', route: '/admin/services', icon: Sparkles, iconColor: 'text-amber-500', activeRoutes: ['/admin/services', '/admin/service-management', '/admin/website-services'] },
+];
+
 export const adminChandrikaFinanceSubItems: NavSubItem[] = [
   { label: 'Finance Overview', route: '/admin/chandrika-finance', icon: Landmark, iconColor: 'text-amber-500', activeRoutes: ['/admin/chandrika-finance'] },
   { label: 'Investment', route: '/admin/chandrika-finance?tab=investment', icon: Coins, iconColor: 'text-emerald-500', activeRoutes: ['/admin/chandrika-finance?tab=investment'] },
@@ -216,15 +222,16 @@ export const BASE_ADMIN_NAV_ITEMS: NavItemLeaf[] = [
     description: 'Authorized service centers, emergency highway garages & network'
   },
   {
-    id: 'website_inquiries',
-    label: 'Website Inquiries',
-    name: 'Website Inquiries',
+    id: 'website_management',
+    label: 'Website Management',
+    name: 'Website Management',
     route: '/admin/inquiries',
-    icon: Bell,
-    iconColor: 'text-indigo-400',
-    activeGradient: 'bg-gradient-to-r from-violet-600 to-purple-600',
-    activeRoutes: ['/admin/inquiries'],
-    description: 'Customer contact messages, corporate inquiries and booking leads'
+    icon: Sparkles,
+    iconColor: 'text-sky-400',
+    activeGradient: 'bg-gradient-to-r from-indigo-600 to-sky-600',
+    activeRoutes: ['/admin/inquiries', '/admin/banners', '/admin/banner-management', '/admin/website-banners', '/admin/services', '/admin/service-management', '/admin/website-services'],
+    subItems: adminWebsiteManagementSubItems,
+    description: 'Website inquiries, promotional homepage banners & public services'
   },
   {
     id: 'donations',
@@ -236,28 +243,6 @@ export const BASE_ADMIN_NAV_ITEMS: NavItemLeaf[] = [
     activeGradient: 'bg-gradient-to-r from-pink-500 to-rose-600',
     activeRoutes: ['/admin/donations', '/admin/donation'],
     description: 'Benefactor contributions, staff welfare aid and donation proofs'
-  },
-  {
-    id: 'website_banners',
-    label: 'Website Banners',
-    name: 'Website Banners',
-    route: '/admin/banners',
-    icon: ImageIcon,
-    iconColor: 'text-sky-400',
-    activeGradient: 'bg-gradient-to-r from-sky-500 to-blue-600',
-    activeRoutes: ['/admin/banners', '/admin/banner-management'],
-    description: 'Promotional homepage banners, auto-slider images & redirect links'
-  },
-  {
-    id: 'website_services',
-    label: 'Website Services',
-    name: 'Website Services',
-    route: '/admin/services',
-    icon: Sparkles,
-    iconColor: 'text-amber-400',
-    activeGradient: 'bg-gradient-to-r from-amber-500 to-orange-600',
-    activeRoutes: ['/admin/services', '/admin/service-management'],
-    description: 'Public offerings, multimodal travel, cargo, manpower & breakdown services'
   },
   {
     id: 'chandrika_finance',
