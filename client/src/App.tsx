@@ -52,6 +52,7 @@ import { Reports } from './pages/Reports';
 import { Settings } from './pages/Settings';
 import { IncomeExpense } from './pages/IncomeExpense';
 import { ServicePartners } from './pages/ServicePartners';
+import { EmployeeContacts } from './pages/EmployeeContacts';
 import { BusRating } from './pages/BusRating';
 import { LetterPad } from './pages/LetterPad';
 import { BannerManagement } from './pages/BannerManagement';
@@ -429,6 +430,7 @@ export function App() {
               <Route path="vyshnavi-travels" element={<VyshnaviTravels />} />
               <Route path="vyshnavi" element={<Navigate to="/admin/vyshnavi-travels" replace />} />
               <Route path="service-partners" element={<ServicePartners />} />
+              <Route path="employee-contacts" element={<EmployeeContacts />} />
               <Route path="bus-rating" element={<BusRating />} />
               <Route path="inquiries" element={<WebsiteInquiries />} />
               <Route path="banners" element={<BannerManagement />} />
@@ -479,6 +481,7 @@ export function App() {
               <Route path="tyre-maintenance" element={<TyreMaintenance />} />
               <Route path="battery-maintenance" element={<BatteryMaintenance />} />
               <Route path="service-partners" element={<ServicePartners />} />
+              <Route path="employee-contacts" element={<EmployeeContacts />} />
               <Route path="inquiries" element={<WebsiteInquiries />} />
               <Route path="banners" element={<BannerManagement />} />
               <Route path="services" element={<ServiceManagement />} />
@@ -525,6 +528,7 @@ export function App() {
               <Route path="maintenance-schedule" element={<MaintenanceSchedule />} />
               <Route path="buses" element={<BusMaster />} />
               <Route path="service-partners" element={<ServicePartners />} />
+              <Route path="employee-contacts" element={<EmployeeContacts />} />
               <Route path="inquiries" element={<WebsiteInquiries />} />
               <Route path="banners" element={<BannerManagement />} />
               <Route path="services" element={<ServiceManagement />} />

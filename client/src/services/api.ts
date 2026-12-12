@@ -2788,6 +2788,13 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     }) as any;
   }
 
+  // 17H-2c. EMPLOYEE CONTACTS FALLBACK
+  if (path.startsWith('/employee-contacts')) {
+    return handleFallbackTableCrud('employee_contacts', 'employee_contacts', path, method, body, params, {
+      idGenerator: () => `EC-${Date.now()}`
+    }) as any;
+  }
+
   // 17H-3. WEBSITE INQUIRIES FALLBACK
   if (path === '/inquiries' || path.startsWith('/inquiries/')) {
     return handleFallbackTableCrud('website_inquiries', 'website_inquiries', path, method, body, params, {
@@ -5421,6 +5428,12 @@ export const api = {
   createServicePartner: (data: any) => request<any>('/service-partners', { method: 'POST', body: JSON.stringify(data) }),
   updateServicePartner: (id: string | number, data: any) => request<any>(`/service-partners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteServicePartner: (id: string | number) => request<any>(`/service-partners/${id}`, { method: 'DELETE' }),
+
+  // Employee Contacts Management
+  getEmployeeContacts: () => request<any[]>('/employee-contacts'),
+  createEmployeeContact: (data: any) => request<any>('/employee-contacts', { method: 'POST', body: JSON.stringify(data) }),
+  updateEmployeeContact: (id: string | number, data: any) => request<any>(`/employee-contacts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteEmployeeContact: (id: string | number) => request<any>(`/employee-contacts/${id}`, { method: 'DELETE' }),
 
   // Website Inquiries Management
   getInquiries: () => request<any[]>('/inquiries'),

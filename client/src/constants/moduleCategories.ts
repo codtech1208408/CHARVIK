@@ -222,6 +222,17 @@ export const BASE_ADMIN_NAV_ITEMS: NavItemLeaf[] = [
     description: 'Authorized service centers, emergency highway garages & network'
   },
   {
+    id: 'employee_contacts',
+    label: 'Employee Contacts',
+    name: 'Employee Contacts',
+    route: '/admin/employee-contacts',
+    icon: Users,
+    iconColor: 'text-cyan-400',
+    activeGradient: 'bg-gradient-to-r from-cyan-600 to-blue-600',
+    activeRoutes: ['/admin/employee-contacts'],
+    description: 'Quick contact directory for Drivers, Helpers & Captains'
+  },
+  {
     id: 'website_management',
     label: 'Website Management',
     name: 'Website Management',
