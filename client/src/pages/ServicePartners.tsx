@@ -195,10 +195,6 @@ export const ServicePartners: React.FC = () => {
   // Handle Save
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name?.trim()) {
-      error('Please enter the Service Partner Name');
-      return;
-    }
     if (!formData.contactPerson?.trim()) {
       error('Please enter the Contact Person name');
       return;
@@ -213,7 +209,7 @@ export const ServicePartners: React.FC = () => {
         const updatedPartner: ServicePartner = {
           ...editingPartner,
           ...formData,
-          name: formData.name.trim(),
+          name: formData.name?.trim() || formData.contactPerson.trim(),
           contactPerson: formData.contactPerson.trim(),
           mobile: formData.mobile.trim(),
           alternateMobile: formData.alternateMobile?.trim() || '',
@@ -231,7 +227,7 @@ export const ServicePartners: React.FC = () => {
       } else {
         const newPartner: ServicePartner = {
           id: `SP-${Date.now()}`,
-          name: formData.name.trim(),
+          name: formData.name?.trim() || formData.contactPerson.trim(),
           contactPerson: formData.contactPerson.trim(),
           mobile: formData.mobile.trim(),
           alternateMobile: formData.alternateMobile?.trim() || '',
@@ -725,21 +721,6 @@ export const ServicePartners: React.FC = () => {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Partner Name */}
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">
-                Service Partner Name <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.name || ''}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="e.g. Sri Sai Auto Works"
-                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
-              />
-            </div>
-
             {/* Contact Person */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
