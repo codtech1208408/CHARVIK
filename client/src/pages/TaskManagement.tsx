@@ -1826,8 +1826,6 @@ export const TaskManagement: React.FC = () => {
                       {o.organization_name}
                     </option>
                   ))}
-                  <option value="Charvik Internal Fleet">Charvik Internal Fleet</option>
-                  <option value="Direct Passenger Service">Direct Passenger Service</option>
                 </select>
               </div>
             </div>
