@@ -443,18 +443,23 @@ export const VyshnaviTravels: React.FC = () => {
     });
   }, [records, recordSearch, recordStatusFilter, recordPeriodFilter]);
 
-  // Record Metrics
+  // Record Metrics (combines Billing Records + standalone Income from Ledger without double-counting)
   const recordMetrics = useMemo(() => {
+    const recordNumbers = new Set(records.map((r) => (r.record_number || '').trim()).filter(Boolean));
+    const standaloneIncome = transactions
+      .filter((t) => t.transaction_type === 'Income' && !recordNumbers.has((t.reference_no || '').trim()))
+      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
     const totalBilled = records.reduce((sum, r) => sum + (Number(r.total_amount) || 0), 0);
-    const totalReceived = records.reduce((sum, r) => sum + (Number(r.received_amount) || 0), 0);
-    const totalBalance = records.reduce((sum, r) => sum + (Number(r.balance_amount) || 0), 0);
+    const recordsReceived = records.reduce((sum, r) => sum + (Number(r.received_amount) || 0), 0);
+    const totalReceived = recordsReceived + standaloneIncome;
+    const totalBalance = Math.max(0, totalBilled - totalReceived);
     return {
       totalBilled,
       totalReceived,
       totalBalance,
       count: records.length
     };
-  }, [records]);
+  }, [records, transactions]);
 
   // Filtered Transactions
   const filteredTransactions = useMemo(() => {
@@ -475,11 +480,16 @@ export const VyshnaviTravels: React.FC = () => {
     });
   }, [transactions, txnSearch, txnTypeFilter, txnCategoryFilter, txnVehicleFilter]);
 
-  // Transaction Metrics
+  // Transaction Metrics (includes Billing Record received amounts that don't yet have a ledger entry)
   const txnMetrics = useMemo(() => {
-    const totalIncome = transactions
-      .filter((t) => t.transaction_type === 'Income')
-      .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    const txnRefs = new Set(transactions.map((t) => (t.reference_no || '').trim()).filter(Boolean));
+    const unlinkedRecordReceived = records
+      .filter((r) => (Number(r.received_amount) || 0) > 0 && !txnRefs.has((r.record_number || '').trim()))
+      .reduce((sum, r) => sum + (Number(r.received_amount) || 0), 0);
+    const totalIncome =
+      transactions
+        .filter((t) => t.transaction_type === 'Income')
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0) + unlinkedRecordReceived;
     const totalExpense = transactions
       .filter((t) => t.transaction_type === 'Expense')
       .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
@@ -490,7 +500,7 @@ export const VyshnaviTravels: React.FC = () => {
       netBalance,
       count: transactions.length
     };
-  }, [transactions]);
+  }, [transactions, records]);
 
   // Record Calculations
   const calculatedTotalStaff = useMemo(() => {
@@ -717,6 +727,30 @@ export const VyshnaviTravels: React.FC = () => {
         }));
       } catch { }
       setIsRecordModalOpen(false);
+      // Sync received_amount to Income & Expense Ledger
+      const recAmt = Number(payload.received_amount) || 0;
+      if (recAmt > 0) {
+        const existingTxn = transactions.find(
+          (t) => t.transaction_type === 'Income' && (t.reference_no || '').trim() === (payload.record_number || '').trim()
+        );
+        const txnPayload = {
+          transaction_type: 'Income' as const,
+          transaction_date: payload.record_date,
+          category: 'Client Settlement',
+          amount: recAmt,
+          payment_mode: 'Bank Transfer',
+          party_name: payload.bill_to_name,
+          vehicle_number: payload.vehicle_number,
+          reference_no: payload.record_number,
+          description: `Billing Record Payment (${payload.record_number})`
+        };
+        if (existingTxn?.id) {
+          await api.updateVyshnaviTransaction(existingTxn.id, txnPayload).catch(() => { });
+        } else {
+          await api.createVyshnaviTransaction(txnPayload).catch(() => { });
+        }
+        loadTransactions();
+      }
       loadRecords();
     } catch (err: any) {
       error(err?.message || 'Failed to save record');
