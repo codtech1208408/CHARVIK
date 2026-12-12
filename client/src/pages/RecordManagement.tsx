@@ -1800,15 +1800,12 @@ export const RecordManagement: React.FC = () => {
                   {/* Horizontal Line Under Header */}
                   <div style={{ borderBottom: '2px solid #000000', width: '100%', margin: '4px 0 12px 0' }}></div>
 
-                  {/* Centered INVOICE Pill */}
+                  {/* Centered INVOICE Title */}
                   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '0 0 12px 0' }}>
                     <div
                       style={{
-                        backgroundColor: '#000000',
-                        color: '#ffffff',
+                        color: '#000000',
                         textAlign: 'center',
-                        padding: '4px 44px',
-                        borderRadius: '20px',
                         fontWeight: '900',
                         fontSize: '18px',
                         letterSpacing: '0.12em',

@@ -3679,15 +3679,12 @@ export const VyshnaviTravels: React.FC = () => {
                   {/* Horizontal Line Under Header */}
                   <div style={{ borderBottom: '2px solid #004b93', width: '100%', margin: '4px 0 12px 0' }}></div>
 
-                  {/* Centered INVOICE Pill */}
+                  {/* Centered INVOICE Title */}
                   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', margin: '0 0 12px 0' }}>
                     <div
                       style={{
-                        backgroundColor: '#004b93',
-                        color: '#ffffff',
+                        color: '#004b93',
                         textAlign: 'center',
-                        padding: '4px 44px',
-                        borderRadius: '20px',
                         fontWeight: '900',
                         fontSize: '18px',
                         letterSpacing: '0.12em',
