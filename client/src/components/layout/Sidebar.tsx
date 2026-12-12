@@ -449,7 +449,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Filter adminNavItems by granular category & subtab permissions for non-superadmin users
   const filteredNavItems = useMemo(() => {
     if (isAdmin) {
-      return adminNavItems;
+      const hiddenAdminSubtabs = new Set([
+        'captain & manager registration',
+        'captain audit record',
+        'bus rating'
+      ]);
+      return adminNavItems.map((item) =>
+        item.subItems
+          ? {
+              ...item,
+              subItems: item.subItems.filter((sub) => !hiddenAdminSubtabs.has(sub.label.toLowerCase().trim()))
+            }
+          : item
+      );
     }
 
     let rawCats: string[] = [];
