@@ -71,7 +71,7 @@ export const AdminLayout: React.FC = () => {
   // Synchronous resolution guaranteeing that /admin opens Admin Dashboard and /operator opens Operator Dashboard
   const activeUser = useMemo(() => {
     try {
-      const s = localStorage.getItem('charvik_user');
+      const s = sessionStorage.getItem('charvik_user');
       const parsed = s ? JSON.parse(s) : null;
       const parsedRole = String(parsed?.role || '').toLowerCase();
       if (parsed && parsedRole) {
@@ -221,19 +221,19 @@ export const AdminLayout: React.FC = () => {
   useEffect(() => {
     if (activeUser) {
       try {
-        const existingRaw = localStorage.getItem('charvik_user');
+        const existingRaw = sessionStorage.getItem('charvik_user');
         const existing = existingRaw ? JSON.parse(existingRaw) : null;
         // Never overwrite a logged-in Captain or Operator with DEFAULT_ADMIN
         if (existing && !existing.role?.toLowerCase().includes('admin') && activeUser.role?.toLowerCase().includes('admin')) {
           // Keep existing Captain / Operator session intact
         } else {
-          localStorage.setItem('charvik_user', JSON.stringify(activeUser));
+          sessionStorage.setItem('charvik_user', JSON.stringify(activeUser));
           if (isAdminPortal && isAdmin) {
-            localStorage.setItem('charvik_token', 'charvik_cloud_token_admin_session');
+            sessionStorage.setItem('charvik_token', 'charvik_cloud_token_admin_session');
           } else if (isCaptainPortal) {
-            localStorage.setItem('charvik_token', 'charvik_cloud_token_captain_session');
+            sessionStorage.setItem('charvik_token', 'charvik_cloud_token_captain_session');
           } else if (isOperatorPortal) {
-            localStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
+            sessionStorage.setItem('charvik_token', 'charvik_cloud_token_operator_session');
           }
         }
       } catch { }
