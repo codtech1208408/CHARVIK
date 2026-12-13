@@ -156,7 +156,7 @@ export const SupportDashboard: React.FC = () => {
           String(s.email_or_username || '').toLowerCase() === String(loggedUser.email || loggedUser.email_or_username || '').toLowerCase() ||
           String(s.name || '').toLowerCase() === String(loggedUser.name || '').toLowerCase()
         )
-      ) || opList[0];
+      ) || ((loggedUser?.role === 'Super Admin' || loggedUser?.role === 'Admin') ? opList[0] : null);
 
       if (op) {
         setOperatorName(op.name);
