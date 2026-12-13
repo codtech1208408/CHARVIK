@@ -508,10 +508,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         // Top-level categories with sub-items (e.g. Employee Management, Vehicle Maintenance, etc.)
         if (item.subItems && item.subItems.length > 0) {
+          const hasAnySubSelected = item.subItems.some((s) => normalizedCats.includes(s.label.toLowerCase().trim()));
           const allowedSubs = item.subItems
             .map((sub) => {
               const subLabelLower = sub.label.toLowerCase().trim();
-              const isAllowed = normalizedCats.includes(subLabelLower) || hasParentDirectAccess;
+              const isAllowed = hasAnySubSelected
+                ? normalizedCats.includes(subLabelLower)
+                : hasParentDirectAccess;
 
               if (!isAllowed) return null;
 
