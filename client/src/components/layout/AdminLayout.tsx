@@ -114,10 +114,8 @@ export const AdminLayout: React.FC = () => {
       }
     } catch { }
 
-    // Default to the dedicated account corresponding to the URL
-    if (isOperatorPortal) return DEFAULT_OPERATOR;
-    if (isCaptainPortal) return DEFAULT_CAPTAIN;
-    return DEFAULT_ADMIN;
+    // No active session in sessionStorage -> force login
+    return null;
   }, [isOperatorPortal, isCaptainPortal, isAdminPortal, DEFAULT_ADMIN, DEFAULT_OPERATOR, DEFAULT_CAPTAIN]);
 
   // Role-Based Access Guards
