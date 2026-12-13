@@ -87,7 +87,7 @@ function getAuthHeaders() {
 
 function getStoredUser() {
   try {
-    const raw = localStorage.getItem('charvik_user');
+    const raw = sessionStorage.getItem('charvik_user');
     if (!raw || raw === 'undefined' || raw === 'null') return null;
     return JSON.parse(raw);
   } catch {
