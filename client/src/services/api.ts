@@ -2342,14 +2342,6 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
               });
             }
           }
-          const { data: admins } = await supabase.from('administrators').select('id, email_or_username, phone_number');
-          if (admins && admins.length > 0) {
-            admins.forEach((ad: any) => {
-              if (ad.id) deletedSet.delete(String(ad.id).toLowerCase());
-              if (ad.email_or_username) deletedSet.delete(String(ad.email_or_username).toLowerCase().trim());
-              if (ad.phone_number) deletedSet.delete(String(ad.phone_number).toLowerCase().trim());
-            });
-          }
           // Clean localStorage blacklist in the browser
           localStorage.setItem('charvik_deleted_staff_credentials', JSON.stringify(Array.from(deletedSet)));
         } catch { }
@@ -2671,6 +2663,9 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             try { delList = JSON.parse(rawDel); } catch { }
           }
           if (staffId && !delList.includes(String(staffId))) delList.push(String(staffId));
+          if (targetEmail && !delList.includes(targetEmail)) delList.push(targetEmail);
+          const targetPhone = String(targetStaff?.phone_number || '').trim();
+          if (targetPhone && !delList.includes(targetPhone)) delList.push(targetPhone);
           localStorage.setItem('charvik_deleted_staff_credentials', JSON.stringify(delList));
 
           await supabase.from('application_settings').upsert({
