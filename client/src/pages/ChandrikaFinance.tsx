@@ -3444,6 +3444,7 @@ export const ChandrikaFinance: React.FC = () => {
                         <th className="py-2.5 px-3">Type</th>
                         <th className="py-2.5 px-3">Amount</th>
                         <th className="py-2.5 px-3 text-right">Mode</th>
+                        <th className="py-2.5 px-3 text-right">Action</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 text-xs">
@@ -3474,6 +3475,20 @@ export const ChandrikaFinance: React.FC = () => {
                               {t.mode}
                             </span>
                           </td>
+                          <td className="py-3 px-3 whitespace-nowrap text-right">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`Delete transaction for ${t.customerName} (₹${t.amount.toLocaleString('en-IN')})?`)) {
+                                  setTransactions((prev) => prev.filter((item) => item.id !== t.id));
+                                }
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition-colors cursor-pointer"
+                              title="Delete Transaction"
+                            >
+                              Delete
+                            </button>
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -3489,10 +3504,24 @@ export const ChandrikaFinance: React.FC = () => {
                   ? `${filteredBalanceCustomers.length} registered borrowers with auto-updating monthly interest`
                   : `${filteredViewAllTransactions.length} recorded finance transactions`}
               </span>
-              <button
-                onClick={handleCloseViewAllModal}
-                className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
-              >
+              <div className="flex items-center gap-2">
+                {viewAllActiveTab !== 'balance' && transactions.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm(`Remove all ${transactions.length} recorded finance transactions?`)) {
+                        setTransactions([]);
+                      }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
+                  >
+                    Clear All
+                  </button>
+                )}
+                <button
+                  onClick={handleCloseViewAllModal}
+                  className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                >
                 Close
               </button>
             </div>

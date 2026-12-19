@@ -101,8 +101,8 @@ export const OperatorSearchSelect: React.FC<OperatorSearchSelectProps> = ({
                   email: o.email || existing?.email || '',
                   address: o.office_address || existing?.address || '',
                   gstOrPan: o.gst_number || o.pan_number || existing?.gstOrPan || '',
-                panNumber: o.pan_number || existing?.panNumber || '',
-                gstNumber: o.gst_number || existing?.gstNumber || ''
+                  panNumber: o.pan_number || existing?.panNumber || '',
+                  gstNumber: o.gst_number || existing?.gstNumber || ''
                 });
               }
             });
@@ -318,8 +318,8 @@ export const OperatorSearchSelect: React.FC<OperatorSearchSelectProps> = ({
                     type="button"
                     onClick={() => handleSelect(op)}
                     className={`w-full p-2.5 rounded-xl text-left transition-all cursor-pointer flex items-start justify-between gap-3 ${isSelected
-                        ? 'bg-blue-50 border border-blue-200 text-blue-950 font-bold'
-                        : 'hover:bg-slate-50 text-slate-800'
+                      ? 'bg-blue-50 border border-blue-200 text-blue-950 font-bold'
+                      : 'hover:bg-slate-50 text-slate-800'
                       }`}
                   >
                     <div className="flex-1 min-w-0 space-y-1">

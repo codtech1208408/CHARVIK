@@ -35,7 +35,7 @@ export interface ServicePartner {
   contactPerson: string;
   mobile: string;
   alternateMobile?: string;
-  category: 'Mechanical' | 'Electrical' | 'AC / HVAC';
+  category: 'Mechanical' | 'Electrical' | 'AC / HVAC' | 'Tyre Puncture' | 'Mobile Puncture Shop';
   location: string;
   address?: string;
   status: 'Active' | 'Inactive';
@@ -293,7 +293,7 @@ export const ServicePartners: React.FC = () => {
   };
 
   // Category Badge Render Helper
-  const renderCategoryBadge = (cat: 'Mechanical' | 'Electrical' | 'AC / HVAC') => {
+  const renderCategoryBadge = (cat: 'Mechanical' | 'Electrical' | 'AC / HVAC' | 'Tyre Puncture' | 'Mobile Puncture Shop') => {
     switch (cat) {
       case 'Mechanical':
         return (
@@ -314,6 +314,18 @@ export const ServicePartners: React.FC = () => {
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#7c3aed] text-white shadow-2xs">
             <Snowflake className="w-3.5 h-3.5" />
             <span>AC / HVAC</span>
+          </span>
+        );
+      case 'Tyre Puncture':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-600 text-white shadow-2xs">
+            <span>Tyre Puncture</span>
+          </span>
+        );
+      case 'Mobile Puncture Shop':
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-2xs">
+            <span>Mobile Puncture Shop</span>
           </span>
         );
       default:
@@ -434,6 +446,8 @@ export const ServicePartners: React.FC = () => {
             <option value="Mechanical">Mechanical</option>
             <option value="Electrical">Electrical</option>
             <option value="AC / HVAC">AC / HVAC</option>
+            <option value="Tyre Puncture">Tyre Puncture</option>
+            <option value="Mobile Puncture Shop">Mobile Puncture Shop</option>
           </select>
         </div>
 
@@ -778,6 +792,8 @@ export const ServicePartners: React.FC = () => {
                 <option value="Mechanical">Mechanical</option>
                 <option value="Electrical">Electrical</option>
                 <option value="AC / HVAC">AC / HVAC</option>
+            <option value="Tyre Puncture">Tyre Puncture</option>
+            <option value="Mobile Puncture Shop">Mobile Puncture Shop</option>
               </select>
             </div>
 
