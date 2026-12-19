@@ -678,7 +678,7 @@ export const EmployeeManagement: React.FC = () => {
               }`}
           >
             <Key className="w-4 h-4" />
-            <span>{isOperatorDashboard ? 'Employee Registration' : 'Operator Accounts'}</span>
+            <span>{isOperatorDashboard ? 'Employee Registration' : 'Operator Registration'}</span>
             <span className="text-[10px] bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-semibold">
               {staffCredentials.length}
             </span>
