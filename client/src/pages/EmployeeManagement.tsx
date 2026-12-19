@@ -68,10 +68,11 @@ export const EmployeeManagement: React.FC = () => {
   const isAdmin = (user?.role || '').toLowerCase().includes('admin');
   const isOperatorDashboard = location.pathname.startsWith('/operator') || location.pathname.startsWith('/supporter') || !isAdmin;
   const isCaptainManagerPage = location.pathname.includes('captain-manager-registration');
+  const isOperatorRegistrationPage = !isOperatorDashboard && location.pathname.includes('operator-registration');
 
   // Main Page View Mode: Biodata Directory vs Staff Login Accounts
   const [pageView, setPageView] = useState<'biodata' | 'staff-accounts'>(() => {
-    if (isCaptainManagerPage) return 'staff-accounts';
+    if (isCaptainManagerPage || isOperatorRegistrationPage) return 'staff-accounts';
     if (isOperatorDashboard) return 'staff-accounts';
     if (typeof window !== 'undefined' && (window.location.search.includes('tab=operators') || window.location.search.includes('tab=operator'))) {
       return 'staff-accounts';
@@ -80,10 +81,12 @@ export const EmployeeManagement: React.FC = () => {
   });
 
   useEffect(() => {
-    if (isCaptainManagerPage || location.search.includes('tab=operators') || location.search.includes('tab=operator')) {
+    if (isCaptainManagerPage || isOperatorRegistrationPage || location.search.includes('tab=operators') || location.search.includes('tab=operator')) {
       setPageView('staff-accounts');
+    } else if (!isOperatorDashboard && location.pathname.includes('employee-registration')) {
+      setPageView('biodata');
     }
-  }, [location.pathname, location.search, isCaptainManagerPage]);
+  }, [location.pathname, location.search, isCaptainManagerPage, isOperatorRegistrationPage, isOperatorDashboard]);
 
   // Staff Login Credentials State
   const [staffCredentials, setStaffCredentials] = useState<any[]>([]);
@@ -654,7 +657,7 @@ export const EmployeeManagement: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top View Mode Switcher: Hidden in Captain & Manager Registration tab (only Captain & Manager registration shown) */}
-      {!isCaptainManagerPage && (
+      {!isCaptainManagerPage && !isOperatorRegistrationPage && isOperatorDashboard && (
         <div className="flex border-b border-slate-200">
           <button
             onClick={() => setPageView('biodata')}
@@ -931,7 +934,7 @@ export const EmployeeManagement: React.FC = () => {
             </div>
 
             <div className="flex items-center space-x-2">
-              {!isCaptainManagerPage && (
+              {!isCaptainManagerPage && !isOperatorRegistrationPage && isOperatorDashboard && (
                 <button
                   onClick={() => setPageView('biodata')}
                   className="inline-flex items-center px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-all shadow-sm gap-1.5 cursor-pointer border border-slate-200"

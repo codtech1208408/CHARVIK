@@ -74,6 +74,7 @@ export const adminVehicleManagementSubItems: NavSubItem[] = [
   { label: 'Operator Management', route: '/admin/organizers', icon: Building2, iconColor: 'text-amber-500', activeRoutes: ['/admin/organizers', '/admin/operators'] },
   { label: 'Captain & Manager Registration', route: '/admin/captain-manager-registration', icon: Key, iconColor: 'text-indigo-600', activeRoutes: ['/admin/captain-manager-registration', '/operator/captain-manager-registration'] },
   { label: 'Employee Registration', route: '/admin/employee-registration', icon: UserPlus, iconColor: 'text-emerald-500', activeRoutes: ['/admin/employee-registration', '/admin/employees', '/admin/drivers', '/admin/support-staff'] },
+  { label: 'Operator Registration', route: '/admin/operator-registration', icon: Key, iconColor: 'text-blue-600', activeRoutes: ['/admin/operator-registration'] },
   { label: 'Employee Payments', route: '/admin/employee-payments', icon: IndianRupee, iconColor: 'text-emerald-600', activeRoutes: ['/admin/employee-payments'] },
   { label: 'Earnings', route: '/admin/earnings', icon: TrendingUp, iconColor: 'text-purple-500', activeRoutes: ['/admin/earnings'] },
   { label: 'Record Management', route: '/admin/records', icon: FileText, iconColor: 'text-cyan-500', activeRoutes: ['/admin/records', '/admin/record-management', '/admin/record'] },
