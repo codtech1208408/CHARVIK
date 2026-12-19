@@ -3524,6 +3524,7 @@ export const ChandrikaFinance: React.FC = () => {
                 >
                 Close
               </button>
+              </div>
             </div>
           </div>
         </div>
