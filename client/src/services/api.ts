@@ -5440,14 +5440,34 @@ export const api = {
   updateInquiry: (id: string | number, data: any) => request<any>(`/inquiries/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteInquiry: (id: string | number) => request<any>(`/inquiries/${id}`, { method: 'DELETE' }),
 
-  // Website Banners Management
-  getBanners: () => request<any[]>('/banners'),
+  // Website Banners Management (Live Supabase)
+  getBanners: async () => {
+    const { data, error } = await supabase
+      .from('website_banners')
+      .select('*')
+      .order('display_order', { ascending: true });
+    if (error) {
+      console.warn('Supabase getBanners error:', error.message);
+      return [];
+    }
+    return data || [];
+  },
   createBanner: (data: any) => request<any>('/banners', { method: 'POST', body: JSON.stringify(data) }),
   updateBanner: (id: string | number, data: any) => request<any>(`/banners/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteBanner: (id: string | number) => request<any>(`/banners/${id}`, { method: 'DELETE' }),
 
-  // Website Services Management
-  getServices: () => request<any[]>('/website-services'),
+  // Website Services Management (Live Supabase)
+  getServices: async () => {
+    const { data, error } = await supabase
+      .from('website_services')
+      .select('*')
+      .order('display_order', { ascending: true });
+    if (error) {
+      console.warn('Supabase getServices error:', error.message);
+      return [];
+    }
+    return data || [];
+  },
   createService: (data: any) => request<any>('/website-services', { method: 'POST', body: JSON.stringify(data) }),
   updateService: (id: string | number, data: any) => request<any>(`/website-services/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteService: (id: string | number) => request<any>(`/website-services/${id}`, { method: 'DELETE' }),
