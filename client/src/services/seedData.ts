@@ -167,7 +167,72 @@ export const BASE_WEBSITE_INQUIRIES: any[] = [];
 
 export const BASE_WEBSITE_BANNERS: any[] = [];
 
-export const BASE_WEBSITE_SERVICES: any[] = [];
+export const BASE_WEBSITE_SERVICES: any[] = [
+  {
+    id: 'commercial-driver-staffing',
+    service_slug: 'commercial-driver-staffing',
+    title: 'Commercial Driver Staffing',
+    subtitle: 'Verified & Experienced Crew',
+    description: 'End-to-end recruitment, background verification, and deployment of licensed heavy-vehicle and commercial bus/truck drivers across India.',
+    badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+    features: [
+      'Aadhaar, PAN & Driving License verification',
+      'Route-experienced highway & sleeper-coach captains',
+      '24/7 replacement & standby driver support'
+    ],
+    whatsappMsg: 'Hello Charvik, I would like to inquire about Commercial Driver Staffing.',
+    is_active: true,
+    display_order: 1
+  },
+  {
+    id: 'fleet-travel-operations',
+    service_slug: 'fleet-travel-operations',
+    title: 'Fleet & Travel Operations',
+    subtitle: 'Pan-India Bus & Coach Services',
+    description: 'Reliable intercity travel bookings, corporate staff transport, and contracted fleet operations with real-time monitoring.',
+    badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    features: [
+      'AC Sleeper, Seater & Luxury Coach operations',
+      'Daily trip & kilometer tracking',
+      'Dedicated route & dispatch coordination'
+    ],
+    whatsappMsg: 'Hello Charvik, I would like to inquire about Fleet & Travel Operations.',
+    is_active: true,
+    display_order: 2
+  },
+  {
+    id: 'cargo-logistics-transport',
+    service_slug: 'cargo-logistics-transport',
+    title: 'Cargo & Logistics Transport',
+    subtitle: 'Safe & Timely Freight',
+    description: 'Dedicated commercial cargo movement and parcel logistics with trained crew and full transit accountability.',
+    badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+    features: [
+      'Interstate & regional cargo corridors',
+      'Verified loading & transit handling',
+      'Transparent billing & trip records'
+    ],
+    whatsappMsg: 'Hello Charvik, I would like to inquire about Cargo & Logistics Transport.',
+    is_active: true,
+    display_order: 3
+  },
+  {
+    id: 'highway-breakdown-assistance',
+    service_slug: 'highway-breakdown-assistance',
+    title: '24/7 Highway Breakdown Assistance',
+    subtitle: 'Rapid Mechanical & Tyre Support',
+    description: 'Round-the-clock roadside mechanical, electrical, AC/HVAC, and tyre puncture support through our pan-India service partner network.',
+    badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
+    features: [
+      'Mechanical, Electrical & AC/HVAC specialists',
+      'Tyre Puncture & Mobile Puncture Shop network',
+      'Fast dispatch to minimize vehicle downtime'
+    ],
+    whatsappMsg: 'Hello Charvik, I need 24/7 Highway Breakdown Assistance.',
+    is_active: true,
+    display_order: 4
+  }
+];
 
 export interface DonationQrConfig {
   qr_image: string;
