@@ -71,9 +71,8 @@ export const Home: React.FC = () => {
       id: 'default-hero-1',
       title: 'Charvik Staffing Consultancy',
       subtitle: 'Trusted Pan-India Commercial Driver Staffing, Fleet Operations & Logistics Solutions',
-      badge: '24/7 Pan-India Operations',
-      cta_text: 'Explore Services',
-      cta_link: '/services',
+      link: '/services',
+      bgColor: 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900',
       is_active: true,
       display_order: 1
     }
@@ -174,16 +173,35 @@ export const Home: React.FC = () => {
                 } ${banner.bgColor || 'bg-slate-950'}`}
               >
                 <Link
-                  to={banner.link}
+                  to={banner.link || '/services'}
                   className="block w-full h-full cursor-pointer relative flex items-center justify-center"
                   title={banner.title}
                 >
-                  <img
-                    src={banner.image}
-                    alt={banner.title}
-                    className="w-full h-full object-contain sm:object-fill select-none"
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                  />
+                  {(banner.image || banner.image_url) ? (
+                    <img
+                      src={banner.image || banner.image_url}
+                      alt={banner.title}
+                      className="w-full h-full object-contain sm:object-fill select-none"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                    />
+                  ) : (
+                    <div className="text-center px-6 py-12 max-w-4xl mx-auto">
+                      <span className="inline-block px-4 py-1.5 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-bold tracking-wider uppercase mb-4">
+                        24/7 Pan-India Operations
+                      </span>
+                      <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
+                        {banner.title}
+                      </h1>
+                      {banner.subtitle && (
+                        <p className="text-sm sm:text-lg text-slate-300 max-w-2xl mx-auto mb-6">
+                          {banner.subtitle}
+                        </p>
+                      )}
+                      <span className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm shadow-lg">
+                        Explore Our Services <ArrowRight className="w-4 h-4" />
+                      </span>
+                    </div>
+                  )}
                 </Link>
               </div>
             );
