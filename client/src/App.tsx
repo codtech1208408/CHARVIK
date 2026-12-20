@@ -1,62 +1,62 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './components/common/Toast';
 import { AdminLayout } from './components/layout/AdminLayout';
 import { PublicLayout } from './components/public/PublicLayout';
 
-// Public Pages
-import { Home } from './pages/public/Home';
-import { About } from './pages/public/About';
-import { Services } from './pages/public/Services';
-import { Contact } from './pages/public/Contact';
-import { Donations } from './pages/public/Donations';
+// Public Pages (Lazy Loaded)
+const Home = lazy(() => import('./pages/public/Home').then((m) => ({ default: m.Home })));
+const About = lazy(() => import('./pages/public/About').then((m) => ({ default: m.About })));
+const Services = lazy(() => import('./pages/public/Services').then((m) => ({ default: m.Services })));
+const Contact = lazy(() => import('./pages/public/Contact').then((m) => ({ default: m.Contact })));
+const Donations = lazy(() => import('./pages/public/Donations').then((m) => ({ default: m.Donations })));
 
-// Admin Pages
-import { Login } from './pages/Login';
-import { Dashboard } from './pages/Dashboard';
-import { DonationManagement } from './pages/DonationManagement';
-import { ChandrikaFinance } from './pages/ChandrikaFinance';
-import { SupportDashboard } from './pages/SupportDashboard';
-import { CaptainDashboard } from './pages/CaptainDashboard';
-import { BusMaster } from './pages/BusMaster';
-import { DailyKilometers } from './pages/DailyKilometers';
-import { MaintenanceSchedule } from './pages/MaintenanceSchedule';
-import { TyreMaintenance } from './pages/TyreMaintenance';
-import { NewTyres } from './pages/NewTyres';
-import { VehicleMaintenance } from './pages/VehicleMaintenance';
-import { VehicleMaintenanceJobCard } from './pages/VehicleMaintenanceJobCard';
-import { AcMaintenance } from './pages/AcMaintenance';
-import { OilFilterMaintenance } from './pages/OilFilterMaintenance';
-import { BatteryMaintenance } from './pages/BatteryMaintenance';
-import { Complaints } from './pages/Complaints';
-import { Repairs } from './pages/Repairs';
-import { BusCondition } from './pages/BusCondition';
-import { DriverRegistration } from './pages/DriverRegistration';
-import { SupportStaffRegistration } from './pages/SupportStaffRegistration';
-import { EmployeeManagement } from './pages/EmployeeManagement';
-import { EmployeeRegistration } from './pages/EmployeeRegistration';
-import { ProductManagement } from './pages/ProductManagement';
-import { CleaningManagement } from './pages/CleaningManagement';
-import { RouteManagement } from './pages/RouteManagement';
-import { OrganizerManagement } from './pages/OrganizerManagement';
-import { TaskManagement } from './pages/TaskManagement';
-import { Earnings } from './pages/Earnings';
-import { EmployeePayments } from './pages/EmployeePayments';
-import { WebsiteInquiries } from './pages/WebsiteInquiries';
-import { RecordManagement } from './pages/RecordManagement';
-import { CaptainAuditRecord } from './pages/CaptainAuditRecord';
-import { VyshnaviTravels } from './pages/VyshnaviTravels';
-import { SupporterTasks } from './pages/SupporterTasks';
-import { Reports } from './pages/Reports';
-import { Settings } from './pages/Settings';
-import { IncomeExpense } from './pages/IncomeExpense';
-import { ServicePartners } from './pages/ServicePartners';
-import { EmployeeContacts } from './pages/EmployeeContacts';
-import { BusRating } from './pages/BusRating';
-import { LetterPad } from './pages/LetterPad';
-import { BannerManagement } from './pages/BannerManagement';
-import { ServiceManagement } from './pages/ServiceManagement';
+// Admin Pages (Lazy Loaded)
+const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
+const Dashboard = lazy(() => import('./pages/Dashboard').then((m) => ({ default: m.Dashboard })));
+const DonationManagement = lazy(() => import('./pages/DonationManagement').then((m) => ({ default: m.DonationManagement })));
+const ChandrikaFinance = lazy(() => import('./pages/ChandrikaFinance').then((m) => ({ default: m.ChandrikaFinance })));
+const SupportDashboard = lazy(() => import('./pages/SupportDashboard').then((m) => ({ default: m.SupportDashboard })));
+const CaptainDashboard = lazy(() => import('./pages/CaptainDashboard').then((m) => ({ default: m.CaptainDashboard })));
+const BusMaster = lazy(() => import('./pages/BusMaster').then((m) => ({ default: m.BusMaster })));
+const DailyKilometers = lazy(() => import('./pages/DailyKilometers').then((m) => ({ default: m.DailyKilometers })));
+const MaintenanceSchedule = lazy(() => import('./pages/MaintenanceSchedule').then((m) => ({ default: m.MaintenanceSchedule })));
+const TyreMaintenance = lazy(() => import('./pages/TyreMaintenance').then((m) => ({ default: m.TyreMaintenance })));
+const NewTyres = lazy(() => import('./pages/NewTyres').then((m) => ({ default: m.NewTyres })));
+const VehicleMaintenance = lazy(() => import('./pages/VehicleMaintenance').then((m) => ({ default: m.VehicleMaintenance })));
+const VehicleMaintenanceJobCard = lazy(() => import('./pages/VehicleMaintenanceJobCard').then((m) => ({ default: m.VehicleMaintenanceJobCard })));
+const AcMaintenance = lazy(() => import('./pages/AcMaintenance').then((m) => ({ default: m.AcMaintenance })));
+const OilFilterMaintenance = lazy(() => import('./pages/OilFilterMaintenance').then((m) => ({ default: m.OilFilterMaintenance })));
+const BatteryMaintenance = lazy(() => import('./pages/BatteryMaintenance').then((m) => ({ default: m.BatteryMaintenance })));
+const Complaints = lazy(() => import('./pages/Complaints').then((m) => ({ default: m.Complaints })));
+const Repairs = lazy(() => import('./pages/Repairs').then((m) => ({ default: m.Repairs })));
+const BusCondition = lazy(() => import('./pages/BusCondition').then((m) => ({ default: m.BusCondition })));
+const DriverRegistration = lazy(() => import('./pages/DriverRegistration').then((m) => ({ default: m.DriverRegistration })));
+const SupportStaffRegistration = lazy(() => import('./pages/SupportStaffRegistration').then((m) => ({ default: m.SupportStaffRegistration })));
+const EmployeeManagement = lazy(() => import('./pages/EmployeeManagement').then((m) => ({ default: m.EmployeeManagement })));
+const EmployeeRegistration = lazy(() => import('./pages/EmployeeRegistration').then((m) => ({ default: m.EmployeeRegistration })));
+const ProductManagement = lazy(() => import('./pages/ProductManagement').then((m) => ({ default: m.ProductManagement })));
+const CleaningManagement = lazy(() => import('./pages/CleaningManagement').then((m) => ({ default: m.CleaningManagement })));
+const RouteManagement = lazy(() => import('./pages/RouteManagement').then((m) => ({ default: m.RouteManagement })));
+const OrganizerManagement = lazy(() => import('./pages/OrganizerManagement').then((m) => ({ default: m.OrganizerManagement })));
+const TaskManagement = lazy(() => import('./pages/TaskManagement').then((m) => ({ default: m.TaskManagement })));
+const Earnings = lazy(() => import('./pages/Earnings').then((m) => ({ default: m.Earnings })));
+const EmployeePayments = lazy(() => import('./pages/EmployeePayments').then((m) => ({ default: m.EmployeePayments })));
+const WebsiteInquiries = lazy(() => import('./pages/WebsiteInquiries').then((m) => ({ default: m.WebsiteInquiries })));
+const RecordManagement = lazy(() => import('./pages/RecordManagement').then((m) => ({ default: m.RecordManagement })));
+const CaptainAuditRecord = lazy(() => import('./pages/CaptainAuditRecord').then((m) => ({ default: m.CaptainAuditRecord })));
+const VyshnaviTravels = lazy(() => import('./pages/VyshnaviTravels').then((m) => ({ default: m.VyshnaviTravels })));
+const SupporterTasks = lazy(() => import('./pages/SupporterTasks').then((m) => ({ default: m.SupporterTasks })));
+const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
+const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
+const IncomeExpense = lazy(() => import('./pages/IncomeExpense').then((m) => ({ default: m.IncomeExpense })));
+const ServicePartners = lazy(() => import('./pages/ServicePartners').then((m) => ({ default: m.ServicePartners })));
+const EmployeeContacts = lazy(() => import('./pages/EmployeeContacts').then((m) => ({ default: m.EmployeeContacts })));
+const BusRating = lazy(() => import('./pages/BusRating').then((m) => ({ default: m.BusRating })));
+const LetterPad = lazy(() => import('./pages/LetterPad').then((m) => ({ default: m.LetterPad })));
+const BannerManagement = lazy(() => import('./pages/BannerManagement').then((m) => ({ default: m.BannerManagement })));
+const ServiceManagement = lazy(() => import('./pages/ServiceManagement').then((m) => ({ default: m.ServiceManagement })));
 
 export function App() {
   // Global automatic sanitizer: purges all dummy / seed mock records across all tabs
@@ -371,6 +371,11 @@ export function App() {
     <BrowserRouter>
       <AuthProvider>
         <ToastProvider>
+          <Suspense fallback={
+            <div className="min-h-screen flex items-center justify-center bg-slate-50">
+              <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+            </div>
+          }>
           <Routes>
             {/* Public Website Routes */}
             <Route element={<PublicLayout />}>
@@ -558,6 +563,7 @@ export function App() {
             {/* Fallback to Public Website Home */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </Suspense>
         </ToastProvider>
       </AuthProvider>
     </BrowserRouter>
