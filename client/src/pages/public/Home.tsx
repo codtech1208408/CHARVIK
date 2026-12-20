@@ -66,7 +66,18 @@ export const Home: React.FC = () => {
   // Full-Width High-Definition Promotional Banners with 3.5s Auto-Scroll & Dynamic Admin Sync
   const [currentSlide, setCurrentSlide] = React.useState(0);
   const [isPaused, setIsPaused] = React.useState(false);
-  const [heroBanners, setHeroBanners] = React.useState<any[]>([]);
+  const [heroBanners, setHeroBanners] = React.useState<any[]>([
+    {
+      id: 'default-hero-1',
+      title: 'Charvik Staffing Consultancy',
+      subtitle: 'Trusted Pan-India Commercial Driver Staffing, Fleet Operations & Logistics Solutions',
+      badge: '24/7 Pan-India Operations',
+      cta_text: 'Explore Services',
+      cta_link: '/services',
+      is_active: true,
+      display_order: 1
+    }
+  ]);
 
   // Fetch live banners from API / LocalStore
   React.useEffect(() => {
