@@ -1,5 +1,5 @@
 # Robots.txt for Charvik Staffing Consultancy
-# Official Production Domain: https://charvikstaffingconsulrancy.in/
+# Official Production Domain: https://charvikconsultancy.com/
 
 User-agent: *
 Allow: /
@@ -20,5 +20,5 @@ Disallow: /api/
 Disallow: /api/*
 
 # Host & XML Sitemap
-Host: https://charvikstaffingconsulrancy.in
-Sitemap: https://charvikstaffingconsulrancy.in/sitemap.xml
+Host: https://charvikconsultancy.com
+Sitemap: https://charvikconsultancy.com/sitemap.xml
