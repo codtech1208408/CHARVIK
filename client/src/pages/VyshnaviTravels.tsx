@@ -883,6 +883,38 @@ export const VyshnaviTravels: React.FC = () => {
         success('Transaction recorded');
       }
       setIsTxnModalOpen(false);
+      // Sync Income transaction to Billing & Service Records
+      if (payload.transaction_type === 'Income' && payload.amount > 0) {
+        const ref = (payload.reference_no || '').trim();
+        const matchingRec = ref
+          ? records.find((r) => (r.record_number || '').trim() === ref)
+          : undefined;
+        if (matchingRec?.id) {
+          const newRecAmt = Number(payload.amount) || 0;
+          const totalAmt = Number(matchingRec.total_amount) || newRecAmt;
+          await api.updateVyshnaviRecord(matchingRec.id, {
+            ...matchingRec,
+            received_amount: newRecAmt,
+            balance_due: Math.max(0, totalAmt - newRecAmt),
+            status: newRecAmt >= totalAmt ? 'Paid' : 'Partial'
+          }).catch(() => { });
+          loadRecords();
+        } else if (!editingTxn?.id) {
+          const autoRecNo = ref || `VT-INC-${Date.now().toString().slice(-6)}`;
+          await api.createVyshnaviRecord({
+            record_number: autoRecNo,
+            record_date: payload.transaction_date,
+            bill_to_name: payload.party_name || payload.category || 'Client',
+            vehicle_number: payload.vehicle_number,
+            total_amount: payload.amount,
+            received_amount: payload.amount,
+            balance_due: 0,
+            status: 'Paid',
+            notes: payload.description
+          } as any).catch(() => { });
+          loadRecords();
+        }
+      }
       loadTransactions();
     } catch (err: any) {
       error(err?.message || 'Failed to save transaction');
