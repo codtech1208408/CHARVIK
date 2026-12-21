@@ -164,6 +164,17 @@ export const PublicFooter: React.FC = () => {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Charvik Staffing Consultancy. All rights reserved.</p>
+          <p>
+            Powered by{' '}
+            <a
+              href="https://codtechitsolutions.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
+            >
+              CODTECH IT SOLUTIONS
+            </a>
+          </p>
           <div className="flex items-center gap-3">
             <button
               onClick={scrollToTop}
