@@ -170,6 +170,9 @@ export const Home: React.FC = () => {
           onMouseLeave={() => setIsPaused(false)}
         >
           {/* Render all 6 banners with smooth crossfade */}
+          {bannersLoading && heroBanners.length === 0 && (
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-100 via-blue-50 to-slate-100 animate-pulse" />
+          )}
           {heroBanners.map((banner, index) => {
             const isActive = index === currentSlide;
             return (
@@ -251,7 +254,10 @@ export const Home: React.FC = () => {
           {/* Bottom Slide Indicator Controls */}
           <div className="absolute bottom-2 sm:bottom-2.5 inset-x-0 z-30 flex items-center justify-center gap-2 pointer-events-none">
             <div className="flex items-center gap-2 bg-slate-950/75 backdrop-blur-md px-3 py-1 rounded-full border border-white/15 shadow-md pointer-events-auto">
-              {heroBanners.map((banner, index) => {
+              {bannersLoading && heroBanners.length === 0 && (
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-100 via-blue-50 to-slate-100 animate-pulse" />
+          )}
+          {heroBanners.map((banner, index) => {
                 const isActive = index === currentSlide;
                 return (
                   <button
