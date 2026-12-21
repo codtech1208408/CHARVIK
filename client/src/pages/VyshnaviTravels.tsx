@@ -3488,7 +3488,18 @@ export const VyshnaviTravels: React.FC = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Contact Number</label>
+              <input
+                type="tel"
+                placeholder="e.g. +91 98765 43210"
+                value={(txnForm as any).contact_number || ''}
+                onChange={(e) => setTxnForm({ ...txnForm, contact_number: e.target.value } as any)}
+                className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+              />
+            </div>
+
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Reference / UTR / Bill No</label>
               <input
