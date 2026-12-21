@@ -179,10 +179,18 @@ export const Home: React.FC = () => {
                 >
                   {(banner.image || banner.image_url) ? (
                     <img
-                      src={banner.image || banner.image_url}
+                      src={(() => {
+                        const raw = String(banner.image || banner.image_url || '');
+                        if (raw.includes('res.cloudinary.com') && raw.includes('/image/upload/') && !raw.includes('f_auto')) {
+                          return raw.replace('/image/upload/', '/image/upload/f_auto,q_auto,w_1600/');
+                        }
+                        return raw;
+                      })()}
                       alt={banner.title}
                       className="w-full h-full object-contain sm:object-fill select-none"
                       loading={index === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      fetchPriority={index === 0 ? 'high' : 'auto'}
                     />
                   ) : (
                     <div className="text-center px-6 py-12 max-w-4xl mx-auto">
