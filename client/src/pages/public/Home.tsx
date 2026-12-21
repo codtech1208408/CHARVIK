@@ -66,17 +66,8 @@ export const Home: React.FC = () => {
   // Full-Width High-Definition Promotional Banners with 3.5s Auto-Scroll & Dynamic Admin Sync
   const [currentSlide, setCurrentSlide] = React.useState(0);
   const [isPaused, setIsPaused] = React.useState(false);
-  const [heroBanners, setHeroBanners] = React.useState<any[]>([
-    {
-      id: 'default-hero-1',
-      title: 'Charvik Staffing Consultancy',
-      subtitle: 'Trusted Pan-India Commercial Driver Staffing, Fleet Operations & Logistics Solutions',
-      link: '/services',
-      bgColor: 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900',
-      is_active: true,
-      display_order: 1
-    }
-  ]);
+  const [heroBanners, setHeroBanners] = React.useState<any[]>([]);
+  const [bannersLoading, setBannersLoading] = React.useState<boolean>(true);
 
   // Fetch live banners from API / LocalStore
   React.useEffect(() => {
@@ -90,10 +81,26 @@ export const Home: React.FC = () => {
             .sort((a: any, b: any) => (Number(a.display_order) || 0) - (Number(b.display_order) || 0));
           if (activeOnly.length > 0) {
             setHeroBanners(activeOnly);
+            return;
           }
+        }
+        if (isMounted) {
+          setHeroBanners([
+            {
+              id: 'default-hero-1',
+              title: 'Charvik Staffing Consultancy',
+              subtitle: 'Trusted Pan-India Commercial Driver Staffing, Fleet Operations & Logistics Solutions',
+              link: '/services',
+              bgColor: 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900',
+              is_active: true,
+              display_order: 1
+            }
+          ]);
         }
       } catch (e) {
         console.warn('Failed to load live banners:', e);
+      } finally {
+        if (isMounted) setBannersLoading(false);
       }
     };
 
