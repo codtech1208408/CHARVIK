@@ -350,35 +350,6 @@ export const RouteManagement: React.FC = () => {
           </div>
         </div>
 
-        {/* Card 3: Average Destination KM (Sky / Blue Gradient) */}
-        <div className="bg-gradient-to-br from-[#EEF5FF] via-[#F4F8FF] to-[#DBEAFF] border-2 border-[#B8D7FF] p-5 rounded-3xl shadow-xs hover:shadow-md transition-all flex items-center justify-between group">
-          <div className="flex-1">
-            <p className="text-xs font-black text-blue-900 uppercase tracking-wider">Average Destination KM</p>
-            <h3 className="text-2xl sm:text-3xl font-black text-blue-950 mt-1 font-mono">
-              {avgDistance} KM
-            </h3>
-            <p className="text-xs text-blue-700/90 font-medium mt-1">Average one-way distance</p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#2563EB] to-[#1D4ED8] text-white flex items-center justify-center shrink-0 ml-3 shadow-md shadow-blue-500/30 group-hover:scale-110 transition-transform">
-            <MapPin className="w-6 h-6" />
-          </div>
-        </div>
-
-        {isAdmin && (
-          /* Card 4: Avg Driver Trip Rate (Purple Gradient) */
-          <div className="bg-gradient-to-br from-[#F6F0FE] via-[#FAF6FE] to-[#E9DBFC] border-2 border-[#D7BFF9] p-5 rounded-3xl shadow-xs hover:shadow-md transition-all flex items-center justify-between group">
-            <div className="flex-1">
-              <p className="text-xs font-black text-purple-950 uppercase tracking-wider">Avg Driver Trip Rate</p>
-              <h3 className="text-2xl sm:text-3xl font-black text-purple-900 mt-1 font-mono">
-                ₹{avgTripAmount.toLocaleString('en-IN')}
-              </h3>
-              <p className="text-xs text-purple-700/90 font-medium mt-1">Configured per-trip pay</p>
-            </div>
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#9333EA] to-[#7E22CE] text-white flex items-center justify-center shrink-0 ml-3 shadow-md shadow-purple-500/30 group-hover:scale-110 transition-transform">
-              <IndianRupee className="w-6 h-6" />
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Filter Strip */}
