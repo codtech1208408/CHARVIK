@@ -404,14 +404,19 @@ export const TaskManagement: React.FC = () => {
 
   const assignedBusNumbers = useMemo(() => Array.from(busGroupMap.keys()), [busGroupMap]);
 
-  // Unassigned buses on selected date
+  const activeBuses = useMemo(
+    () => buses.filter((b) => String((b as any).status || 'Active').toLowerCase() === 'active'),
+    [buses]
+  );
+
+  // Unassigned active buses on selected date
   const pendingBusesList = useMemo(() => {
     const assignedSet = new Set(assignedBusNumbers.map((s) => s.toUpperCase()));
-    return buses.filter((b) => !assignedSet.has(b.registration_number.toUpperCase()));
-  }, [buses, assignedBusNumbers]);
+    return activeBuses.filter((b) => !assignedSet.has(b.registration_number.toUpperCase()));
+  }, [activeBuses, assignedBusNumbers]);
 
   // Metrics for selected date
-  const totalFleetCount = buses.length;
+  const totalFleetCount = activeBuses.length;
   const activeAssignedCount = assignedBusNumbers.length;
   const pendingBusesCount = pendingBusesList.length;
 
