@@ -294,7 +294,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const DEFAULT_ADMIN = {
     id: 1,
     name: 'Admin Manager',
-    email: 'admin@charvik.com',
+    email: 'charvikconsultancy2026@gmail.com',
     role: 'Super Admin',
     categories: ALL_CATEGORY_NAMES
   };

@@ -71,7 +71,7 @@ export const SupportDashboard: React.FC = () => {
     const adminUser = {
       id: 1,
       name: 'Admin Manager',
-      email: 'admin@charvik.com',
+      email: 'charvikconsultancy2026@gmail.com',
       role: 'Super Admin'
     };
     localStorage.setItem('charvik_user', JSON.stringify(adminUser));

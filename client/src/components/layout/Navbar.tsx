@@ -87,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     return {
       id: 1,
       name: 'Admin Manager',
-      email: 'admin@charvik.com',
+      email: 'charvikconsultancy2026@gmail.com',
       role: 'Super Admin'
     };
   }, [user, isOperator, isCaptain]);
@@ -190,7 +190,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               const adminUser = {
                 id: 1,
                 name: 'Admin Manager',
-                email: 'admin@charvik.com',
+                email: 'charvikconsultancy2026@gmail.com',
                 role: 'Super Admin'
               };
               localStorage.setItem('charvik_user', JSON.stringify(adminUser));
@@ -443,7 +443,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     const adminUser = {
                       id: 1,
                       name: 'Admin Manager',
-                      email: 'admin@charvik.com',
+                      email: 'charvikconsultancy2026@gmail.com',
                       role: 'Super Admin'
                     };
                     localStorage.setItem('charvik_user', JSON.stringify(adminUser));

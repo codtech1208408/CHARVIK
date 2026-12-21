@@ -1117,7 +1117,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
     // Super Admin identifier check
     const isSuperAdminIdentifier = [
-      'admin@charvik.com',
+      'charvikconsultancy2026@gmail.com',
       'admin',
       'administrator',
       '9505151527',
@@ -1337,7 +1337,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         matchedUser = {
           id: 1,
           name: 'Admin Manager',
-          email: 'admin@charvik.com',
+          email: 'charvikconsultancy2026@gmail.com',
           phone_number: '9505151527',
           role: 'Super Admin',
           status: 'Active'
@@ -2309,7 +2309,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             if (Array.isArray(parsedDel)) {
               parsedDel.forEach((d) => {
                 const s = String(d).trim().toLowerCase();
-                if (s !== 'admin@charvik.com' && s !== '9505151527') {
+                if (s !== 'charvikconsultancy2026@gmail.com' && s !== '9505151527') {
                   deletedSet.add(s);
                 }
               });
@@ -2321,7 +2321,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
             if (Array.isArray(parsedDel)) {
               parsedDel.forEach((d) => {
                 const s = String(d).trim().toLowerCase();
-                if (s !== 'admin@charvik.com' && s !== '9505151527') {
+                if (s !== 'charvikconsultancy2026@gmail.com' && s !== '9505151527') {
                   deletedSet.add(s);
                 }
               });
@@ -2362,7 +2362,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           }
 
           const existing = credsMap.get(lookupKey) || (emailKey ? credsMap.get(emailKey) : null) || (idKey ? credsMap.get(idKey) : null);
-          const isSuperAdmin = c.role === 'Super Admin' || c.role === 'Admin' || emailKey === 'admin@charvik.com';
+          const isSuperAdmin = c.role === 'Super Admin' || c.role === 'Admin' || emailKey === 'charvikconsultancy2026@gmail.com';
           const mergedCategories = isSuperAdmin
             ? allCategoryNames
             : (Array.isArray(c.categories) && c.categories.length > 0 ? c.categories : (existing?.categories || ['Dashboard']));
@@ -2390,7 +2390,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         };
 
         // 1. First add seed/default Admin Manager
-        addCred({ id: 1, name: 'Admin Manager', email_or_username: 'admin@charvik.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: allCategoryNames });
+        addCred({ id: 1, name: 'Admin Manager', email_or_username: 'charvikconsultancy2026@gmail.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: allCategoryNames });
 
         // 2. Load from localStorage 'charvik_staff_credentials'
         try {
@@ -2490,7 +2490,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           list = getLocalCollection<any>('staff_credentials');
         }
         if (list.length === 0) {
-          list = [{ id: 1, name: 'Admin Manager', email_or_username: 'admin@charvik.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: getAllCategoryAndSubItemNames() }];
+          list = [{ id: 1, name: 'Admin Manager', email_or_username: 'charvikconsultancy2026@gmail.com', phone_number: '9505151527', role: 'Super Admin', status: 'Active', categories: getAllCategoryAndSubItemNames() }];
         }
 
         const existingIdx = list.findIndex((c: any) =>

@@ -37,7 +37,7 @@ export const BASE_STAFF_CREDENTIALS: any[] = [
   {
     "id": 1,
     "name": "Admin Manager",
-    "email_or_username": "admin@charvik.com",
+    "email_or_username": "charvikconsultancy2026@gmail.com",
     "password_hash": "$2a$10$7UweF.KhsRgrp3u6BGLaW.oT8JY2DIXYSBfPsQsk3gFVb43SC6rH6",
     "role": "Super Admin",
     "status": "Active",

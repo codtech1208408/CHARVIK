@@ -277,7 +277,7 @@ export const Login: React.FC<LoginProps> = ({ defaultRole }) => {
           badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
           icon: ShieldCheck,
           notice: null,
-          emailPlaceholder: 'admin@charvik.com'
+          emailPlaceholder: 'charvikconsultancy2026@gmail.com'
         };
     }
   };
@@ -542,7 +542,7 @@ export const Login: React.FC<LoginProps> = ({ defaultRole }) => {
                         onChange={(e) => setForgotEmail(e.target.value)}
                         placeholder={
                           selectedRole === 'Admin'
-                            ? 'admin@charvik.com or charvikconsultancy2026@gmail.com'
+                            ? 'charvikconsultancy2026@gmail.com or charvikconsultancy2026@gmail.com'
                             : selectedRole === 'Captain'
                             ? 'captain@charvik.com or 9701055555'
                             : 'operator@charvik.com or Username'

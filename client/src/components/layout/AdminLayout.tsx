@@ -43,8 +43,8 @@ export const AdminLayout: React.FC = () => {
   const DEFAULT_ADMIN = useMemo(() => ({
     id: 1,
     name: 'Admin Manager',
-    email: 'admin@charvik.com',
-    email_or_username: 'admin@charvik.com',
+    email: 'charvikconsultancy2026@gmail.com',
+    email_or_username: 'charvikconsultancy2026@gmail.com',
     role: 'Super Admin',
     categories: ALL_CATEGORY_NAMES
   }), []);
