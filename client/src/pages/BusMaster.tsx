@@ -388,13 +388,14 @@ export const BusMaster: React.FC = () => {
     }
 
     return true;
-  }).sort((a, b) =>
-    String(a.registration_number || a.bus_number || '').localeCompare(
-      String(b.registration_number || b.bus_number || ''),
-      undefined,
-      { numeric: true, sensitivity: 'base' }
-    )
-  );
+  }).sort((a, b) => {
+    const regA = String(a.registration_number || a.bus_number || '').trim();
+    const regB = String(b.registration_number || b.bus_number || '').trim();
+    const endA = Number((regA.match(/(\d+)$/) || [])[1] ?? Number.MAX_SAFE_INTEGER);
+    const endB = Number((regB.match(/(\d+)$/) || [])[1] ?? Number.MAX_SAFE_INTEGER);
+    if (endA !== endB) return endA - endB;
+    return regA.localeCompare(regB, undefined, { numeric: true, sensitivity: 'base' });
+  });
 
   const handleOpenAlertModal = (alertItem: DocExpiryItem & { bus: BusType }) => {
     if (!alertItem || !alertItem.bus) return;
