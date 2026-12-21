@@ -163,9 +163,9 @@ export const Home: React.FC = () => {
         canonical="https://charvik-nu.vercel.app/"
       />
       {/* 1. FULL-WIDTH 6-BANNER AUTO-SCROLLER (HD 16:9 RATIO - NO CROPPING, NO CUT TEXT) */}
-      <section className="relative w-full overflow-hidden select-none bg-slate-950">
+      <section className="relative w-full overflow-hidden select-none bg-slate-100">
         <div
-          className="relative w-full aspect-[16/9] max-h-[84vh] min-h-[220px] sm:min-h-[380px] md:min-h-[480px] lg:min-h-[560px] xl:min-h-[640px] mx-auto overflow-hidden group flex items-center justify-center bg-slate-950"
+          className="relative w-full aspect-[16/9] max-h-[84vh] min-h-[220px] sm:min-h-[380px] md:min-h-[480px] lg:min-h-[560px] xl:min-h-[640px] mx-auto overflow-hidden group flex items-center justify-center bg-slate-100"
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
         >
