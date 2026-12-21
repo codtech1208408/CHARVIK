@@ -263,14 +263,21 @@ export const RouteManagement: React.FC = () => {
     success(`Service ${targetName} deleted successfully.`);
   };
 
-  const filteredRoutes = routes.filter((r) => {
-    const matchesSearch =
-      r.service_number.toLowerCase().includes(search.toLowerCase()) ||
-      r.starting_city.toLowerCase().includes(search.toLowerCase()) ||
-      r.ending_city.toLowerCase().includes(search.toLowerCase());
-    const matchesStatus = statusFilter === 'All' || r.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const filteredRoutes = routes
+    .filter((r) => {
+      const matchesSearch =
+        r.service_number.toLowerCase().includes(search.toLowerCase()) ||
+        r.starting_city.toLowerCase().includes(search.toLowerCase()) ||
+        r.ending_city.toLowerCase().includes(search.toLowerCase());
+      const matchesStatus = statusFilter === 'All' || r.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    })
+    .sort((a, b) =>
+      String(a.service_number || '').localeCompare(String(b.service_number || ''), undefined, {
+        numeric: true,
+        sensitivity: 'base'
+      })
+    );
 
   const activeRoutesCount = routes.filter((r) => r.status === 'Active').length;
   const inactiveRoutesCount = routes.length - activeRoutesCount;
