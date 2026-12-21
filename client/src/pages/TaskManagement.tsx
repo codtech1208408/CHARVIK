@@ -410,7 +410,7 @@ export const TaskManagement: React.FC = () => {
         (b: any) =>
           b.is_active !== false &&
           b.is_active !== 0 &&
-          String(b.status || 'Active').toLowerCase() === 'active'
+          String(b.operational_status || b.status || 'Active').toLowerCase() === 'active'
       ),
     [buses]
   );
