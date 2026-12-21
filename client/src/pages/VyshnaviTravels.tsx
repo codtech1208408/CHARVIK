@@ -4663,7 +4663,7 @@ export const VyshnaviTravels: React.FC = () => {
                   >
                     <div>
                       <span className="font-bold text-slate-800" style={{ color: '#0f172a', fontWeight: 'bold' }}>Bank Settlement: </span>
-                      <span className="text-slate-600" style={{ color: '#1e3a8a' }}>Kotak Mahindra Bank, VANAS Hyderabad • A/C: <strong style={{ color: '#0f172a' }}>2848153146</strong> • IFSC: <strong style={{ color: '#0f172a' }}>KKBK0007460</strong></span>
+                      <span className="text-slate-600" style={{ color: '#1e3a8a' }}>Vyshnavi Travels, Hyderabad–Vanasthalipuram • A/C: <strong style={{ color: '#0f172a' }}>1489010000001029</strong> • IFSC: <strong style={{ color: '#0f172a' }}>KVBL0001489</strong></span>
                     </div>
                   </div>
 
