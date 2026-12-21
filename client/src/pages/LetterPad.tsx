@@ -612,7 +612,7 @@ export const LetterPad: React.FC = () => {
                     <!-- Top Header -->
                     <div style="display: flex; align-items: center; justify-content: center; position: relative; z-index: 2; padding-top: 4px; padding-right: 50px; gap: 20px;">
                       <div>
-                        <img src="/charvik-print-logo.png" style="height: 64px; max-height: 70px; width: auto; object-fit: contain; display: block;" />
+                        <img src="/charvik-print-logo.png" style="height: 88px; max-height: 96px; width: auto; object-fit: contain; display: block;" />
                       </div>
                       <div style="width: 1.5px; height: 50px; background-color: #002B49; margin: 0 4px;"></div>
                       <div style="display: flex; flex-direction: column; gap: 3.5px; font-size: 11.5px; color: #1e293b; font-weight: 600; line-height: 1.35; text-align: left;">
@@ -1086,7 +1086,7 @@ export const LetterPad: React.FC = () => {
                       <img
                         src="/charvik-print-logo.png"
                         alt="Charvik Staffing & Consultancy"
-                        style={{ height: '64px', maxHeight: '70px', width: 'auto', objectFit: 'contain', display: 'block' }}
+                        style={{ height: '88px', maxHeight: '96px', width: 'auto', objectFit: 'contain', display: 'block' }}
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = '/logo-brand.png';
                         }}
