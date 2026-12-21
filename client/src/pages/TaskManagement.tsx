@@ -405,7 +405,13 @@ export const TaskManagement: React.FC = () => {
   const assignedBusNumbers = useMemo(() => Array.from(busGroupMap.keys()), [busGroupMap]);
 
   const activeBuses = useMemo(
-    () => buses.filter((b) => String((b as any).status || 'Active').toLowerCase() === 'active'),
+    () =>
+      buses.filter(
+        (b: any) =>
+          b.is_active !== false &&
+          b.is_active !== 0 &&
+          String(b.status || 'Active').toLowerCase() === 'active'
+      ),
     [buses]
   );
 
