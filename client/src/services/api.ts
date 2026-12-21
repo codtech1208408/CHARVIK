@@ -3527,7 +3527,7 @@ export const api = {
     let routes: any[] = [];
     // 1. Live Supabase fetch
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 10000));
       const { data: remote } = await Promise.race([
         supabase.from('transit_routes').select('*').order('id', { ascending: true }),
         timeoutPromise
@@ -3579,7 +3579,7 @@ export const api = {
     let organizers: any[] = [];
     // 1. Live Supabase fetch
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 10000));
       const { data: remote } = await Promise.race([
         supabase.from('organizers').select('*').order('id', { ascending: true }),
         timeoutPromise
@@ -3704,7 +3704,7 @@ export const api = {
     let tasks: any[] = [];
     // 1. Live Supabase fetch (the single real-time source of truth shared between Localhost and Vercel)
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 10000));
       const { data: remote } = await Promise.race([
         supabase.from('tasks').select('*').order('id', { ascending: false }),
         timeoutPromise
@@ -4261,7 +4261,7 @@ export const api = {
     let records: DailyMaintenanceRecord[] = [];
     // 1. Live Supabase fetch
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 10000));
       const { data: remoteTable } = await Promise.race([
         supabase.from('daily_maintenance_records').select('*').order('date', { ascending: false }),
         timeoutPromise
@@ -4446,7 +4446,7 @@ export const api = {
 
     // 1. Live Supabase fetch (table or application_settings cloud backup)
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 10000));
       const { data: remoteTable } = await Promise.race([
         supabase.from('vyshnavi_service_records').select('*').order('id', { ascending: false }),
         timeoutPromise
@@ -4671,7 +4671,7 @@ export const api = {
     let transactions: VyshnaviTransaction[] = [];
     // 1. Live Supabase fetch
     try {
-      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
+      const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 10000));
       const { data: remoteTable } = await Promise.race([
         supabase.from('vyshnavi_transactions').select('*').order('id', { ascending: false }),
         timeoutPromise
@@ -5110,7 +5110,7 @@ export const api = {
 
     if (!tyres || tyres.length === 0) {
       try {
-        const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 2000));
+        const timeoutPromise = new Promise<any>((_, reject) => setTimeout(() => reject('timeout'), 10000));
         const { data: remote } = await Promise.race([
           supabase.from('new_tyres').select('*').order('id', { ascending: false }),
           timeoutPromise
