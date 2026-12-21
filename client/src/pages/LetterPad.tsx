@@ -617,7 +617,7 @@ export const LetterPad: React.FC = () => {
                       <div style="width: 1.5px; height: 50px; background-color: #002B49; margin: 0 4px;"></div>
                       <div style="display: flex; flex-direction: column; gap: 3.5px; font-size: 11.5px; color: #1e293b; font-weight: 600; line-height: 1.35; text-align: left;">
                         <div><span style="font-weight: 700; color: #334155;">Phone:</span> +91 ${companyDetails.company_phone || '9505151527'}</div>
-                        <div><span style="font-weight: 700; color: #334155;">Email:</span> ${companyDetails.company_email || 'charvikstaffingconsultancy@gmail.com'}</div>
+                        <div><span style="font-weight: 700; color: #334155;">Email:</span> ${companyDetails.company_email || 'charvikconsultancy2026@gmail.com'}</div>
                       </div>
                     </div>
 
@@ -1095,7 +1095,7 @@ export const LetterPad: React.FC = () => {
                     <div style={{ width: '1.5px', height: '50px', backgroundColor: '#002B49', margin: '0 4px' }} />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '3.5px', fontSize: '11.5px', color: '#1e293b', fontWeight: 600, lineHeight: 1.35, textAlign: 'left' }}>
                       <div><span style={{ fontWeight: 700, color: '#334155' }}>Phone:</span> +91 {companyDetails.company_phone || '9505151527'}</div>
-                      <div><span style={{ fontWeight: 700, color: '#334155' }}>Email:</span> {companyDetails.company_email || 'charvikstaffingconsultancy@gmail.com'}</div>
+                      <div><span style={{ fontWeight: 700, color: '#334155' }}>Email:</span> {companyDetails.company_email || 'charvikconsultancy2026@gmail.com'}</div>
                     </div>
                   </div>
                   <div style={{ width: '100%', height: '3.5px', backgroundColor: '#ea580c', marginTop: '12px', marginBottom: '14px' }} />

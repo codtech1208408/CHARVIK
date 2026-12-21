@@ -148,7 +148,7 @@ export function buildSalaryPdfDoc(data: StatementPdfData): jsPDF {
   doc.setFontSize(7.5);
   doc.setTextColor(51, 65, 85);
   doc.text(
-    `Phone: ${comp.company_phone || '+91 9505151527'}   |   Email: ${comp.company_email || 'charvikstaffingconsultancy@gmail.com'}`,
+    `Phone: ${comp.company_phone || '+91 9505151527'}   |   Email: ${comp.company_email || 'charvikconsultancy2026@gmail.com'}`,
     pageWidth / 2,
     33,
     { align: "center" }
@@ -443,7 +443,7 @@ export function buildSalaryPdfDoc(data: StatementPdfData): jsPDF {
   doc.setFontSize(6.8);
   doc.setTextColor(100, 116, 139);
   const declarationText =
-    "Official Declaration: This statement is an electronic settlement record issued by Charvik Staffing Consultancy.\nFor questions or payroll reconciliations, contact helpline: +91 9505151527 | charvikstaffingconsultancy@gmail.com";
+    "Official Declaration: This statement is an electronic settlement record issued by Charvik Staffing Consultancy.\nFor questions or payroll reconciliations, contact helpline: +91 9505151527 | charvikconsultancy2026@gmail.com";
   doc.text(declarationText, marginX, currentY + 6);
 
   return doc;
@@ -646,7 +646,7 @@ export function generateSalaryStatementHtml(data: StatementPdfData): string {
 
         <div style="display: flex; justify-content: center; align-items: center; gap: 16px; font-size: 10px; color: #334155; font-weight: 600; margin-bottom: 6px; flex-wrap: wrap;">
           <span>Phone: <strong style="color: #0f172a;">+91 9505151527</strong></span>
-          <span>Email: <strong style="color: #0f172a;">charvikstaffingconsultancy@gmail.com</strong></span>
+          <span>Email: <strong style="color: #0f172a;">charvikconsultancy2026@gmail.com</strong></span>
         </div>
       </div>
 
@@ -781,7 +781,7 @@ export function generateSalaryStatementHtml(data: StatementPdfData): string {
       <!-- Footer & Stamp -->
       <div style="border-top: 2px solid #cbd5e1; padding-top: 12px; margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end;">
         <div style="font-size: 9px; color: #64748b; line-height: 1.45; max-width: 440px;">
-          <strong>Official Declaration:</strong> This statement is an electronic settlement record issued by Charvik Staffing Consultancy. For any queries, contact our helpline at <strong>+91 9505151527</strong> or email <strong>charvikstaffingconsultancy@gmail.com</strong>.
+          <strong>Official Declaration:</strong> This statement is an electronic settlement record issued by Charvik Staffing Consultancy. For any queries, contact our helpline at <strong>+91 9505151527</strong> or email <strong>charvikconsultancy2026@gmail.com</strong>.
         </div>
         <div style="text-align: center; border: 1.5px solid #142B4A; border-radius: 6px; padding: 8px 16px; background: #f8fafc; min-width: 180px;">
           <div style="font-size: 9.5px; font-weight: 800; color: #142B4A; text-transform: uppercase;">

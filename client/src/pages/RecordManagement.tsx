@@ -79,7 +79,7 @@ export interface ServiceRecord {
 
 export const DEFAULT_CHARVIK_COMPANY_DETAILS = {
   company_phone: '+91 9505151527',
-  company_email: 'charvikstaffingconsultancy@gmail.com',
+  company_email: 'charvikconsultancy2026@gmail.com',
   company_website: 'www.charvikstaffing.com',
   company_gst: '36ABCDE1234F1Z5',
   company_pan: 'AABPC1234D',
@@ -1791,7 +1791,7 @@ export const RecordManagement: React.FC = () => {
                         </div>
                         <div style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#000000', whiteSpace: 'nowrap' }}>
                           <span style={{ fontSize: '13px', marginRight: '6px' }}>✉</span>
-                          <span>{printingRecord.company_email || 'charvikstaffingconsultancy@gmail.com'}</span>
+                          <span>{printingRecord.company_email || 'charvikconsultancy2026@gmail.com'}</span>
                         </div>
                       </div>
                     </div>
@@ -2067,7 +2067,7 @@ export const RecordManagement: React.FC = () => {
                       </div>
                       <div style={{ display: 'block', fontSize: '12px', fontWeight: '700', color: '#000000', whiteSpace: 'nowrap' }}>
                         <span style={{ fontSize: '13px', marginRight: '6px' }}>✉</span>
-                        <span>{printingRecord.company_email || 'charvikstaffingconsultancy@gmail.com'}</span>
+                        <span>{printingRecord.company_email || 'charvikconsultancy2026@gmail.com'}</span>
                       </div>
                     </div>
                   </div>

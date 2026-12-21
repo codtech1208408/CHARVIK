@@ -95,7 +95,7 @@ export const generatePaymentSlipHtml = (data: PaymentSlipData, mode: 'bw' | 'col
               </div>
               <div style="display: block; font-size: 12px; font-weight: 700; color: ${isColourful ? '#072346' : '#000000'}; white-space: nowrap;">
                 <span style="font-size: 13px; margin-right: 6px; ${isColourful ? 'color: #0284c7;' : ''}">✉</span>
-                <span>${comp.company_email || 'charvikstaffingconsultancy@gmail.com'}</span>
+                <span>${comp.company_email || 'charvikconsultancy2026@gmail.com'}</span>
               </div>
             </div>
           </div>
@@ -1475,7 +1475,7 @@ ${formattedPayments}
 🏢 *CHARVIK STAFFING CONSULTANCY*
 📍 Hyderabad, Telangana
 📞 Helpline: +91 9505151527
-📧 charvikstaffingconsultancy@gmail.com
+📧 charvikconsultancy2026@gmail.com
 🌐 www.charvikstaffing.com
 ════════════════════════════
 _This is an official automated monthly salary & trip record statement._`;

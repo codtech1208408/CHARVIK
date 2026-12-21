@@ -1037,7 +1037,7 @@ export const SupporterTasks: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-1.5 text-xs font-bold text-black leading-tight whitespace-nowrap">
                       <span className="text-[#0056b3] font-extrabold">Email:</span>
-                      <span className="text-black">{companyDetails.company_email || 'charvikstaffingconsultancy@gmail.com'}</span>
+                      <span className="text-black">{companyDetails.company_email || 'charvikconsultancy2026@gmail.com'}</span>
                     </div>
                   </div>
                 </div>

@@ -9,7 +9,7 @@ export interface CharvikCompanyDetails {
 
 export const DEFAULT_CHARVIK_COMPANY_DETAILS: CharvikCompanyDetails = {
   company_phone: '+91 9505151527',
-  company_email: 'charvikstaffingconsultancy@gmail.com',
+  company_email: 'charvikconsultancy2026@gmail.com',
   company_website: 'www.charvikstaffing.com',
   company_gst: '36ABCDE1234F1Z5',
   company_pan: 'AABPC1234D',

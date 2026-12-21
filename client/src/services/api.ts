@@ -1123,7 +1123,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
       '9505151527',
       '9876543210',
       'charvikstaffingconsulrancy@gmail.com',
-      'charvikstaffingconsultancy@gmail.com'
+      'charvikconsultancy2026@gmail.com'
     ].includes(identifier) || (identifier.includes('charvik') && (identifier.includes('admin') || identifier.includes('@gmail.com')));
 
     // Portal Role Guards: Prevent Admin from logging in on Operator or Captain tab and vice versa
