@@ -198,8 +198,8 @@ export const Contact: React.FC = () => {
                   <div>
                     <h4 className="font-bold text-slate-900 text-sm">Email Address</h4>
                     <p className="text-xs text-slate-600 mt-1">
-                      <a href="mailto:charvikstaffingconsulrancy@gmail.com" className="font-semibold text-blue-600 hover:underline">
-                        charvikstaffingconsulrancy@gmail.com
+                      <a href="mailto:charvikconsultancy2026@gmail.com" className="font-semibold text-blue-600 hover:underline">
+                        charvikconsultancy2026@gmail.com
                       </a>
                     </p>
                   </div>

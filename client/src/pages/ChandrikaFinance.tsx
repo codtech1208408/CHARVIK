@@ -744,7 +744,7 @@ export const ChandrikaFinance: React.FC = () => {
             <div>
               <h1 style="margin: 0; color: #1E3A8A; font-size: 20px; font-weight: 900; letter-spacing: 0.5px;">CHANDRIKA FINANCE</h1>
               <p style="margin: 3px 0 0; color: #64748b; font-size: 10px; font-weight: 600;">Hyderabad, Telangana</p>
-              <p style="margin: 2px 0 0; color: #64748b; font-size: 10px;">Phone: 9505151527 | Email: charvikstaffingconsulrancy@gmail.com</p>
+              <p style="margin: 2px 0 0; color: #64748b; font-size: 10px;">Phone: 9505151527 | Email: charvikconsultancy2026@gmail.com</p>
               <div style="display: inline-block; margin-top: 6px; padding: 3px 10px; background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 6px; font-size: 10.5px; font-weight: bold; color: #3730A3;">
                 OFFICIAL BORROWER REGISTRATION & KYC ENROLLMENT DOSSIER
               </div>
@@ -1348,7 +1348,7 @@ export const ChandrikaFinance: React.FC = () => {
             </div>
             <div style="text-align: right; font-size: 10.5px; color: #334155; line-height: 1.45;">
               <div style="color: #0f172a; font-weight: 800;">📞 Phone: 9505151527</div>
-              <div style="color: #0f172a; font-weight: 800;">✉️ Email: charvikstaffingconsulrancy@gmail.com</div>
+              <div style="color: #0f172a; font-weight: 800;">✉️ Email: charvikconsultancy2026@gmail.com</div>
               <div style="color: #64748b; font-size: 9.5px; margin-top: 3px;">Date: ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} | Time: ${new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })}</div>
             </div>
           </div>

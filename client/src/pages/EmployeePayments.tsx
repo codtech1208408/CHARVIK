@@ -314,7 +314,7 @@ export const generateTripDutySalaryLedgerHtml = (
             </div>
             <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: ${headerText}; white-space: nowrap;">
               <span style="font-size: 13px; ${isColourful ? 'color: #004B9E;' : ''}">✉</span>
-              <span>charvikstaffingconsulrancy@gmail.com</span>
+              <span>charvikconsultancy2026@gmail.com</span>
             </div>
           </div>
         </div>
@@ -2503,7 +2503,7 @@ _This is an official automated monthly salary & trip record statement._`;
                         </div>
                         <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#004B9E] whitespace-nowrap">
                           <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#004B9E] text-white text-[10px]">✉</span>
-                          <span>charvikstaffingconsulrancy@gmail.com</span>
+                          <span>charvikconsultancy2026@gmail.com</span>
                         </div>
                       </div>
                     </div>

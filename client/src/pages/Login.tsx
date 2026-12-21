@@ -132,7 +132,7 @@ export const Login: React.FC<LoginProps> = ({ defaultRole }) => {
     if (emailOrUser && emailOrUser.trim()) {
       setForgotEmail(emailOrUser.trim());
     } else if (selectedRole === 'Admin') {
-      setForgotEmail('charvikstaffingconsulrancy@gmail.com');
+      setForgotEmail('charvikconsultancy2026@gmail.com');
     } else if (selectedRole === 'Operator') {
       setForgotEmail('operator@charvik.com');
     } else if (selectedRole === 'Captain') {
@@ -542,7 +542,7 @@ export const Login: React.FC<LoginProps> = ({ defaultRole }) => {
                         onChange={(e) => setForgotEmail(e.target.value)}
                         placeholder={
                           selectedRole === 'Admin'
-                            ? 'admin@charvik.com or charvikstaffingconsulrancy@gmail.com'
+                            ? 'admin@charvik.com or charvikconsultancy2026@gmail.com'
                             : selectedRole === 'Captain'
                             ? 'captain@charvik.com or 9701055555'
                             : 'operator@charvik.com or Username'
@@ -589,7 +589,7 @@ export const Login: React.FC<LoginProps> = ({ defaultRole }) => {
                   <div className="p-3 bg-blue-50/80 border border-blue-200 rounded-xl text-xs text-blue-900 leading-relaxed">
                     <p className="font-semibold">{forgotSuccessMsg || 'Verification code sent!'}</p>
                     <p className="text-[11px] text-blue-700 mt-0.5">
-                      Check your Gmail inbox/spam at: <strong>{targetEmailMasked || 'charvikstaffingconsulrancy@gmail.com'}</strong>
+                      Check your Gmail inbox/spam at: <strong>{targetEmailMasked || 'charvikconsultancy2026@gmail.com'}</strong>
                     </p>
                   </div>
 

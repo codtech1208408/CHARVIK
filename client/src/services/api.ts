@@ -1122,7 +1122,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
       'administrator',
       '9505151527',
       '9876543210',
-      'charvikstaffingconsulrancy@gmail.com',
+      'charvikconsultancy2026@gmail.com',
       'charvikconsultancy2026@gmail.com'
     ].includes(identifier) || (identifier.includes('charvik') && (identifier.includes('admin') || identifier.includes('@gmail.com')));
 
@@ -1399,7 +1399,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
 
     return {
       success: true,
-      message: 'Password reset verification code has been sent to charvikstaffingconsulrancy@gmail.com',
+      message: 'Password reset verification code has been sent to charvikconsultancy2026@gmail.com',
       maskedEmail: 'ch***cy@gmail.com',
       otpToken: btoa(`${identifier}:${otp}:${Date.now() + 15 * 60 * 1000}`)
     } as any;

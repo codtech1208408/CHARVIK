@@ -462,7 +462,7 @@ export const Settings: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Contact Email</label>
                 <input
                   type="email"
-                  value={settings.company_email || 'charvikstaffingconsulrancy@gmail.com'}
+                  value={settings.company_email || 'charvikconsultancy2026@gmail.com'}
                   onChange={(e) => handleInputChange('company_email', e.target.value)}
                   className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none"
                 />

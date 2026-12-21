@@ -149,8 +149,8 @@ export const PublicFooter: React.FC = () => {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-blue-600 shrink-0" />
-                <a href="mailto:charvikstaffingconsulrancy@gmail.com" className="hover:text-blue-700 font-medium transition-colors">
-                  charvikstaffingconsulrancy@gmail.com
+                <a href="mailto:charvikconsultancy2026@gmail.com" className="hover:text-blue-700 font-medium transition-colors">
+                  charvikconsultancy2026@gmail.com
                 </a>
               </li>
               <li className="flex items-center gap-2.5">

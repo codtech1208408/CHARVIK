@@ -57,7 +57,7 @@ export const BASE_APP_SETTINGS: any = [
   },
   {
     "key": "company_email",
-    "value": "charvikstaffingconsulrancy@gmail.com",
+    "value": "charvikconsultancy2026@gmail.com",
     "description": "Company contact email",
     "updated_at": "2026-10-16 17:01:55"
   },

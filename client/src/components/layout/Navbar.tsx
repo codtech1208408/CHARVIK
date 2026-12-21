@@ -178,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <img
             src="/logo-navbar.png?v=20261126_full_v9"
             alt="Charvik Staffing Consultancy"
-            className="h-[86px] sm:h-[94px] w-auto max-w-[380px] sm:max-w-[440px] object-contain transition-transform group-hover:scale-[1.02]"
+            className="h-[86px] sm:h-[94px] w-auto max-w-[380px] sm:max-w-[440px] object-contain mix-blend-multiply transition-transform group-hover:scale-[1.02]"
           />
         </Link>
 

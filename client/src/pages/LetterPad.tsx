@@ -68,7 +68,7 @@ const COMPANIES: Record<CompanyKey, CompanyConfig> = {
     logo: '/charvik-invoice-logo.png',
     serialPrefix: 'CSC',
     phone: '9505151527',
-    email: 'charvikstaffingconsulrancy@gmail.com',
+    email: 'charvikconsultancy2026@gmail.com',
     website: 'charvikstaffingconsulrancy.in',
     address: 'H.No.5-5-990, Plot No.74, Emerald Plaza, Opp. Bajaj Electrical, Beside Kakinada Subbaigaru Hotel, Vanasthalipuram, Sahebnagar Kalan, Hayathnagar, Rangareddy.',
     themeColor: '#004b93',

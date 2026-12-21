@@ -163,7 +163,7 @@ export const generateVehicleAuditReportHtml = (record: CaptainAuditRecordItem, m
               </div>
               <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: ${primaryText}; white-space: nowrap;">
                 <span style="font-size: 13px; ${isColourful ? 'color: #0284c7;' : ''}">✉</span>
-                <span>charvikstaffingconsulrancy@gmail.com</span>
+                <span>charvikconsultancy2026@gmail.com</span>
               </div>
             </div>
           </div>
