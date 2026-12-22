@@ -68,7 +68,7 @@ const COMPANIES: Record<CompanyKey, CompanyConfig> = {
     logo: '/charvik-invoice-logo.png',
     serialPrefix: 'CSC',
     phone: '9505151527',
-    email: 'charvikconsultancy2026@gmail.com',
+    email: 'charvikconsultancy@yahoo.com',
     website: 'charvikstaffingconsulrancy.in',
     address: 'H.No.5-5-990, Plot No.74, Emerald Plaza, Opp. Bajaj Electrical, Beside Kakinada Subbaigaru Hotel, Vanasthalipuram, Sahebnagar Kalan, Hayathnagar, Rangareddy.',
     themeColor: '#004b93',
@@ -96,7 +96,7 @@ const COMPANIES: Record<CompanyKey, CompanyConfig> = {
     logo: chandrikaLogo,
     serialPrefix: 'CF',
     phone: '+91 9505151527',
-    email: 'chandrikafinance@gmail.com',
+    email: 'chandrikafinance2026@gmail.com',
     website: 'www.chandrikafinance.com',
     address: 'Opp. Kotak Bank, Vanasthalipuram, Hyderabad, Telangana - 500070',
     themeColor: '#78350F',
@@ -643,7 +643,7 @@ export const LetterPad: React.FC = () => {
                       <div style="width: 1.5px; height: 50px; background-color: #004b93; margin: 0 4px;"></div>
                       <div style="display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; color: #1e293b; font-weight: 600; line-height: 1.35; text-align: left;">
                         <div><span style="font-weight: 700; color: #334155;">Phone:</span> +91 9000202241</div>
-                        <div><span style="font-weight: 700; color: #334155;">Email:</span> vyshnavitravels@yahoo.com</div>
+                        <div><span style="font-weight: 700; color: #334155;">Email:</span> vyshnavitravels2026@gmail.com</div>
                       </div>
                     </div>
 
@@ -662,7 +662,7 @@ export const LetterPad: React.FC = () => {
                       <div style="width: 1.5px; height: 60px; background-color: #d97706; margin: 0 4px;"></div>
                       <div style="display: flex; flex-direction: column; gap: 3.5px; font-size: 11.5px; color: #1e293b; font-weight: 600; line-height: 1.35; text-align: left;">
                         <div><span style="font-weight: 700; color: #334155;">Phone:</span> +91 9505151527</div>
-                        <div><span style="font-weight: 700; color: #334155;">Email:</span> chandrikafinance@gmail.com</div>
+                        <div><span style="font-weight: 700; color: #334155;">Email:</span> chandrikafinance2026@gmail.com</div>
                       </div>
                     </div>
 
@@ -1118,7 +1118,7 @@ export const LetterPad: React.FC = () => {
                     <div style={{ width: '1.5px', height: '50px', backgroundColor: '#004b93', margin: '0 4px' }} />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '11.5px', color: '#1e293b', fontWeight: 600, lineHeight: 1.35, textAlign: 'left' }}>
                       <div><span style={{ fontWeight: 700, color: '#334155' }}>Phone:</span> +91 9000202241</div>
-                      <div><span style={{ fontWeight: 700, color: '#334155' }}>Email:</span> vyshnavitravels@yahoo.com</div>
+                      <div><span style={{ fontWeight: 700, color: '#334155' }}>Email:</span> vyshnavitravels2026@gmail.com</div>
                     </div>
                   </div>
                   <div style={{ width: '100%', height: '3.5px', backgroundColor: '#ea580c', marginTop: '12px', marginBottom: '14px' }} />
@@ -1141,7 +1141,7 @@ export const LetterPad: React.FC = () => {
                     <div style={{ width: '1.5px', height: '60px', backgroundColor: '#d97706', margin: '0 4px' }} />
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '3.5px', fontSize: '11.5px', color: '#1e293b', fontWeight: 600, lineHeight: 1.35, textAlign: 'left' }}>
                       <div><span style={{ fontWeight: 700, color: '#334155' }}>Phone:</span> +91 9505151527</div>
-                      <div><span style={{ fontWeight: 700, color: '#334155' }}>Email:</span> chandrikafinance@gmail.com</div>
+                      <div><span style={{ fontWeight: 700, color: '#334155' }}>Email:</span> chandrikafinance2026@gmail.com</div>
                     </div>
                   </div>
                   <div style={{ width: '100%', height: '3px', backgroundColor: '#d97706', marginTop: '10px', marginBottom: '14px' }} />
