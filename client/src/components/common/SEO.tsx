@@ -12,8 +12,8 @@ interface SEOProps {
 
 export const SEO: React.FC<SEOProps> = ({
   title,
-  description = 'Charvik Staffing Consultancy provides verified commercial bus drivers, heavy vehicle operators, fleet maintenance management, passenger transit, and express cargo transport across Hyderabad and South India.',
-  keywords = 'Charvik Staffing Consultancy, fleet staffing Hyderabad, bus driver recruitment, transport consultancy, fleet maintenance management, commercial vehicle drivers, bus captain supply, cargo delivery',
+  description = 'CHARVIK CONSULTANCY provides verified commercial bus drivers, heavy vehicle operators, fleet maintenance management, passenger transit, and express cargo transport across Hyderabad and South India.',
+  keywords = 'CHARVIK CONSULTANCY, fleet staffing Hyderabad, bus driver recruitment, transport consultancy, fleet maintenance management, commercial vehicle drivers, bus captain supply, cargo delivery',
   canonical,
   image = 'https://charvikstaffingconsulrancy.in/logo-horizontal.png',
   type = 'website'
@@ -56,7 +56,7 @@ export const SEO: React.FC<SEOProps> = ({
     setMetaTag('property', 'og:url', canonicalUrl);
     setMetaTag('property', 'og:image', image);
     setMetaTag('property', 'og:type', type);
-    setMetaTag('property', 'og:site_name', 'Charvik Staffing Consultancy');
+    setMetaTag('property', 'og:site_name', 'CHARVIK CONSULTANCY');
 
     // 5. Twitter Cards
     setMetaTag('name', 'twitter:title', fullTitle);

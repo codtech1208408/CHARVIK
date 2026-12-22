@@ -533,7 +533,7 @@ export const DailyKilometers: React.FC = () => {
               <td style="width: 34% !important; text-align: center !important; border: none !important; padding-top: 35px !important;">
                 <div style="border-top: 1px dashed #64748b !important; width: 150px !important; margin: 0 auto 4px auto !important;"></div>
                 <span style="font-size: 10px !important; font-weight: 800 !important; color: #072346 !important; display: block !important;">Authorized Signatory</span>
-                <span style="font-size: 8.5px !important; color: #64748b !important;">Charvik Staffing Consultancy</span>
+                <span style="font-size: 8.5px !important; color: #64748b !important;">CHARVIK CONSULTANCY</span>
               </td>
             </tr>
           </tbody>

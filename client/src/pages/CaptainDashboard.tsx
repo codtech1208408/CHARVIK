@@ -1325,7 +1325,7 @@ export const CaptainDashboard: React.FC = () => {
           isOpen={!!viewingCrewBiodata}
           onClose={() => setViewingCrewBiodata(null)}
           title={`${viewingCrewBiodata.role} Biodata Record: ${viewingCrewBiodata.data?.full_name || viewingCrewBiodata.data?.name}`}
-          subtitle="Charvik Staffing Consultancy • Employee Verification Sheet"
+          subtitle="CHARVIK CONSULTANCY • Employee Verification Sheet"
           maxWidth="max-w-2xl"
         >
           <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-4 text-xs printable-sheet">
@@ -1356,7 +1356,7 @@ export const CaptainDashboard: React.FC = () => {
 
             <div className="flex items-center justify-between border-b pb-3 border-slate-200">
               <div>
-                <h3 className="font-extrabold text-sm text-[#142B4A]">CHARVIK STAFFING CONSULTANCY</h3>
+                <h3 className="font-extrabold text-sm text-[#142B4A]">CHARVIK CONSULTANCY</h3>
                 <p className="text-[10px] text-slate-500 uppercase font-bold">{viewingCrewBiodata.role} Master Biodata</p>
               </div>
               <div className="flex items-center gap-2 no-print">

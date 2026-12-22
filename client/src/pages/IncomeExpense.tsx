@@ -576,7 +576,7 @@ export const IncomeExpense: React.FC<IncomeExpenseProps> = ({
       <html lang="en">
         <head>
           <meta charset="utf-8" />
-          <title>Charvik Staffing Consultancy Official Voucher - #${voucherItem?.id}</title>
+          <title>CHARVIK CONSULTANCY Official Voucher - #${voucherItem?.id}</title>
           ${styles}
           <style>
             @page {
@@ -720,7 +720,7 @@ export const IncomeExpense: React.FC<IncomeExpenseProps> = ({
     printSheet({
       title: 'Income & Expense Transactions Ledger',
       subtitle: `Total Transactions: ${filteredTransactions.length} | Income: Rs ${stats.totalIncome.toLocaleString('en-IN')} | Expenses: Rs ${stats.totalExpense.toLocaleString('en-IN')}`,
-      companyName: 'Charvik Staffing Consultancy',
+      companyName: 'CHARVIK CONSULTANCY',
       elementId: 'income-expense-records-table-container',
       orientation: 'landscape'
     });
@@ -1752,13 +1752,13 @@ export const IncomeExpense: React.FC<IncomeExpenseProps> = ({
           <div className="space-y-4">
             {/* The Printable Sheet */}
             <div id="printable-voucher" className="voucher bg-white p-5 rounded-2xl border border-slate-300 shadow-sm space-y-3 font-sans">
-              {/* Official Charvik Staffing Consultancy Letterhead Header */}
+              {/* Official CHARVIK CONSULTANCY Letterhead Header */}
               <div className="border-2 border-[#0056b3] rounded-xl py-3 px-4 sm:py-3.5 sm:px-6 bg-white mb-3">
                 <div className="flex items-center justify-center gap-5 sm:gap-7">
                   <div className="flex items-center justify-center shrink-0 py-1">
                     <img
                       src="/charvik-invoice-logo.png"
-                      alt="CHARVIK STAFFING CONSULTANCY"
+                      alt="CHARVIK CONSULTANCY"
                       className="h-11 sm:h-12 w-auto max-w-[260px] object-contain block"
                       onError={(e) => { (e.target as HTMLImageElement).src = '/charvik-logo.png'; }}
                     />

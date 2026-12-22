@@ -78,7 +78,7 @@ export const Contact: React.FC = () => {
     <div className="overflow-hidden">
       <SEO
         title="Contact Us"
-        description="Get in touch with Charvik Staffing Consultancy for commercial driver staffing, tour package bookings, transport cargo requests, and 24/7 fleet support."
+        description="Get in touch with CHARVIK CONSULTANCY for commercial driver staffing, tour package bookings, transport cargo requests, and 24/7 fleet support."
         canonical="https://charvik-nu.vercel.app/contact"
       />
       {/* 1. Header Banner */}
@@ -235,7 +235,7 @@ export const Contact: React.FC = () => {
                       Enquiry Received Successfully!
                     </h3>
                     <p className="text-sm text-slate-600 max-w-md mx-auto">
-                      Thank you for contacting Charvik Staffing Consultancy. Our fleet coordination manager will reach out within 2 hours.
+                      Thank you for contacting CHARVIK CONSULTANCY. Our fleet coordination manager will reach out within 2 hours.
                     </p>
                     <div className="pt-4 flex justify-center gap-3">
                       <button

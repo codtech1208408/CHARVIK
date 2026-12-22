@@ -49,10 +49,10 @@ export const PublicFooter: React.FC = () => {
           {/* Company Column */}
           <div className="space-y-4">
             <div className="flex items-center">
-              <Link to="/" className="flex items-center py-1 group cursor-pointer" title="Charvik Staffing Consultancy">
+              <Link to="/" className="flex items-center py-1 group cursor-pointer" title="CHARVIK CONSULTANCY">
                 <img
                   src="/logo-navbar.png?v=20261123_clean_v7"
-                  alt="Charvik Staffing Consultancy Logo"
+                  alt="CHARVIK CONSULTANCY Logo"
                   className="h-16 sm:h-20 w-auto max-w-[280px] object-contain transition-transform group-hover:scale-[1.02]"
                 />
               </Link>
@@ -163,7 +163,7 @@ export const PublicFooter: React.FC = () => {
 
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} Charvik Staffing Consultancy. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} CHARVIK CONSULTANCY. All rights reserved.</p>
           <p>
             Powered by{' '}
             <a

@@ -1890,7 +1890,7 @@ export const EmployeeManagement: React.FC = () => {
                   <div className="p-4 flex flex-col justify-between min-h-[120px]">
                     <div>
                       <p className="text-xs font-bold text-slate-900 uppercase tracking-wider">Authorized Signatory & Seal</p>
-                      <p className="text-[10px] text-slate-500 mt-0.5">Charvik Staffing Consultancy</p>
+                      <p className="text-[10px] text-slate-500 mt-0.5">CHARVIK CONSULTANCY</p>
                     </div>
                     <div className="mt-10 pt-2 border-t border-dashed border-slate-500 flex items-center justify-between text-[11px] font-semibold text-slate-700">
                       <span>Sign & Seal: _____________</span>

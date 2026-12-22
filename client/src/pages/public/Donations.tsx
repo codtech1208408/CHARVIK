@@ -220,7 +220,7 @@ export const Donations: React.FC = () => {
     <div className="bg-slate-50 min-h-screen pb-20">
       <SEO
         title="Driver Welfare & Support Donations"
-        description="Support driver welfare and transparent relief funds through Charvik Staffing Consultancy. Real-time receipts and transparent fund tracking."
+        description="Support driver welfare and transparent relief funds through CHARVIK CONSULTANCY. Real-time receipts and transparent fund tracking."
         canonical="https://charvik-nu.vercel.app/donations"
       />
       {/* Hero Header Section */}
@@ -243,7 +243,7 @@ export const Donations: React.FC = () => {
           </h1>
 
           <p className="mt-4 text-sm sm:text-base text-blue-100 max-w-2xl mx-auto leading-relaxed">
-            All voluntary contributions and donations made to Charvik Staffing Consultancy or received on duty by our staff are publicly documented here with complete transparency, verified receiving crew accountability, and photographic proofs.
+            All voluntary contributions and donations made to CHARVIK CONSULTANCY or received on duty by our staff are publicly documented here with complete transparency, verified receiving crew accountability, and photographic proofs.
           </p>
 
           {/* Quick Metrics Bar */}
@@ -541,7 +541,7 @@ export const Donations: React.FC = () => {
                       >
                         <img
                           src={qrConfig.qr_image}
-                          alt="Charvik Staffing Consultancy UPI QR Code"
+                          alt="CHARVIK CONSULTANCY UPI QR Code"
                           className="w-36 h-36 sm:w-40 sm:h-40 object-contain rounded-lg"
                         />
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl flex items-center justify-center text-white text-[11px] font-bold gap-1 pointer-events-none">
@@ -675,7 +675,7 @@ export const Donations: React.FC = () => {
                 Official Transparency & Audit Protocol
               </h3>
               <p className="text-xs text-slate-500 mt-0.5 max-w-xl">
-                Charvik Staffing Consultancy publishes all voluntary donations and passenger welfare funds to uphold the highest standard of accountability. If you have contributed and need an official certificate or tax receipt, please contact our office.
+                CHARVIK CONSULTANCY publishes all voluntary donations and passenger welfare funds to uphold the highest standard of accountability. If you have contributed and need an official certificate or tax receipt, please contact our office.
               </p>
             </div>
           </div>

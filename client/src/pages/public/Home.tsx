@@ -88,7 +88,7 @@ export const Home: React.FC = () => {
           setHeroBanners([
             {
               id: 'default-hero-1',
-              title: 'Charvik Staffing Consultancy',
+              title: 'CHARVIK CONSULTANCY',
               subtitle: 'Trusted Pan-India Commercial Driver Staffing, Fleet Operations & Logistics Solutions',
               link: '/services',
               bgColor: 'bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900',
@@ -159,7 +159,7 @@ export const Home: React.FC = () => {
     <div className="overflow-hidden">
       <SEO
         title="Home"
-        description="Charvik Staffing Consultancy - Premier fleet staffing, certified heavy vehicle drivers, passenger transit, cargo delivery, and fleet management solutions in Hyderabad, Telangana."
+        description="CHARVIK CONSULTANCY - Premier fleet staffing, certified heavy vehicle drivers, passenger transit, cargo delivery, and fleet management solutions in Hyderabad, Telangana."
         canonical="https://charvik-nu.vercel.app/"
       />
       {/* 1. FULL-WIDTH 6-BANNER AUTO-SCROLLER (HD 16:9 RATIO - NO CROPPING, NO CUT TEXT) */}
@@ -295,7 +295,7 @@ export const Home: React.FC = () => {
 
             {/* Subtext description */}
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
-              Charvik Staffing Consultancy delivers comprehensive bus rentals, turnkey corporate fleet supply, certified drivers & captains, and maintenance-backed mobility operations across India.
+              CHARVIK CONSULTANCY delivers comprehensive bus rentals, turnkey corporate fleet supply, certified drivers & captains, and maintenance-backed mobility operations across India.
             </p>
 
             {/* Action & Enquiry Buttons */}
@@ -397,7 +397,7 @@ export const Home: React.FC = () => {
               </h2>
 
               <p className="text-slate-600 text-base leading-relaxed">
-                <strong className="text-slate-900 font-semibold">Charvik Staffing Consultancy</strong> is an integrated fleet management and crew deployment organization. We eliminate the stress of transport logistics by delivering fully serviced vehicles, certified captains, and transparent operations under one roof.
+                <strong className="text-slate-900 font-semibold">CHARVIK CONSULTANCY</strong> is an integrated fleet management and crew deployment organization. We eliminate the stress of transport logistics by delivering fully serviced vehicles, certified captains, and transparent operations under one roof.
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">

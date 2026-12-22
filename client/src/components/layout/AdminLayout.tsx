@@ -459,7 +459,7 @@ export const AdminLayout: React.FC = () => {
           </main>
 
           <footer className="py-4 px-6 border-t border-slate-200 bg-white text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 no-print">
-            <p>© 2026 Charvik Staffing Consultancy. All rights reserved.</p>
+            <p>© 2026 CHARVIK CONSULTANCY. All rights reserved.</p>
             <p className="flex items-center gap-1.5 font-medium text-slate-600">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
               Fleet System Online • v1.0 Production

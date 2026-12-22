@@ -63,7 +63,7 @@ interface CompanyConfig {
 const COMPANIES: Record<CompanyKey, CompanyConfig> = {
   charvik: {
     key: 'charvik',
-    name: 'CHARVIK STAFFING & CONSULTANCY',
+    name: 'CHARVIK CONSULTANCY',
     tagline: 'Staffing Consultancy',
     logo: '/charvik-invoice-logo.png',
     serialPrefix: 'CSC',
@@ -73,7 +73,7 @@ const COMPANIES: Record<CompanyKey, CompanyConfig> = {
     address: 'H.No.5-5-990, Plot No.74, Emerald Plaza, Opp. Bajaj Electrical, Beside Kakinada Subbaigaru Hotel, Vanasthalipuram, Sahebnagar Kalan, Hayathnagar, Rangareddy.',
     themeColor: '#004b93',
     accentColor: '#ea580c',
-    footerText: 'CHARVIK STAFFING & CONSULTANCY'
+    footerText: 'CHARVIK CONSULTANCY'
   },
   vyshnavi: {
     key: 'vyshnavi',
@@ -796,7 +796,7 @@ export const LetterPad: React.FC = () => {
           {activeCompany === 'charvik' && (
             <div className="px-3.5 py-1.5 rounded-xl bg-blue-50 text-blue-900 border border-blue-200 text-xs font-black flex items-center gap-2 shadow-xs">
               <Building2 className="w-4 h-4 text-blue-600" />
-              <span>Charvik Staffing & Consultancy</span>
+              <span>CHARVIK CONSULTANCY</span>
             </div>
           )}
           {activeCompany === 'vyshnavi' && (
@@ -817,7 +817,7 @@ export const LetterPad: React.FC = () => {
       {/* ── OPTIONAL CHARVIK COMPANY DETAILS ACCORDION (ONLY ON CHARVIK TAB) ── */}
       {activeCompany === 'charvik' && (
         <CharvikCompanyDetailsFields
-          sectionTitle="Charvik Staffing & Consultancy Company & Tax Details (Printout Header)"
+          sectionTitle="CHARVIK CONSULTANCY Company & Tax Details (Printout Header)"
           values={companyDetails}
           onChange={(updated) => setCompanyDetails((prev) => ({ ...prev, ...updated }))}
         />
@@ -1087,7 +1087,7 @@ export const LetterPad: React.FC = () => {
                     <div>
                       <img
                         src="/charvik-print-logo.png"
-                        alt="Charvik Staffing & Consultancy"
+                        alt="CHARVIK CONSULTANCY"
                         style={{ height: '88px', maxHeight: '96px', width: 'auto', objectFit: 'contain', display: 'block' }}
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = '/logo-brand.png';

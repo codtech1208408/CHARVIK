@@ -1123,7 +1123,7 @@ export const DriverRegistration: React.FC = () => {
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
         title="Driver Biodata Sheet Preview"
-        subtitle="Charvik Staffing Consultancy • Employee Verification Sheet"
+        subtitle="CHARVIK CONSULTANCY • Employee Verification Sheet"
         maxWidth="max-w-2xl"
       >
         <div className="p-4 bg-white border border-slate-200 rounded-xl space-y-4 text-xs">
@@ -1131,7 +1131,7 @@ export const DriverRegistration: React.FC = () => {
             <div className="flex items-center space-x-3">
               <img src="/logo.jpg" alt="Logo" className="w-10 h-10 object-contain" />
               <div>
-                <h3 className="font-extrabold text-sm text-[#142B4A]">CHARVIK STAFFING CONSULTANCY</h3>
+                <h3 className="font-extrabold text-sm text-[#142B4A]">CHARVIK CONSULTANCY</h3>
                 <p className="text-[10px] text-slate-500 uppercase font-bold">Driver Master Biodata</p>
               </div>
             </div>
@@ -1465,7 +1465,7 @@ export const DriverRegistration: React.FC = () => {
               <div className="p-4 flex flex-col justify-between min-h-[120px]">
                 <div>
                   <p className="text-xs font-bold text-slate-900 uppercase tracking-wider">Authorized Signatory & Seal</p>
-                  <p className="text-[10px] text-slate-500 mt-0.5">Charvik Staffing Consultancy</p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">CHARVIK CONSULTANCY</p>
                 </div>
                 <div className="mt-10 pt-2 border-t border-dashed border-slate-500 flex items-center justify-between text-[11px] font-semibold text-slate-700">
                   <span>Sign & Seal: _____________</span>

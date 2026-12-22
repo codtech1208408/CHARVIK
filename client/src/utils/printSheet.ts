@@ -138,11 +138,11 @@ export function printSheet(optionsOrHtml: PrintOptions | string, legacyOptions?:
     const preload = new Image();
     preload.src = logoSrc;
   }
-  const logoAlt = isVyshnavi ? 'Vyshnavi Travels' : 'CHARVIK Staffing & Consultancy';
+  const logoAlt = isVyshnavi ? 'Vyshnavi Travels' : 'CHARVIK CONSULTANCY';
   const companyPhone = isVyshnavi ? '+91 9000202241' : (comp.company_phone || '+91 9505151527');
   const companyEmail = isVyshnavi ? 'vyshnavitravels@yahoo.com' : (comp.company_email || 'charvikconsultancy2026@gmail.com');
   const companySignTitle = isVyshnavi ? 'Authorized Signature' : 'Authorized Signatory';
-  const noticeCompany = isVyshnavi ? 'Vyshnavi Travels' : 'Charvik Staffing & Consultancy';
+  const noticeCompany = isVyshnavi ? 'Vyshnavi Travels' : 'CHARVIK CONSULTANCY';
 
   const htmlDoc = `
     <!DOCTYPE html>

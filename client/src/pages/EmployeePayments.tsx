@@ -80,7 +80,7 @@ export const generatePaymentSlipHtml = (data: PaymentSlipData, mode: 'bw' | 'col
           <div style="display: flex; flex-direction: column; align-items: flex-start;">
             <img
               src="/charvik-invoice-logo.png"
-              alt="CHARVIK Staffing & Consultancy"
+              alt="CHARVIK CONSULTANCY"
               style="height: 62px; max-height: 68px; width: auto; max-width: 280px; display: block; object-fit: contain; filter: ${logoFilter};"
               onerror="this.src='/logo-brand.png'"
             />
@@ -299,7 +299,7 @@ export const generateTripDutySalaryLedgerHtml = (
         <div style="display: flex; flex-direction: column; align-items: flex-start;">
           <img
             src="/charvik-invoice-logo.png"
-            alt="CHARVIK Staffing & Consultancy"
+            alt="CHARVIK CONSULTANCY"
             style="height: 54px; max-height: 58px; width: auto; max-width: 280px; display: block; object-fit: contain; filter: ${logoFilter};"
             onerror="this.src='/logo-brand.png'"
           />
@@ -1451,7 +1451,7 @@ export const EmployeePayments: React.FC = () => {
 
     const statusText = totalDue <= 0 ? "✅ FULLY SETTLED / PAID" : "⏳ PENDING PAYMENT";
 
-    return `🌟 *CHARVIK STAFFING CONSULTANCY* 🌟
+    return `🌟 *CHARVIK CONSULTANCY* 🌟
 📋 *MONTHLY SALARY & TRIP SETTLEMENT STATEMENT*
 ════════════════════════════
 👤 *Staff Name:* ${employee.full_name}
@@ -1472,7 +1472,7 @@ ${formattedTrips}
 💳 *RECORDS OF PAYMENTS (${paymentsList.length} Payments):*
 ${formattedPayments}
 ════════════════════════════
-🏢 *CHARVIK STAFFING CONSULTANCY*
+🏢 *CHARVIK CONSULTANCY*
 📍 Hyderabad, Telangana
 📞 Helpline: +91 9505151527
 📧 charvikconsultancy2026@gmail.com
@@ -1490,7 +1490,7 @@ _This is an official automated monthly salary & trip record statement._`;
         ? trip.date.split("-").reverse().join("/")
         : trip.date
       : "-";
-    return `🌟 *CHARVIK STAFFING CONSULTANCY* 🌟
+    return `🌟 *CHARVIK CONSULTANCY* 🌟
 🎫 *OFFICIAL TRIP DUTY & SALARY SLIP*
 ════════════════════════════
 👤 *Staff Name:* ${employee.full_name}
@@ -1505,7 +1505,7 @@ _This is an official automated monthly salary & trip record statement._`;
 • *Balance Due:* ₹${trip.balance_due.toLocaleString("en-IN")}
 • *Trip Status:* ${trip.isPaid ? "✅ PAID" : "⏳ PENDING PAYMENT"}
 ════════════════════════════
-📞 Helpline: +91 9505151527 | Charvik Staffing Consultancy`;
+📞 Helpline: +91 9505151527 | CHARVIK CONSULTANCY`;
   };
 
   const handleOpenWhatsAppModal = (emp?: EmployeePaymentRecord | null) => {
@@ -2490,7 +2490,7 @@ _This is an official automated monthly salary & trip record statement._`;
                   <div className="flex flex-wrap items-center justify-between gap-4 pb-1">
                     <img
                       src="/charvik-invoice-logo.png"
-                      alt="CHARVIK Staffing & Consultancy"
+                      alt="CHARVIK CONSULTANCY"
                       className="h-12 sm:h-14 w-auto max-w-[260px] object-contain block"
                       onError={(e) => { (e.target as HTMLImageElement).src = '/logo-brand.png'; }}
                     />

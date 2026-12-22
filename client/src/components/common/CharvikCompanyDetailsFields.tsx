@@ -13,7 +13,7 @@ interface CharvikCompanyDetailsFieldsProps {
 }
 
 export const CharvikCompanyDetailsFields: React.FC<CharvikCompanyDetailsFieldsProps> = ({
-  sectionTitle = '5. CHARVIK STAFFING & CONSULTANCY COMPANY & TAX DETAILS (PRINTOUT HEADER)',
+  sectionTitle = '5. CHARVIK CONSULTANCY COMPANY & TAX DETAILS (PRINTOUT HEADER)',
   values,
   onChange,
   className = ''

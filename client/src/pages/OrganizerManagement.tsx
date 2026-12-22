@@ -327,7 +327,7 @@ export const OrganizerManagement: React.FC = () => {
 
       if (shouldPrint) {
         printSheet({
-          title: 'CHARVIK STAFFING CONSULTANCY - OPERATOR PAYMENT RECEIPT',
+          title: 'CHARVIK CONSULTANCY - OPERATOR PAYMENT RECEIPT',
           subtitle: `Receipt No: ${receiptNo} | Operator: ${targetOrg.organization_name}`,
           orientation: 'portrait',
           htmlContent: `

@@ -682,7 +682,7 @@ export const DonationManagement: React.FC = () => {
         </table>
         
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-bottom: 24px; font-size: 11px; color: #64748b;">
-          <strong>Acknowledgment:</strong> We gratefully acknowledge receipt of the contribution mentioned above. Recorded on Charvik Staffing Consultancy central ledger.
+          <strong>Acknowledgment:</strong> We gratefully acknowledge receipt of the contribution mentioned above. Recorded on CHARVIK CONSULTANCY central ledger.
         </div>
 
         <div style="display: flex; justify-content: space-between; margin-top: 40px; font-size: 12px; color: #64748b;">
@@ -692,7 +692,7 @@ export const DonationManagement: React.FC = () => {
           </div>
           <div style="text-align: center;">
             <p style="margin: 0; border-top: 1px solid #cbd5e1; padding-top: 6px; width: 180px; font-weight: bold; color: #072346;">Authorized Signatory</p>
-            <p style="margin: 2px 0 0; font-size: 10px; color: #64748b;">Charvik Staffing Consultancy</p>
+            <p style="margin: 2px 0 0; font-size: 10px; color: #64748b;">CHARVIK CONSULTANCY</p>
           </div>
         </div>
       </div>
@@ -2424,7 +2424,7 @@ export const DonationManagement: React.FC = () => {
                       onChange={(e) =>
                         setQrFormData((prev) => ({ ...prev, account_holder: e.target.value }))
                       }
-                      placeholder="Charvik Staffing Consultancy"
+                      placeholder="CHARVIK CONSULTANCY"
                       className="w-full text-xs font-semibold px-3 py-2.5 bg-slate-50 rounded-xl border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>

@@ -1254,7 +1254,7 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
             <div className="border border-slate-300 rounded-xl p-3 text-center bg-slate-50/50 flex flex-col justify-between h-20">
               <span className="text-[10px] text-slate-400 font-bold uppercase">Authorised Seal</span>
               <span className="text-[11px] font-black text-slate-700 leading-tight">
-                Authorised Signatory<br />(Charvik Staffing Consultancy)
+                Authorised Signatory<br />(CHARVIK CONSULTANCY)
               </span>
             </div>
           </div>
@@ -1540,7 +1540,7 @@ export const VehicleMaintenanceJobCard: React.FC = () => {
                     lineHeight: '1.2'
                   }}
                 >
-                  Authorised Signatory<br />(Charvik Staffing Consultancy)
+                  Authorised Signatory<br />(CHARVIK CONSULTANCY)
                 </div>
               </div>
             </div>

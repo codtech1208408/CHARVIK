@@ -51,7 +51,7 @@ export const BASE_STAFF_CREDENTIALS: any[] = [
 export const BASE_APP_SETTINGS: any = [
   {
     "key": "company_name",
-    "value": "Charvik Staffing Consultancy",
+    "value": "CHARVIK CONSULTANCY",
     "description": "Official business name",
     "updated_at": "2026-10-16 17:01:55"
   },
@@ -250,7 +250,7 @@ export const DEFAULT_DONATION_QR_CONFIG: DonationQrConfig = {
   account_number: '50200095051515',
   bank_name: 'HDFC Bank',
   ifsc_code: 'HDFC0000542',
-  account_holder: 'Charvik Staffing Consultancy',
+  account_holder: 'CHARVIK CONSULTANCY',
   upi_id: '9505151527@ybl',
   whatsapp_number: '+91 9505151527',
   is_qr_enabled: true

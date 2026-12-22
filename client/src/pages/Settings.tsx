@@ -443,7 +443,7 @@ export const Settings: React.FC = () => {
               </div>
               <div>
                 <h4 className="font-bold text-slate-900 text-sm">Official Logo Active</h4>
-                <p className="text-xs text-slate-500">Charvik Staffing Consultancy logo is applied across Login, Topbar, Reports, and Biodata sheets.</p>
+                <p className="text-xs text-slate-500">CHARVIK CONSULTANCY logo is applied across Login, Topbar, Reports, and Biodata sheets.</p>
               </div>
             </div>
 
@@ -452,7 +452,7 @@ export const Settings: React.FC = () => {
                 <label className="block text-xs font-bold text-slate-700 mb-1">Business Name</label>
                 <input
                   type="text"
-                  value={settings.company_name || 'Charvik Staffing Consultancy'}
+                  value={settings.company_name || 'CHARVIK CONSULTANCY'}
                   onChange={(e) => handleInputChange('company_name', e.target.value)}
                   className="w-full text-xs p-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white outline-none"
                 />
@@ -503,7 +503,7 @@ export const Settings: React.FC = () => {
 
             {/* Charvik Company & Tax Details */}
             <CharvikCompanyDetailsFields
-              sectionTitle="Charvik Staffing & Consultancy Company & Tax Details (Printout Header)"
+              sectionTitle="CHARVIK CONSULTANCY Company & Tax Details (Printout Header)"
               values={companyDetails}
               onChange={(updated) => setCompanyDetails((prev) => ({ ...prev, ...updated }))}
             />
@@ -1171,7 +1171,7 @@ export const Settings: React.FC = () => {
                 <span>Google Search Result Snippet Preview</span>
               </h4>
               <p className="text-[11px] text-slate-500">
-                Live simulation of how Charvik Staffing Consultancy renders in Google Search Desktop & Mobile results:
+                Live simulation of how CHARVIK CONSULTANCY renders in Google Search Desktop & Mobile results:
               </p>
 
               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-1.5 font-sans max-w-2xl">
@@ -1180,15 +1180,15 @@ export const Settings: React.FC = () => {
                     C
                   </div>
                   <div>
-                    <p className="font-bold text-[12px] text-slate-900 leading-tight">Charvik Staffing Consultancy</p>
+                    <p className="font-bold text-[12px] text-slate-900 leading-tight">CHARVIK CONSULTANCY</p>
                     <p className="text-[10px] text-slate-500 leading-tight">https://charvikstaffingconsulrancy.in</p>
                   </div>
                 </div>
                 <h5 className="text-base text-blue-800 hover:underline font-medium cursor-pointer leading-tight pt-1">
-                  Charvik Staffing Consultancy | Fleet Maintenance & Transport Workforce Solutions
+                  CHARVIK CONSULTANCY | Fleet Maintenance & Transport Workforce Solutions
                 </h5>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Charvik Staffing Consultancy provides verified commercial bus drivers, heavy vehicle operators, fleet maintenance management, passenger transit, and express cargo transport across Hyderabad and South India.
+                  CHARVIK CONSULTANCY provides verified commercial bus drivers, heavy vehicle operators, fleet maintenance management, passenger transit, and express cargo transport across Hyderabad and South India.
                 </p>
                 <div className="pt-2 grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2 bg-white rounded-lg border border-slate-200/80">

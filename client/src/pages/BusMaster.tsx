@@ -418,7 +418,7 @@ export const BusMaster: React.FC = () => {
         : `EXPIRES IN ${alertItem.daysRemaining} DAYS (${alertItem.expiryDate})`;
 
     return `🚨 URGENT FLEET COMPLIANCE NOTICE
-Company: Charvik Staffing Consultancy
+Company: CHARVIK CONSULTANCY
 Vehicle: ${alertItem?.bus?.registration_number || alertItem?.bus?.bus_number || 'Vehicle'}
 Document: ${alertItem.docLabel}
 Status: ${urgency}

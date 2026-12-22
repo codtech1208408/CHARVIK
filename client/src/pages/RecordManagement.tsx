@@ -119,7 +119,7 @@ export const getParticularIcon = (desc: string) => {
 
 const DEFAULT_BANK_DETAILS = {
   bank_name: 'Kotak Mahindra Bank, VANASTHALIPURAM HYDERABAD',
-  bank_account_name: 'Charvik Staffing Consultancy',
+  bank_account_name: 'CHARVIK CONSULTANCY',
   bank_account_no: '2848153146',
   bank_ifsc: 'KKBK0007460',
   bank_branch: 'Vanasthalipuram, Hyderabad',
@@ -535,7 +535,7 @@ export const RecordManagement: React.FC = () => {
     e.preventDefault();
 
     if (!formData.bill_to_name?.trim()) {
-      formData.bill_to_name = 'Charvik Staffing Consultancy';
+      formData.bill_to_name = 'CHARVIK CONSULTANCY';
     }
 
     let items = (formData.items || []).filter((i) => i.description.trim() || (i.salary_paid && i.salary_paid > 0));
@@ -564,7 +564,7 @@ export const RecordManagement: React.FC = () => {
       record_date: formData.record_date || new Date().toISOString().split('T')[0],
       period_month: formData.period_month?.trim() || monthYear,
       vehicle_number: formData.vehicle_number?.trim() || '',
-      bill_to_name: formData.bill_to_name?.trim() || 'Charvik Staffing Consultancy',
+      bill_to_name: formData.bill_to_name?.trim() || 'CHARVIK CONSULTANCY',
       bill_to_address: formData.bill_to_address?.trim() || '',
       bill_to_phone: formData.bill_to_phone?.trim() || '',
       bill_to_pan: formData.bill_to_pan?.trim() || '',
@@ -1649,7 +1649,7 @@ export const RecordManagement: React.FC = () => {
 
           {/* Section 5: Charvik Company & Tax Details (Shown on Printout Header) */}
           <CharvikCompanyDetailsFields
-            sectionTitle="5. Charvik Staffing & Consultancy Company & Tax Details (Printout Header)"
+            sectionTitle="5. CHARVIK CONSULTANCY Company & Tax Details (Printout Header)"
             values={{
               company_phone: formData.company_phone,
               company_email: formData.company_email,
@@ -1774,7 +1774,7 @@ export const RecordManagement: React.FC = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                       <img
                         src="/charvik-invoice-logo.png"
-                        alt="CHARVIK Staffing & Consultancy"
+                        alt="CHARVIK CONSULTANCY"
                         style={{ height: '62px', maxHeight: '68px', width: 'auto', maxWidth: '280px', display: 'block', objectFit: 'contain' }}
                         onError={(e) => {
                           (e.target as HTMLImageElement).src = '/logo-brand.png';
@@ -1974,7 +1974,7 @@ export const RecordManagement: React.FC = () => {
                             <tr style={{ borderBottom: '1px solid #000000' }}>
                               <td style={{ padding: '3px 10px', border: 'none', fontWeight: '700', width: '95px' }}>Account Name</td>
                               <td style={{ padding: '3px 4px', border: 'none', fontWeight: '700', width: '10px' }}>:</td>
-                              <td style={{ padding: '3px 8px', border: 'none', fontWeight: '800' }}>{printingRecord.bank_account_name || 'Charvik Staffing Consultancy'}</td>
+                              <td style={{ padding: '3px 8px', border: 'none', fontWeight: '800' }}>{printingRecord.bank_account_name || 'CHARVIK CONSULTANCY'}</td>
                             </tr>
                             <tr style={{ borderBottom: '1px solid #000000' }}>
                               <td style={{ padding: '3px 10px', border: 'none', fontWeight: '700' }}>Account No.</td>
@@ -1999,7 +1999,7 @@ export const RecordManagement: React.FC = () => {
                       <div style={{ fontSize: '11px', color: '#000000', lineHeight: '1.45' }}>
                         <div style={{ fontWeight: '900', marginBottom: '2px' }}>Notice :</div>
                         <div>1. Please settle statement balance before next cycle.</div>
-                        <div>2. Computer generated invoice by Charvik Staffing Consultancy.</div>
+                        <div>2. Computer generated invoice by CHARVIK CONSULTANCY.</div>
                       </div>
                     </div>
 
@@ -2052,7 +2052,7 @@ export const RecordManagement: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '12px', borderBottom: '1.5px solid #002B49', marginBottom: '14px' }}>
                   <img
                     src="/charvik-invoice-logo.png"
-                    alt="CHARVIK Staffing & Consultancy"
+                    alt="CHARVIK CONSULTANCY"
                     style={{ height: '65px', maxHeight: '72px', width: 'auto', maxWidth: '280px', display: 'block', objectFit: 'contain' }}
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = '/logo-brand.png';
@@ -2248,7 +2248,7 @@ export const RecordManagement: React.FC = () => {
                   <span className="text-[11px] font-bold text-slate-800 block">
                     Authorized Signatory
                   </span>
-                  <span className="text-[10px] text-slate-500">Charvik Staffing Consultancy</span>
+                  <span className="text-[10px] text-slate-500">CHARVIK CONSULTANCY</span>
                 </div>
               </div>
             </div>

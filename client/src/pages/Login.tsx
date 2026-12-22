@@ -305,10 +305,10 @@ export const Login: React.FC<LoginProps> = ({ defaultRole }) => {
 
         {/* Logo and Brand - Clean without box, matching Admin Dashboard */}
         <div className="text-center flex flex-col items-center">
-          <Link to="/" className="flex items-center justify-center transition-transform hover:scale-[1.02] mb-2 cursor-pointer" title="Charvik Staffing Consultancy">
+          <Link to="/" className="flex items-center justify-center transition-transform hover:scale-[1.02] mb-2 cursor-pointer" title="CHARVIK CONSULTANCY">
             <img
               src="/logo-navbar.png?v=20261119_clean_v6"
-              alt="Charvik Staffing Consultancy Logo"
+              alt="CHARVIK CONSULTANCY Logo"
               className="h-24 sm:h-28 w-auto max-w-[340px] object-contain drop-shadow-xs"
             />
           </Link>

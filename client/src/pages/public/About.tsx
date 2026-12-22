@@ -20,7 +20,7 @@ export const About: React.FC = () => {
     <div className="overflow-hidden">
       <SEO
         title="About Us"
-        description="Learn about Charvik Staffing Consultancy - our mission, experienced leadership, certified crew recruitment process, and dedication to safe fleet operations across South India."
+        description="Learn about CHARVIK CONSULTANCY - our mission, experienced leadership, certified crew recruitment process, and dedication to safe fleet operations across South India."
         canonical="https://charvik-nu.vercel.app/about"
       />
       {/* 1. Page Header Banner */}
@@ -39,7 +39,7 @@ export const About: React.FC = () => {
             className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-blue-500/20 text-blue-300 border border-blue-400/30 mb-3"
             data-aos="fade-down"
           >
-            About Charvik Staffing Consultancy
+            About CHARVIK CONSULTANCY
           </span>
           <h1
             className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight"
@@ -69,7 +69,7 @@ export const About: React.FC = () => {
                 Empowering Businesses With Punctual & Safe Transportation
               </h2>
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-                <strong className="text-slate-900 font-semibold">Charvik Staffing Consultancy</strong> was founded with a clear objective: to bring order, accountability, and modern fleet maintenance standards to commercial bus rentals and transport crew staffing.
+                <strong className="text-slate-900 font-semibold">CHARVIK CONSULTANCY</strong> was founded with a clear objective: to bring order, accountability, and modern fleet maintenance standards to commercial bus rentals and transport crew staffing.
               </p>
               <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
                 Over the years, we have scaled our operations from specialized bus rentals to holistic enterprise fleet logistics. Today, we supply custom fleets to corporate headquarters, IT parks, industrial zones, and major educational institutions.

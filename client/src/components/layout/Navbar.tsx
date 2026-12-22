@@ -173,11 +173,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         <Link
           to={`${basePrefix}/dashboard`}
           className="flex items-center justify-center shrink-0 transition-opacity hover:opacity-95 cursor-pointer select-none my-auto group"
-          title="Charvik Staffing Consultancy"
+          title="CHARVIK CONSULTANCY"
         >
           <img
             src="/logo-navbar.png?v=20261126_full_v9"
-            alt="Charvik Staffing Consultancy"
+            alt="CHARVIK CONSULTANCY"
             className="h-[86px] sm:h-[94px] w-auto max-w-[380px] sm:max-w-[440px] object-contain transition-transform group-hover:scale-[1.02]"
             style={{ mixBlendMode: 'multiply' }}
           />

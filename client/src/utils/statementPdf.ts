@@ -139,7 +139,7 @@ export function buildSalaryPdfDoc(data: StatementPdfData): jsPDF {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(14);
     doc.setTextColor(20, 43, 74);
-    doc.text("CHARVIK STAFFING CONSULTANCY", pageWidth / 2, 17, { align: "center" });
+    doc.text("CHARVIK CONSULTANCY", pageWidth / 2, 17, { align: "center" });
   }
 
   // 2. Contact Strip
@@ -426,7 +426,7 @@ export function buildSalaryPdfDoc(data: StatementPdfData): jsPDF {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.8);
   doc.setTextColor(20, 43, 74);
-  doc.text("CHARVIK STAFFING CONSULTANCY", sealX + sealWidth / 2, currentY + 4.5, { align: "center" });
+  doc.text("CHARVIK CONSULTANCY", sealX + sealWidth / 2, currentY + 4.5, { align: "center" });
 
   doc.setFont("helvetica", "italic");
   doc.setFontSize(7.5);
@@ -443,7 +443,7 @@ export function buildSalaryPdfDoc(data: StatementPdfData): jsPDF {
   doc.setFontSize(6.8);
   doc.setTextColor(100, 116, 139);
   const declarationText =
-    "Official Declaration: This statement is an electronic settlement record issued by Charvik Staffing Consultancy.\nFor questions or payroll reconciliations, contact helpline: +91 9505151527 | charvikconsultancy2026@gmail.com";
+    "Official Declaration: This statement is an electronic settlement record issued by CHARVIK CONSULTANCY.\nFor questions or payroll reconciliations, contact helpline: +91 9505151527 | charvikconsultancy2026@gmail.com";
   doc.text(declarationText, marginX, currentY + 6);
 
   return doc;
@@ -640,7 +640,7 @@ export function generateSalaryStatementHtml(data: StatementPdfData): string {
       <div style="display: flex; flex-direction: column; align-items: center; border-bottom: 2.5px solid #142B4A; padding-bottom: 10px; margin-bottom: 12px; text-align: center;">
         <img 
           src="${CHARVIK_LOGO_BASE64}" 
-          alt="Charvik Staffing Consultancy" 
+          alt="CHARVIK CONSULTANCY" 
           style="height: 52px; max-width: 320px; object-fit: contain; margin-bottom: 6px;" 
         />
 
@@ -781,11 +781,11 @@ export function generateSalaryStatementHtml(data: StatementPdfData): string {
       <!-- Footer & Stamp -->
       <div style="border-top: 2px solid #cbd5e1; padding-top: 12px; margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-end;">
         <div style="font-size: 9px; color: #64748b; line-height: 1.45; max-width: 440px;">
-          <strong>Official Declaration:</strong> This statement is an electronic settlement record issued by Charvik Staffing Consultancy. For any queries, contact our helpline at <strong>+91 9505151527</strong> or email <strong>charvikconsultancy2026@gmail.com</strong>.
+          <strong>Official Declaration:</strong> This statement is an electronic settlement record issued by CHARVIK CONSULTANCY. For any queries, contact our helpline at <strong>+91 9505151527</strong> or email <strong>charvikconsultancy2026@gmail.com</strong>.
         </div>
         <div style="text-align: center; border: 1.5px solid #142B4A; border-radius: 6px; padding: 8px 16px; background: #f8fafc; min-width: 180px;">
           <div style="font-size: 9.5px; font-weight: 800; color: #142B4A; text-transform: uppercase;">
-            CHARVIK STAFFING CONSULTANCY
+            CHARVIK CONSULTANCY
           </div>
           <div style="height: 28px; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #94a3b8; font-style: italic;">
             [ Authorized Signatory &amp; Stamp ]

@@ -43,7 +43,7 @@ export function buildFormattedWorksheet(params: {
 
   // Build the 2D Array of Sheet data:
   const wsData: any[][] = [];
-  wsData.push(['CHARVIK STAFFING CONSULTANCY']);
+  wsData.push(['CHARVIK CONSULTANCY']);
   wsData.push(['STAFFING | MANPOWER SOLUTIONS | FLEET MAINTENANCE SUPPORT | OPERATIONAL SERVICES']);
   wsData.push(['Hyderabad, Telangana | Phone: 9505151527 | Email: charvikconsultancy2026@gmail.com']);
   wsData.push([title]);

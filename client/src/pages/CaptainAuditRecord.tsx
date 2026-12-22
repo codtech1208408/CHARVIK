@@ -148,7 +148,7 @@ export const generateVehicleAuditReportHtml = (record: CaptainAuditRecordItem, m
           <div style="display: flex; flex-direction: column; align-items: flex-start;">
             <img
               src="/charvik-invoice-logo.png"
-              alt="CHARVIK Staffing & Consultancy"
+              alt="CHARVIK CONSULTANCY"
               style="height: 60px; max-height: 65px; width: auto; max-width: 280px; display: block; object-fit: contain; filter: ${logoFilter};"
               onerror="this.src='/logo-brand.png'"
             />

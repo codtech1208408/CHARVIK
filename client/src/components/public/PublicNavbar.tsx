@@ -34,12 +34,12 @@ export const PublicNavbar: React.FC = () => {
             <Link
               to="/"
               className="flex items-center justify-center shrink-0 transition-opacity hover:opacity-95 cursor-pointer select-none py-1 group"
-              aria-label="Charvik Staffing Consultancy Home"
-              title="Charvik Staffing Consultancy"
+              aria-label="CHARVIK CONSULTANCY Home"
+              title="CHARVIK CONSULTANCY"
             >
               <img
                 src="/logo-navbar.png?v=20261123_clean_v7"
-                alt="Charvik Staffing Consultancy"
+                alt="CHARVIK CONSULTANCY"
                 className="h-[84px] sm:h-[92px] w-auto max-w-[340px] object-contain transition-transform group-hover:scale-[1.02]"
               />
             </Link>

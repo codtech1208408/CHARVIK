@@ -2984,7 +2984,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
           .maybeSingle();
         if (data?.value) cloudSettings = JSON.parse(data.value) || {};
       } catch { }
-      const merged = { company_name: 'Charvik Staffing Consultancy', ...cloudSettings, ...localSettings, ...(body || {}) };
+      const merged = { company_name: 'CHARVIK CONSULTANCY', ...cloudSettings, ...localSettings, ...(body || {}) };
       try {
         localStorage.setItem('charvik_app_settings', JSON.stringify(merged));
       } catch { }
@@ -3000,7 +3000,7 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
         .maybeSingle();
       if (data?.value) {
         const cloudSettings = JSON.parse(data.value) || {};
-        const merged = { company_name: 'Charvik Staffing Consultancy', ...localSettings, ...cloudSettings };
+        const merged = { company_name: 'CHARVIK CONSULTANCY', ...localSettings, ...cloudSettings };
         try {
           localStorage.setItem('charvik_app_settings', JSON.stringify(merged));
         } catch { }
@@ -3009,9 +3009,9 @@ async function handleCloudFallback<T>(endpoint: string, options: RequestInit = {
     } catch { }
 
     if (Object.keys(localSettings).length > 0) {
-      return { company_name: 'Charvik Staffing Consultancy', ...localSettings } as any;
+      return { company_name: 'CHARVIK CONSULTANCY', ...localSettings } as any;
     }
-    return { company_name: 'Charvik Staffing Consultancy' } as any;
+    return { company_name: 'CHARVIK CONSULTANCY' } as any;
   }
   // 17M. FLEET MAINTENANCE VEHICLE UPSERT & DELETE FALLBACK
   if (path === '/fleet-maintenance/vehicle' || path.startsWith('/fleet-maintenance/vehicle/')) {
