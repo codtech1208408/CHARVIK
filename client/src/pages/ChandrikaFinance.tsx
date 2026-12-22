@@ -2931,7 +2931,7 @@ export const ChandrikaFinance: React.FC = () => {
                     onChange={(e: any) => setLoanForm({ ...loanForm, repaymentFrequency: e.target.value })}
                     className="w-full text-xs px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-800 outline-none"
                   >
-                    <option value="Monthly">Monthly Installments</option>
+                    <option value="Monthly">Monthly Interest</option>
                     <option value="Weekly">Weekly Collections</option>
                     <option value="Daily">Daily Collections</option>
                   </select>
