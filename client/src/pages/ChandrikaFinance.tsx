@@ -582,6 +582,7 @@ export const ChandrikaFinance: React.FC = () => {
   const [isCollectionModalOpen, setIsCollectionModalOpen] = useState(false);
   const [isViewAllModalOpen, setIsViewAllModalOpen] = useState(false);
   const [viewAllActiveTab, setViewAllActiveTab] = useState<'balance' | 'transactions'>('transactions');
+  const [editingTx, setEditingTx] = useState<FinanceTransaction | null>(null);
 
   // Form states
   const [investmentForm, setInvestmentForm] = useState({ investor: '', amount: '', mode: 'Bank' as 'UPI' | 'Bank' | 'Cash', notes: '' });
@@ -3479,31 +3480,7 @@ export const ChandrikaFinance: React.FC = () => {
                             <div className="inline-flex items-center gap-1.5 justify-end">
                               <button
                                 type="button"
-                                onClick={() => {
-                                  const newAmtStr = window.prompt(`Edit amount for ${t.customerName} (${t.type}):`, String(t.amount));
-                                  if (newAmtStr === null) return;
-                                  const newAmt = Number(newAmtStr);
-                                  if (!Number.isFinite(newAmt) || newAmt <= 0) {
-                                    alert('Please enter a valid positive amount.');
-                                    return;
-                                  }
-                                  const newModeInput = window.prompt('Payment Mode (Cash, UPI, Bank):', t.mode);
-                                  const newMode = (newModeInput === 'Cash' || newModeInput === 'UPI' || newModeInput === 'Bank') ? newModeInput : t.mode;
-                                  setTransactions((prev) =>
-                                    prev.map((item) => item.id === t.id ? { ...item, amount: newAmt, mode: newMode } : item)
-                                  );
-                                  if (t.type === 'Loan Given') {
-                                    setCustomers((prev) =>
-                                      prev.map((c) => {
-                                        const label = c.customerCode ? `${c.name} (${c.customerCode})` : c.name;
-                                        if (label === t.customerName || c.name === t.customerName) {
-                                          return { ...c, loanAmount: newAmt };
-                                        }
-                                        return c;
-                                      })
-                                    );
-                                  }
-                                }}
+                                onClick={() => setEditingTx({ ...t })}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-[11px] font-bold transition-colors cursor-pointer"
                                 title="Edit Transaction"
                               >
@@ -3571,6 +3548,136 @@ export const ChandrikaFinance: React.FC = () => {
               </button>
               </div>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Transaction Modal */}
+      {editingTx && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl border border-slate-200 overflow-hidden">
+            <div className="bg-slate-900 px-5 py-4 flex items-center justify-between text-white">
+              <h3 className="text-sm font-black">Edit Finance Transaction</h3>
+              <button
+                type="button"
+                onClick={() => setEditingTx(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!editingTx.amount || Number(editingTx.amount) <= 0) {
+                  alert('Please enter a valid positive amount.');
+                  return;
+                }
+                const updatedAmt = Number(editingTx.amount);
+                setTransactions((prev) =>
+                  prev.map((item) => item.id === editingTx.id ? { ...editingTx, amount: updatedAmt } : item)
+                );
+                if (editingTx.type === 'Loan Given') {
+                  setCustomers((prev) =>
+                    prev.map((c) => {
+                      const label = c.customerCode ? `${c.name} (${c.customerCode})` : c.name;
+                      if (label === editingTx.customerName || c.name === editingTx.customerName) {
+                        return { ...c, loanAmount: updatedAmt };
+                      }
+                      return c;
+                    })
+                  );
+                }
+                setEditingTx(null);
+              }}
+              className="p-5 space-y-3.5 text-xs"
+            >
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Date</label>
+                <input
+                  type="text"
+                  value={editingTx.date}
+                  onChange={(e) => setEditingTx({ ...editingTx, date: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Customer / Party Name</label>
+                <input
+                  type="text"
+                  value={editingTx.customerName}
+                  onChange={(e) => setEditingTx({ ...editingTx, customerName: e.target.value })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Type</label>
+                  <select
+                    value={editingTx.type}
+                    onChange={(e) => setEditingTx({ ...editingTx, type: e.target.value as any })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  >
+                    <option value="Loan Given">Loan Given</option>
+                    <option value="Collection (Principal)">Collection (Principal)</option>
+                    <option value="Collection (Interest)">Collection (Interest)</option>
+                    <option value="Investment Added">Investment Added</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Payment Mode</label>
+                  <select
+                    value={editingTx.mode}
+                    onChange={(e) => setEditingTx({ ...editingTx, mode: e.target.value as any })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  >
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Bank">Bank</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Amount (₹)</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={editingTx.amount}
+                  onChange={(e) => setEditingTx({ ...editingTx, amount: Number(e.target.value) })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-bold text-slate-900"
+                  required
+                />
+              </div>
+              {editingTx.type === 'Collection (Interest)' && (
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Month of Interest</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. December 2026"
+                    value={editingTx.monthOfInterest || ''}
+                    onChange={(e) => setEditingTx({ ...editingTx, monthOfInterest: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              )}
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingTx(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
