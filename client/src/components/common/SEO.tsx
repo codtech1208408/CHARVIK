@@ -26,8 +26,8 @@ export const SEO: React.FC<SEOProps> = ({
   const canonicalUrl = canonical || `${baseUrl}${currentPath === '/' ? '' : currentPath}`;
 
   const fullTitle = title
-    ? `${title} | Charvik Staffing Consultancy`
-    : 'Charvik Staffing Consultancy | Fleet Maintenance & Transport Workforce Solutions';
+    ? `${title} | charvikconsultancy.com`
+    : 'charvikconsultancy.com';
 
   useEffect(() => {
     // 1. Update document title
