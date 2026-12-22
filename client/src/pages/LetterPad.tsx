@@ -192,6 +192,7 @@ const LetterPadFooterAddressCard: React.FC = () => (
     <div style={{ flex: 1, textAlign: 'center', color: '#002B49', fontSize: '10.5px', fontWeight: 700, lineHeight: 1.45 }}>
       <div>H.No.5-5-990, Plot No.74, Emerald Plaza, Opp. Bajaj Electrical, Beside Kakinada</div>
       <div>Subbaigaru Hotel, Vanasthalipuram, Sahebnagar Kalan, Hayathnagar, Rangareddy.</div>
+      <div>Email: {typeof window !== 'undefined' && window.location.search.includes('vyshnavi') ? 'vyshnavitravels@yahoo.com' : 'charvikconsultancy@yahoo.com'}</div>
     </div>
   </div>
 );
@@ -476,6 +477,7 @@ export const LetterPad: React.FC = () => {
         <div style="flex: 1; text-align: center; color: #002B49; font-size: 10.5px; font-weight: 700; line-height: 1.45;">
           <div>H.No.5-5-990, Plot No.74, Emerald Plaza, Opp. Bajaj Electrical, Beside Kakinada</div>
           <div>Subbaigaru Hotel, Vanasthalipuram, Sahebnagar Kalan, Hayathnagar, Rangareddy.</div>
+          <div>Email: ${company.email}</div>
         </div>
       </div>
     `;
