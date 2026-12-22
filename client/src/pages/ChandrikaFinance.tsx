@@ -3476,18 +3476,63 @@ export const ChandrikaFinance: React.FC = () => {
                             </span>
                           </td>
                           <td className="py-3 px-3 whitespace-nowrap text-right">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (window.confirm(`Delete transaction for ${t.customerName} (₹${t.amount.toLocaleString('en-IN')})?`)) {
-                                  setTransactions((prev) => prev.filter((item) => item.id !== t.id));
-                                }
-                              }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition-colors cursor-pointer"
-                              title="Delete Transaction"
-                            >
-                              Delete
-                            </button>
+                            <div className="inline-flex items-center gap-1.5 justify-end">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const newAmtStr = window.prompt(`Edit amount for ${t.customerName} (${t.type}):`, String(t.amount));
+                                  if (newAmtStr === null) return;
+                                  const newAmt = Number(newAmtStr);
+                                  if (!Number.isFinite(newAmt) || newAmt <= 0) {
+                                    alert('Please enter a valid positive amount.');
+                                    return;
+                                  }
+                                  const newModeInput = window.prompt('Payment Mode (Cash, UPI, Bank):', t.mode);
+                                  const newMode = (newModeInput === 'Cash' || newModeInput === 'UPI' || newModeInput === 'Bank') ? newModeInput : t.mode;
+                                  setTransactions((prev) =>
+                                    prev.map((item) => item.id === t.id ? { ...item, amount: newAmt, mode: newMode } : item)
+                                  );
+                                  if (t.type === 'Loan Given') {
+                                    setCustomers((prev) =>
+                                      prev.map((c) => {
+                                        const label = c.customerCode ? `${c.name} (${c.customerCode})` : c.name;
+                                        if (label === t.customerName || c.name === t.customerName) {
+                                          return { ...c, loanAmount: newAmt };
+                                        }
+                                        return c;
+                                      })
+                                    );
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 text-[11px] font-bold transition-colors cursor-pointer"
+                                title="Edit Transaction"
+                              >
+                                Edit
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (window.confirm(`Delete transaction for ${t.customerName} (₹${t.amount.toLocaleString('en-IN')})?`)) {
+                                    setTransactions((prev) => prev.filter((item) => item.id !== t.id));
+                                    if (t.type === 'Loan Given') {
+                                      setCustomers((prev) =>
+                                        prev.map((c) => {
+                                          const label = c.customerCode ? `${c.name} (${c.customerCode})` : c.name;
+                                          if (label === t.customerName || c.name === t.customerName) {
+                                            return { ...c, loanAmount: 0 };
+                                          }
+                                          return c;
+                                        })
+                                      );
+                                    }
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold transition-colors cursor-pointer"
+                                title="Delete Transaction"
+                              >
+                                Delete
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
