@@ -583,6 +583,7 @@ export const ChandrikaFinance: React.FC = () => {
   const [isViewAllModalOpen, setIsViewAllModalOpen] = useState(false);
   const [viewAllActiveTab, setViewAllActiveTab] = useState<'balance' | 'transactions'>('transactions');
   const [editingTx, setEditingTx] = useState<FinanceTransaction | null>(null);
+  const [editingCustomer, setEditingCustomer] = useState<FinanceCustomer | null>(null);
 
   // Form states
   const [investmentForm, setInvestmentForm] = useState({ investor: '', amount: '', mode: 'Bank' as 'UPI' | 'Bank' | 'Cash', notes: '' });
@@ -3878,6 +3879,14 @@ export const ChandrikaFinance: React.FC = () => {
                           <td className="py-3 px-3.5 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               <button
+                                type="button"
+                                onClick={() => setEditingCustomer({ ...c })}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-700 rounded-lg text-xs font-bold cursor-pointer transition-colors border border-amber-200/80"
+                                title="Edit Customer"
+                              >
+                                <span>Edit</span>
+                              </button>
+                              <button
                                 onClick={() => handlePrintCustomerKYC(c)}
                                 className="inline-flex items-center gap-1 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg text-xs font-bold cursor-pointer transition-colors border border-blue-200/80"
                                 title="Print Official KYC Sheet"
@@ -3919,6 +3928,149 @@ export const ChandrikaFinance: React.FC = () => {
                 Close
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {/* Edit Customer / Borrower Modal */}
+      {editingCustomer && (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div className="bg-slate-900 px-5 py-4 flex items-center justify-between text-white shrink-0">
+              <h3 className="text-sm font-black">Edit Customer / Borrower Details</h3>
+              <button
+                type="button"
+                onClick={() => setEditingCustomer(null)}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                setCustomers((prev) =>
+                  prev.map((c) => c.id === editingCustomer.id ? { ...editingCustomer, loanAmount: Number(editingCustomer.loanAmount) || 0, interestRate: Number(editingCustomer.interestRate) || 0 } : c)
+                );
+                success(`Updated customer ${editingCustomer.name}`);
+                setEditingCustomer(null);
+              }}
+              className="p-5 space-y-3.5 text-xs overflow-y-auto"
+            >
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    value={editingCustomer.name}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, name: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Phone Number</label>
+                  <input
+                    type="text"
+                    value={editingCustomer.phone}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, phone: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">City / Location</label>
+                  <input
+                    type="text"
+                    value={editingCustomer.city || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, city: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">KYC Status</label>
+                  <select
+                    value={editingCustomer.kycStatus || 'Verified'}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, kycStatus: e.target.value as any })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  >
+                    <option value="Verified">Verified</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Aadhaar Number</label>
+                  <input
+                    type="text"
+                    value={editingCustomer.aadhaarNumber || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, aadhaarNumber: e.target.value })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">PAN Number</label>
+                  <input
+                    type="text"
+                    value={editingCustomer.panNumber || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, panNumber: e.target.value.toUpperCase() })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800 uppercase"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Loan Amount (₹)</label>
+                  <input
+                    type="number"
+                    min={0}
+                    value={editingCustomer.loanAmount}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, loanAmount: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-bold text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Interest Rate (%)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={0}
+                    value={editingCustomer.interestRate}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, interestRate: Number(e.target.value) })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-bold text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Frequency</label>
+                  <select
+                    value={editingCustomer.repaymentFrequency || 'Monthly'}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, repaymentFrequency: e.target.value as any })}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  >
+                    <option value="Monthly">Monthly</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Daily">Daily</option>
+                  </select>
+                </div>
+              </div>
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingCustomer(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold cursor-pointer"
+                >
+                  Save Changes
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
