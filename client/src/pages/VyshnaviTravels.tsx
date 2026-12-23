@@ -892,16 +892,18 @@ export const VyshnaviTravels: React.FC = () => {
         if (matchingRec?.id) {
           const newRecAmt = Number(payload.amount) || 0;
           const totalAmt = Number(matchingRec.total_amount) || newRecAmt;
-          await api.updateVyshnaviRecord(matchingRec.id, {
+          const updatedRec = {
             ...matchingRec,
             received_amount: newRecAmt,
             balance_due: Math.max(0, totalAmt - newRecAmt),
-            status: newRecAmt >= totalAmt ? 'Paid' : 'Partial'
-          }).catch(() => { });
+            status: (newRecAmt >= totalAmt ? 'Paid' : 'Partial') as 'Paid' | 'Partial'
+          };
+          setRecords((prev) => prev.map((r) => String(r.id) === String(matchingRec.id) ? updatedRec : r));
+          await api.updateVyshnaviRecord(matchingRec.id, updatedRec).catch(() => { });
           loadRecords();
         } else if (!editingTxn?.id) {
           const autoRecNo = ref || `VT-INC-${Date.now().toString().slice(-6)}`;
-          await api.createVyshnaviRecord({
+          const newRecPayload: any = {
             record_number: autoRecNo,
             record_date: payload.transaction_date,
             bill_to_name: payload.party_name || payload.category || 'Client',
@@ -911,7 +913,10 @@ export const VyshnaviTravels: React.FC = () => {
             balance_due: 0,
             status: 'Paid',
             notes: payload.description
-          } as any).catch(() => { });
+          };
+          const created = await api.createVyshnaviRecord(newRecPayload).catch(() => null);
+          const recToAdd = created?.record || { id: Date.now(), ...newRecPayload };
+          setRecords((prev) => [recToAdd, ...prev.filter((r) => String(r.id) !== String(recToAdd.id))]);
           loadRecords();
         }
       }
