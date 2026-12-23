@@ -883,7 +883,7 @@ export const VyshnaviTravels: React.FC = () => {
         success('Transaction recorded');
       }
       setIsTxnModalOpen(false);
-      // Sync Income transaction to Billing & Service Records
+      // Sync Income transaction to Travels Statement & Billing
       if (payload.transaction_type === 'Income' && payload.amount > 0) {
         const ref = (payload.reference_no || '').trim();
         const matchingRec = ref
@@ -1167,7 +1167,7 @@ export const VyshnaviTravels: React.FC = () => {
     ]);
 
     exportTableToExcel({
-      title: 'Vyshnavi Travels - Billing & Service Records Statement',
+      title: 'Vyshnavi Travels - Travels Statement & Billing Statement',
       subtitle: `Total Invoices: ${filteredRecords.length} | Total Billed: Rs ${recordMetrics.totalBilled.toLocaleString('en-IN')} | Total Received: Rs ${recordMetrics.totalReceived.toLocaleString('en-IN')} | Balance Due: Rs ${recordMetrics.totalBalance.toLocaleString('en-IN')}`,
       headers,
       rows
@@ -1490,7 +1490,7 @@ export const VyshnaviTravels: React.FC = () => {
 
     const isLandscape = reportOrientation === 'landscape';
     const reportTitle = reportPrintType === 'records'
-      ? 'Vyshnavi Travels - Billing & Service Records Statement'
+      ? 'Vyshnavi Travels - Travels Statement & Billing Statement'
       : 'Vyshnavi Travels - Income & Expense Ledger Statement';
 
     doc.open();
@@ -1803,7 +1803,7 @@ export const VyshnaviTravels: React.FC = () => {
                 }`}
             >
               <FileText className="w-4 h-4 text-blue-600" />
-              <span>Billing & Service Records</span>
+              <span>Travels Statement & Billing</span>
               <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${activeTab === 'records' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600'
                 }`}>
                 {records.length}
@@ -1848,7 +1848,7 @@ export const VyshnaviTravels: React.FC = () => {
             type="button"
             onClick={handleQuickExportExcel}
             className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-900/15 cursor-pointer transition-all"
-            title={`Export ${activeTab === 'records' ? 'Billing & Service Records' : 'Income & Expense Ledger'} to Excel`}
+            title={`Export ${activeTab === 'records' ? 'Travels Statement & Billing' : 'Income & Expense Ledger'} to Excel`}
           >
             <FileSpreadsheet className="w-4 h-4 text-emerald-100" />
             <span>Export Excel</span>
@@ -1858,7 +1858,7 @@ export const VyshnaviTravels: React.FC = () => {
             type="button"
             onClick={() => handleOpenPrintReport(activeTab)}
             className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white text-xs font-bold shadow-md shadow-slate-900/15 cursor-pointer transition-all"
-            title={`Print ${activeTab === 'records' ? 'Billing & Service Records' : 'Income & Expense Ledger'} Statement`}
+            title={`Print ${activeTab === 'records' ? 'Travels Statement & Billing' : 'Income & Expense Ledger'} Statement`}
           >
             <Printer className="w-4 h-4 text-amber-400" />
             <span>Printout</span>
@@ -1897,7 +1897,7 @@ export const VyshnaviTravels: React.FC = () => {
       </div>
 
       {/* ========================================================================= */}
-      {/* TAB 1: BILLING & SERVICE RECORDS                                          */}
+      {/* TAB 1: Travels Statement & Billing                                          */}
       {/* ========================================================================= */}
       {activeTab === 'records' && (
         <div className="space-y-6">
@@ -2035,7 +2035,7 @@ export const VyshnaviTravels: React.FC = () => {
                 type="button"
                 onClick={handleExportRecordsExcel}
                 className="px-3.5 py-1.5 rounded-xl border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs hover:border-emerald-400 transition-colors"
-                title="Export Billing & Service Records to Excel"
+                title="Export Travels Statement & Billing to Excel"
               >
                 <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" />
                 <span>Export Excel</span>
@@ -2045,7 +2045,7 @@ export const VyshnaviTravels: React.FC = () => {
                 type="button"
                 onClick={() => handleOpenPrintReport('records')}
                 className="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-2xs hover:border-blue-400 transition-colors"
-                title="Print Billing & Service Records Statement"
+                title="Print Travels Statement & Billing Statement"
               >
                 <Printer className="w-3.5 h-3.5 text-blue-600" />
                 <span>Print Records</span>
@@ -2081,7 +2081,7 @@ export const VyshnaviTravels: React.FC = () => {
                   ) : filteredRecords.length === 0 ? (
                     <tr>
                       <td colSpan={10} className="py-12 text-center text-slate-400 font-medium">
-                        No billing & service records found. Click <strong>Add Record</strong> to generate one.
+                        No Travels Statement & Billing found. Click <strong>Add Record</strong> to generate one.
                       </td>
                     </tr>
                   ) : (
@@ -4461,7 +4461,7 @@ export const VyshnaviTravels: React.FC = () => {
         <Modal
           isOpen={isPrintReportModalOpen}
           onClose={() => setIsPrintReportModalOpen(false)}
-          title={`Print ${reportPrintType === 'records' ? 'Billing & Service Records' : 'Income & Expense Ledger'} Statement`}
+          title={`Print ${reportPrintType === 'records' ? 'Travels Statement & Billing' : 'Income & Expense Ledger'} Statement`}
           size="2xl"
         >
           <div className="space-y-4">
@@ -4581,7 +4581,7 @@ export const VyshnaviTravels: React.FC = () => {
                   <div className="mt-3 text-center border-b-2 border-slate-800 pb-2">
                     <h2 className="text-base font-black tracking-wider text-slate-900 uppercase">
                       {reportPrintType === 'records'
-                        ? 'OFFICIAL BILLING & SERVICE RECORDS STATEMENT'
+                        ? 'OFFICIAL Travels Statement & Billing STATEMENT'
                         : 'OFFICIAL INCOME & EXPENSE LEDGER STATEMENT'}
                     </h2>
                   </div>
