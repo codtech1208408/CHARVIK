@@ -3663,6 +3663,76 @@ export const ChandrikaFinance: React.FC = () => {
                   />
                 </div>
               )}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Tenure (Months)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={(editingCustomer as any).tenureMonths || 12}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, tenureMonths: Number(e.target.value) } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Disbursement Date</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).disbursementDate || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, disbursementDate: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Collateral / Security Type</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).collateralType || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, collateralType: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Collateral Specifics</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).collateralDetails || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, collateralDetails: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Guarantor Name</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).guarantorName || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, guarantorName: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Guarantor Phone</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).guarantorPhone || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, guarantorPhone: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Purpose / Notes</label>
+                <input
+                  type="text"
+                  value={(editingCustomer as any).purpose || ''}
+                  onChange={(e) => setEditingCustomer({ ...editingCustomer, purpose: e.target.value } as any)}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                />
+              </div>
               <div className="pt-2 flex items-center justify-end gap-2">
                 <button
                   type="button"
@@ -3993,6 +4063,35 @@ export const ChandrikaFinance: React.FC = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
+                  <label className="block font-bold text-slate-700 mb-1">Alternate Phone</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).altPhone || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, altPhone: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={(editingCustomer as any).email || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, email: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Full Address</label>
+                <input
+                  type="text"
+                  value={(editingCustomer as any).address || ''}
+                  onChange={(e) => setEditingCustomer({ ...editingCustomer, address: e.target.value } as any)}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <div>
                   <label className="block font-bold text-slate-700 mb-1">City / Location</label>
                   <input
                     type="text"
@@ -4002,16 +4101,34 @@ export const ChandrikaFinance: React.FC = () => {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">KYC Status</label>
-                  <select
-                    value={editingCustomer.kycStatus || 'Verified'}
-                    onChange={(e) => setEditingCustomer({ ...editingCustomer, kycStatus: e.target.value as any })}
+                  <label className="block font-bold text-slate-700 mb-1">State</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).state || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, state: e.target.value } as any)}
                     className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
-                  >
-                    <option value="Verified">Verified</option>
-                    <option value="Pending">Pending</option>
-                  </select>
+                  />
                 </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Pincode</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).pincode || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, pincode: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">KYC Status</label>
+                <select
+                  value={editingCustomer.kycStatus || 'Verified'}
+                  onChange={(e) => setEditingCustomer({ ...editingCustomer, kycStatus: e.target.value as any })}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                >
+                  <option value="Verified">Verified</option>
+                  <option value="Pending">Pending</option>
+                </select>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -4067,6 +4184,76 @@ export const ChandrikaFinance: React.FC = () => {
                     <option value="Daily">Daily</option>
                   </select>
                 </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Tenure (Months)</label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={(editingCustomer as any).tenureMonths || 12}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, tenureMonths: Number(e.target.value) } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Disbursement Date</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).disbursementDate || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, disbursementDate: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Collateral / Security Type</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).collateralType || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, collateralType: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Collateral Specifics</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).collateralDetails || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, collateralDetails: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Guarantor Name</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).guarantorName || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, guarantorName: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Guarantor Phone</label>
+                  <input
+                    type="text"
+                    value={(editingCustomer as any).guarantorPhone || ''}
+                    onChange={(e) => setEditingCustomer({ ...editingCustomer, guarantorPhone: e.target.value } as any)}
+                    className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">Purpose / Notes</label>
+                <input
+                  type="text"
+                  value={(editingCustomer as any).purpose || ''}
+                  onChange={(e) => setEditingCustomer({ ...editingCustomer, purpose: e.target.value } as any)}
+                  className="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium text-slate-800"
+                />
               </div>
               <div className="pt-2 flex items-center justify-end gap-2">
                 <button
