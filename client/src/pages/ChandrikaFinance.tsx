@@ -3948,8 +3948,21 @@ export const ChandrikaFinance: React.FC = () => {
             <form
               onSubmit={(e) => {
                 e.preventDefault();
+                const newLoan = Number(editingCustomer.loanAmount) || 0;
+                const newRate = Number(editingCustomer.interestRate) || 0;
                 setCustomers((prev) =>
-                  prev.map((c) => c.id === editingCustomer.id ? { ...editingCustomer, loanAmount: Number(editingCustomer.loanAmount) || 0, interestRate: Number(editingCustomer.interestRate) || 0 } : c)
+                  prev.map((c) => {
+                    if (c.id !== editingCustomer.id) return c;
+                    const paid = Number((c as any).principalPaid || 0);
+                    const newPrincipalDue = Math.max(0, newLoan - paid);
+                    return {
+                      ...editingCustomer,
+                      loanAmount: newLoan,
+                      interestRate: newRate,
+                      principalDue: newPrincipalDue,
+                      outstandingBalance: newPrincipalDue
+                    } as any;
+                  })
                 );
                 success(`Updated customer ${editingCustomer.name}`);
                 setEditingCustomer(null);
