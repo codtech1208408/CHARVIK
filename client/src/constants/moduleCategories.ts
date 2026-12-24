@@ -96,7 +96,6 @@ export const adminVehicleMaintenanceSubItems: NavSubItem[] = [
 
 export const adminVyshnaviTravelsSubItems: NavSubItem[] = [
   { label: 'Travels Statement & Billing', route: '/admin/vyshnavi-travels', icon: FileText, iconColor: 'text-teal-500', activeRoutes: ['/admin/vyshnavi-travels', '/admin/vyshnavi'] },
-  { label: 'Income & Expense', route: '/admin/vyshnavi-travels?tab=income-expense', icon: IndianRupee, iconColor: 'text-emerald-500', activeRoutes: ['/admin/vyshnavi-travels?tab=income-expense', '/admin/vyshnavi-travels?tab=transactions', '/admin/vyshnavi-travels?tab=ledger'] },
   { label: 'Official Letter Pad', route: '/admin/letter-pad?company=vyshnavi', icon: FileText, iconColor: 'text-amber-500', activeRoutes: ['/admin/letter-pad?company=vyshnavi'] },
 ];
 
