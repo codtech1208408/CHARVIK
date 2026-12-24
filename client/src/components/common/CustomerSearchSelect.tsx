@@ -273,7 +273,7 @@ export const CustomerSearchSelect: React.FC<CustomerSearchSelectProps> = ({
                             <strong className="text-amber-700 font-bold">₹{cust.loanAmount.toLocaleString('en-IN')}</strong>
                           </span>
                         )}
-                        {cust.outstanding > 0 && (
+                        {cust.loanAmount > 0 && cust.outstanding > 0 && (
                           <span className="flex items-center gap-1 font-bold text-rose-700 bg-rose-50 px-1.5 py-0.2 rounded border border-rose-200 text-[10px]">
                             <span>Due: ₹{cust.outstanding.toLocaleString('en-IN')}</span>
                           </span>
