@@ -136,7 +136,7 @@ export const VyshnaviTravels: React.FC = () => {
 
   const tabParam = searchParams.get('tab');
   // Active Tab: 'records' | 'transactions'
-  const [activeTab, setActiveTab] = useState<'records' | 'transactions'>(() => {
+  const [activeTab, setActiveTab] = useState<'records' | 'transactions' | 'cargo'>(() => {
     if (tabParam === 'transactions' || tabParam === 'ledger' || tabParam === 'income-expense') return 'transactions';
     return 'records';
   });
@@ -149,7 +149,7 @@ export const VyshnaviTravels: React.FC = () => {
     }
   }, [tabParam]);
 
-  const handleSwitchTab = (tab: 'records' | 'transactions') => {
+  const handleSwitchTab = (tab: 'records' | 'transactions' | 'cargo') => {
     setActiveTab(tab);
     setSearchParams({ tab });
   };
@@ -1830,6 +1830,18 @@ export const VyshnaviTravels: React.FC = () => {
                 {transactions.length}
               </span>
             </button>
+
+            <button
+              type="button"
+              onClick={() => handleSwitchTab('cargo')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all ${activeTab === 'cargo'
+                ? 'bg-white text-[#142B4A] shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+                }`}
+            >
+              <Bus className="w-4 h-4 text-amber-600" />
+              <span>Cargo Booking</span>
+            </button>
           </div>
 
           {/* Quick Export & Printout Options */}
@@ -1900,6 +1912,19 @@ export const VyshnaviTravels: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* ========================================================================= */}
+      {/* TAB 3: Cargo Booking                                                      */}
+      {/* ========================================================================= */}
+      {activeTab === 'cargo' && (
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
+          <iframe
+            src="/vyshnavi-cargo.html"
+            title="Vyshnavi Travels Cargo Booking"
+            className="w-full min-h-[82vh] border-0 bg-white"
+          />
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* TAB 1: Travels Statement & Billing                                          */}
