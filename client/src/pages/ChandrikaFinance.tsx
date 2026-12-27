@@ -3583,7 +3583,9 @@ export const ChandrikaFinance: React.FC = () => {
                     prev.map((c) => {
                       const label = c.customerCode ? `${c.name} (${c.customerCode})` : c.name;
                       if (label === editingTx.customerName || c.name === editingTx.customerName) {
-                        return { ...c, loanAmount: updatedAmt };
+                        const paid = Number((c as any).principalPaid || 0);
+                        const newDue = Math.max(0, updatedAmt - paid);
+                        return { ...c, loanAmount: updatedAmt, principalDue: newDue, outstanding: newDue, outstandingBalance: newDue };
                       }
                       return c;
                     })
