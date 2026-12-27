@@ -4030,6 +4030,7 @@ export const ChandrikaFinance: React.FC = () => {
                       loanAmount: newLoan,
                       interestRate: newRate,
                       principalDue: newPrincipalDue,
+                      outstanding: newPrincipalDue,
                       outstandingBalance: newPrincipalDue
                     } as any;
                   })
