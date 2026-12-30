@@ -50,6 +50,7 @@ const VyshnaviTravels = lazy(() => import('./pages/VyshnaviTravels').then((m) =>
 const VyshnaviCargo = lazy(() => import('./pages/VyshnaviCargo').then((m) => ({ default: m.VyshnaviCargo })));
 const VyshnaviLaundry = lazy(() => import('./pages/VyshnaviLaundry').then((m) => ({ default: m.VyshnaviLaundry })));
 const VyshnaviStock = lazy(() => import('./pages/VyshnaviStock').then((m) => ({ default: m.VyshnaviStock })));
+const InventoryStockReport = lazy(() => import('./pages/InventoryStockReport').then((m) => ({ default: m.InventoryStockReport })));
 const SupporterTasks = lazy(() => import('./pages/SupporterTasks').then((m) => ({ default: m.SupporterTasks })));
 const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
@@ -432,6 +433,7 @@ export function App() {
               <Route path="earnings" element={<Earnings />} />
               <Route path="employee-payments" element={<EmployeePayments />} />
               <Route path="records" element={<RecordManagement />} />
+              <Route path="inventory-stock-report" element={<InventoryStockReport />} />
               <Route path="record" element={<Navigate to="/admin/records" replace />} />
               <Route path="record-management" element={<Navigate to="/admin/records" replace />} />
               <Route path="captain-audit" element={<CaptainAuditRecord />} />
@@ -511,6 +513,7 @@ export function App() {
               <Route path="organizers" element={<OrganizerManagement />} />
               <Route path="operators" element={<OrganizerManagement />} />
               <Route path="records" element={<RecordManagement />} />
+              <Route path="inventory-stock-report" element={<InventoryStockReport />} />
               <Route path="earnings" element={<Earnings />} />
               <Route path="employee-payments" element={<EmployeePayments />} />
               <Route path="new-tyres" element={<NewTyres />} />
@@ -559,6 +562,7 @@ export function App() {
               <Route path="routes" element={<RouteManagement />} />
               <Route path="organizers" element={<OrganizerManagement />} />
               <Route path="records" element={<RecordManagement />} />
+              <Route path="inventory-stock-report" element={<InventoryStockReport />} />
               <Route path="earnings" element={<Earnings />} />
               <Route path="employee-payments" element={<EmployeePayments />} />
               <Route path="new-tyres" element={<NewTyres />} />
