@@ -73,7 +73,6 @@ export const EmployeeManagement: React.FC = () => {
   // Main Page View Mode: Biodata Directory vs Staff Login Accounts
   const [pageView, setPageView] = useState<'biodata' | 'staff-accounts'>(() => {
     if (isCaptainManagerPage || isOperatorRegistrationPage) return 'staff-accounts';
-    if (isOperatorDashboard) return 'staff-accounts';
     if (typeof window !== 'undefined' && (window.location.search.includes('tab=operators') || window.location.search.includes('tab=operator'))) {
       return 'staff-accounts';
     }
@@ -83,7 +82,7 @@ export const EmployeeManagement: React.FC = () => {
   useEffect(() => {
     if (isCaptainManagerPage || isOperatorRegistrationPage || location.search.includes('tab=operators') || location.search.includes('tab=operator')) {
       setPageView('staff-accounts');
-    } else if (!isOperatorDashboard && location.pathname.includes('employee-registration')) {
+    } else if (location.pathname.includes('employee-registration')) {
       setPageView('biodata');
     }
   }, [location.pathname, location.search, isCaptainManagerPage, isOperatorRegistrationPage, isOperatorDashboard]);

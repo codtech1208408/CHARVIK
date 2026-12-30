@@ -372,6 +372,9 @@ export const BusMaster: React.FC = () => {
 
   const filteredBuses = (buses || []).filter((b) => {
     if (!b) return false;
+    if (!isAdmin && user?.email && (b as any).created_by && String((b as any).created_by).toLowerCase() !== String(user.email).toLowerCase()) {
+      return false;
+    }
     const s = searchTerm.toLowerCase().trim();
     const reg = String(b.registration_number || b.bus_number || '').toLowerCase();
     const num = String(b.bus_number || b.registration_number || '').toLowerCase();
