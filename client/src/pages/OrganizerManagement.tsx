@@ -29,6 +29,7 @@ import { PrintButton } from '../components/common/PrintButton';
 import { printSheet } from '../utils/printSheet';
 import { BASE_FLEET_ORGANIZERS } from '../services/seedData';
 import { api } from '../services/api';
+import { getAdminModuleCategories } from '../constants/moduleCategories';
 
 export interface OrganizerItem {
   id: number;
@@ -119,6 +120,10 @@ export const OrganizerManagement: React.FC = () => {
     }).catch(() => { });
   }, []);
 
+  const [loginPassword, setLoginPassword] = useState('');
+  const [allowedCategories, setAllowedCategories] = useState<string[]>(() =>
+    getAdminModuleCategories().map((c) => c.label)
+  );
   const [formData, setFormData] = useState<Partial<OrganizerItem>>({
     organization_name: '',
     gst_number: '',
@@ -228,6 +233,18 @@ export const OrganizerManagement: React.FC = () => {
           setOrganizers((curr) => curr.map((o) => (o.id === newItem.id ? { ...o, id: saved.id } : o)));
         }
       }).catch((err: any) => {
+        error(err.message || 'Failed to save organization to database');
+      });
+      if (loginPassword.trim() && (formData.email || '').trim()) {
+        api.createStaffCredential({
+          name: formData.organization_name!.trim(),
+          email: (formData.email || '').trim().toLowerCase(),
+          phone: formData.phone_number!.trim(),
+          password: loginPassword.trim(),
+          role: 'Operator',
+          allowed_categories: allowedCategories
+        }).catch(() => { });
+      }
         error(err.message || 'Failed to create organization in database');
       });
       success(`Organization "${newItem.organization_name}" added successfully.`);
@@ -737,6 +754,66 @@ export const OrganizerManagement: React.FC = () => {
               className="w-full text-xs px-3.5 py-2 rounded-xl border border-blue-200 bg-white focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none font-medium text-slate-800 shadow-2xs placeholder:text-slate-400 resize-none"
             />
           </div>
+
+          {!editingOrg && (
+            <div className="pt-2.5 border-t border-slate-100 space-y-3">
+              <div>
+                <label className="text-xs font-bold text-slate-800 mb-1 block">
+                  Operator Login Password <span className="text-slate-400 font-normal">(Optional — creates login with Email above)</span>
+                </label>
+                <input
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Minimum 4 characters"
+                  className="w-full text-xs px-3.5 py-2 rounded-xl border border-blue-200 bg-white focus:ring-2 focus:ring-blue-500 outline-none font-medium text-slate-800"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-bold text-slate-800">
+                    Dashboard Categories ({allowedCategories.length} selected)
+                  </label>
+                  <div className="flex items-center gap-2 text-[11px] font-bold">
+                    <button
+                      type="button"
+                      onClick={() => setAllowedCategories(getAdminModuleCategories().map((c) => c.label))}
+                      className="text-blue-600 hover:underline cursor-pointer"
+                    >
+                      Select All
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAllowedCategories([])}
+                      className="text-slate-500 hover:underline cursor-pointer"
+                    >
+                      Clear All
+                    </button>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
+                  {getAdminModuleCategories().map((cat) => {
+                    const checked = allowedCategories.includes(cat.label);
+                    return (
+                      <label key={cat.label} className="flex items-center gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            setAllowedCategories((prev) =>
+                              checked ? prev.filter((x) => x !== cat.label) : [...prev, cat.label]
+                            )
+                          }
+                          className="rounded border-slate-300 text-blue-600"
+                        />
+                        <span className="truncate">{cat.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
 
           <div className="flex items-center justify-end gap-2.5 pt-2.5 border-t border-slate-100">
             <button
