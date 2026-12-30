@@ -49,6 +49,7 @@ const CaptainAuditRecord = lazy(() => import('./pages/CaptainAuditRecord').then(
 const VyshnaviTravels = lazy(() => import('./pages/VyshnaviTravels').then((m) => ({ default: m.VyshnaviTravels })));
 const VyshnaviCargo = lazy(() => import('./pages/VyshnaviCargo').then((m) => ({ default: m.VyshnaviCargo })));
 const VyshnaviLaundry = lazy(() => import('./pages/VyshnaviLaundry').then((m) => ({ default: m.VyshnaviLaundry })));
+const VyshnaviStock = lazy(() => import('./pages/VyshnaviStock').then((m) => ({ default: m.VyshnaviStock })));
 const SupporterTasks = lazy(() => import('./pages/SupporterTasks').then((m) => ({ default: m.SupporterTasks })));
 const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
@@ -438,6 +439,7 @@ export function App() {
               <Route path="vyshnavi-travels" element={<VyshnaviTravels />} />
               <Route path="vyshnavi-cargo" element={<VyshnaviCargo />} />
               <Route path="vyshnavi-laundry" element={<VyshnaviLaundry />} />
+              <Route path="vyshnavi-stock" element={<VyshnaviStock />} />
               <Route path="vyshnavi" element={<Navigate to="/admin/vyshnavi-travels" replace />} />
               <Route path="service-partners" element={<ServicePartners />} />
               <Route path="employee-contacts" element={<EmployeeContacts />} />
@@ -500,6 +502,7 @@ export function App() {
               <Route path="vyshnavi-travels" element={<VyshnaviTravels />} />
               <Route path="vyshnavi-cargo" element={<VyshnaviCargo />} />
               <Route path="vyshnavi-laundry" element={<VyshnaviLaundry />} />
+              <Route path="vyshnavi-stock" element={<VyshnaviStock />} />
               <Route path="letter-pad" element={<LetterPad />} />
               <Route path="bus-rating" element={<BusRating />} />
               <Route path="routes" element={<RouteManagement />} />
@@ -550,6 +553,7 @@ export function App() {
               <Route path="vyshnavi-travels" element={<VyshnaviTravels />} />
               <Route path="vyshnavi-cargo" element={<VyshnaviCargo />} />
               <Route path="vyshnavi-laundry" element={<VyshnaviLaundry />} />
+              <Route path="vyshnavi-stock" element={<VyshnaviStock />} />
               <Route path="letter-pad" element={<LetterPad />} />
               <Route path="bus-rating" element={<BusRating />} />
               <Route path="routes" element={<RouteManagement />} />

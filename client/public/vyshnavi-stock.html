@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Maintenance</title>
+<style>
+:root{--navy:#173b63;--blue:#2166a5;--bg:#f3f6fa;--line:#dce4ed;--ink:#1d2938}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px Arial,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:18px 20px}header h1{margin:0;font-size:22px}header p{margin:6px 0 0;color:#d8e7f5}
+main{max-width:1200px;margin:20px auto;padding:0 14px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:white;font-weight:600;cursor:pointer}
+button.secondary{background:#e7eef6;color:#173b63}button.danger{background:#b83c3c}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #163b6310}
+h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}input,select{width:100%;padding:10px;border:1px solid #cbd6e2;border-radius:7px;font:inherit;background:white}
+.field{min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.metric{padding:13px;background:#f5f8fc;border:1px solid var(--line);border-radius:9px}.metric small{display:block;color:#65758a}.metric strong{font-size:23px;display:block;margin-top:5px}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f0f4f8;font-size:13px}
+.muted{color:#65758a;font-size:13px}.hidden{display:none}.print-brand{display:none}.itemrow{display:flex;gap:8px;align-items:center;margin:7px 0}.itemrow input{max-width:260px}
+@media(max-width:600px){header h1{font-size:19px}.panel{padding:12px}.tabs button{flex:1}}
+@media print{header,.tabs,.no-print,.actions{display:none!important}body.printing main>section{display:none!important}body.printing main>section.print-active{display:block!important}.print-brand{display:block!important;text-align:center;margin:0 0 14px}.print-brand img{max-height:70px;max-width:150px;display:block;margin:0 auto 6px}.print-brand h1{font-size:20px;margin:4px 0}.print-brand p{margin:2px 0;font-size:12px}body{background:white}main{margin:0;max-width:none}.panel{box-shadow:none;border:0;padding:4px}.tablewrap{overflow:visible}table{min-width:0;font-size:11px}th,td{white-space:normal;padding:5px}}
+</style></head>
+<body>
+<header><h1>Stock Maintenance</h1><p>Daily entries • Item-wise stock • Monthly reports</p></header>
+<main>
+<div class="tabs no-print">
+<button onclick="show('entry')">Stock Entry</button><button class="secondary" onclick="show('summary')">Stock Summary</button><button class="secondary" onclick="show('records')">Entry Records</button><button class="secondary" onclick="show('items')">Manage Items</button><button class="secondary" onclick="show('purchases')">Purchases</button><button class="secondary" onclick="show('settings')">Business Settings</button>
+</div>
+<section id="entry" class="panel">
+<h2>New Stock Usage Entry</h2>
+<div class="grid">
+<div class="field"><label>Date</label><input type="date" id="date"></div>
+<div class="field"><label>Route</label><input id="route" list="savedRoutes" placeholder="Select or enter route"><datalist id="savedRoutes"></datalist></div>
+<div class="field"><label>Vehicle Number</label><input id="vehicle" list="savedVehicles" placeholder="Select or enter vehicle number"><datalist id="savedVehicles"></datalist></div>
+</div>
+<h2 style="margin-top:18px">Item Quantities Used</h2><div id="entryItems" class="grid"></div>
+<div class="actions no-print"><button onclick="saveEntry()">Save Entry</button><button class="secondary" onclick="clearForm()">Clear</button></div>
+<p class="muted">Enter the quantity used for each item on this vehicle/route. Leave unused items as zero.</p>
+</section>
+<section id="summary" class="panel hidden">
+<h2>Stock Summary</h2><div class="grid no-print" style="margin-bottom:12px"><div><label>Report Month</label><input type="month" id="month" onchange="renderSummary()"></div></div>
+<div id="metrics" class="cards"></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Item</th><th>Opening Stock</th><th>Stock Added</th><th>Used Stock</th><th>Balance Stock</th></tr></thead><tbody id="summaryBody"></tbody></table></div>
+<div class="actions no-print"><button onclick="printSection('summary')">Print Summary</button><button class="secondary" onclick="exportSummaryExcel()">Export Summary Excel</button></div><h2 style="margin-top:24px">Entry Records</h2><div class="tablewrap"><table><thead id="summaryRecordHead"></thead><tbody id="summaryRecordBody"></tbody></table></div><div class="actions no-print"><button onclick="printSection('summary')">Print Summary &amp; Entry Records</button><button class="secondary" onclick="exportRecordsExcel()">Export Entry Records Excel</button></div>
+</section>
+<section id="records" class="panel hidden">
+<h2>Stock Entry Printout / Entry Records</h2><div class="grid no-print" style="margin-bottom:12px"><div><label>Search Date / Route / Vehicle</label><input id="search" placeholder="Search..." oninput="renderRecords()"></div></div>
+<div class="tablewrap"><table><thead id="recordHead"></thead><tbody id="recordBody"></tbody></table></div>
+<div class="actions no-print"><button onclick="printSection('records')">Print Records</button><button class="secondary" onclick="exportRecordsExcel()">Export Entry Records Excel</button><button class="secondary" onclick="backup()">Download Backup</button><label class="secondary" style="padding:10px 14px;border-radius:8px;cursor:pointer">Import Backup<input type="file" accept=".json" style="display:none" onchange="restore(event)"></label></div>
+</section>
+<section id="settings" class="panel hidden"><h2>Business Print Settings</h2><p class="muted">These details appear at the top of printed reports.</p><div class="grid"><div><label>Business Name</label><input id="businessName" placeholder="Enter business name"></div><div><label>Address</label><input id="businessAddress" placeholder="Business address"></div><div><label>Phone Number</label><input id="businessPhone" placeholder="Phone number"></div><div><label>Business Logo</label><input id="businessLogo" type="file" accept="image/*"><div class="muted">Optional logo image.</div><div id="logoPreview"></div></div></div><div class="actions no-print"><button onclick="saveBusinessSettings()">Save Business Settings</button><button class="secondary" onclick="clearBusinessSettings()">Clear Details</button></div></section>
+<section id="purchases" class="panel hidden">
+<h2>Purchase Entry</h2>
+<div class="grid">
+<div><label>Purchase Date</label><input type="date" id="purchaseDate"></div>
+<div><label>Item</label><select id="purchaseItem"></select></div>
+<div><label>Purchase Quantity (Number Of)</label><input type="number" id="purchaseQty" min="1" step="1" placeholder="Enter quantity"></div>
+</div>
+<div class="actions no-print"><button onclick="savePurchase()">Save Purchase</button><button class="secondary" onclick="clearPurchase()">Clear</button></div>
+<h2 style="margin-top:20px">Purchase History</h2>
+<div class="tablewrap"><table><thead><tr><th>Purchase Date</th><th>Item</th><th>Quantity Purchased</th><th class="no-print">Action</th></tr></thead><tbody id="purchaseBody"></tbody></table></div>
+<div class="actions no-print"><button onclick="window.print()">Print Purchase Report</button><button class="secondary" onclick="exportPurchases()">Export Purchases CSV</button></div>
+</section>
+<section id="items" class="panel hidden">
+<h2>Manage Stock Items</h2><p class="muted">Add any number of items. Each item becomes a separate column in Stock Entry and reports.</p>
+<div class="grid"><div><label>New Item Name</label><input id="newItem" placeholder="e.g. Spray Bottles"></div><div><label>Opening Stock</label><input id="newOpening" type="number" min="0" value="0"></div></div>
+<div class="actions no-print"><button onclick="addItem()">+ Add Item</button></div>
+<div id="itemList" style="margin-top:14px"></div>
+</section>
+<p class="muted">Data is saved in this browser on this device. Use Download Backup regularly. For shared live data across multiple phones/computers, connect this page to your website database/server.</p>
+</main>
+<script>
+const KEY='stock-maintenance-v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{items:[{id:'water',name:'Water Bottle',opening:236,added:0},{id:'adblue',name:'AdBlue Oil',opening:0,added:0}],entries:[],purchases:[],settings:{}};
+db.settings=db.settings||{};
+function persist(){localStorage.setItem(KEY,JSON.stringify(db))}
+function show(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='entry')renderEntryItems();if(id==='summary')renderSummary();if(id==='records')renderRecords();if(id==='items')renderItems();if(id==='settings')loadBusinessSettings();if(id==='purchases'){renderPurchases();document.getElementById('purchaseDate').value=new Date().toISOString().slice(0,10)}}
+function renderEntryItems(){renderSavedChoices();document.getElementById('entryItems').innerHTML=db.items.map(i=>`<div class="field"><label>${esc(i.name)}</label><div class="muted" style="margin:-2px 0 5px">Number Of</div><input type="number" min="0" step="1" id="qty_${i.id}" value="0"></div>`).join('')}
+function renderSavedChoices(){let routes=[...new Set(db.entries.map(e=>e.route).filter(Boolean))].sort(),vehicles=[...new Set(db.entries.map(e=>e.vehicle).filter(Boolean))].sort();document.getElementById('savedRoutes').innerHTML=routes.map(x=>`<option value="${esc(x)}"></option>`).join('');document.getElementById('savedVehicles').innerHTML=vehicles.map(x=>`<option value="${esc(x)}"></option>`).join('')}
+function saveEntry(){let date=document.getElementById('date').value,route=document.getElementById('route').value.trim(),vehicle=document.getElementById('vehicle').value.trim();if(!date||!route||!vehicle){alert('Please enter Date, Route and Vehicle Number.');return}let qty={};db.items.forEach(i=>qty[i.id]=Math.max(0,Number(document.getElementById('qty_'+i.id)?.value||0)));db.entries.push({id:Date.now(),date,route,vehicle,qty});persist();renderSavedChoices();clearForm();alert('Entry saved.');}
+function clearForm(){document.getElementById('route').value='';document.getElementById('vehicle').value='';db.items.forEach(i=>{let e=document.getElementById('qty_'+i.id);if(e)e.value=0})}
+function addItem(){let name=document.getElementById('newItem').value.trim(),opening=Number(document.getElementById('newOpening').value||0);if(!name){alert('Enter item name.');return}if(db.items.some(i=>i.name.toLowerCase()===name.toLowerCase())){alert('This item already exists.');return}db.items.push({id:'i'+Date.now(),name,opening,added:0});persist();document.getElementById('newItem').value='';document.getElementById('newOpening').value=0;renderItems();renderEntryItems()}
+
+function savePurchase(){let date=document.getElementById('purchaseDate').value,itemId=document.getElementById('purchaseItem').value,qty=Number(document.getElementById('purchaseQty').value);if(!date||!itemId||!Number.isFinite(qty)||qty<=0){alert('Please enter purchase date, item and quantity.');return}db.purchases=db.purchases||[];db.purchases.push({id:Date.now(),date,itemId,qty});persist();clearPurchase();renderPurchases();renderSummary();alert('Purchase saved.')}
+function clearPurchase(){document.getElementById('purchaseQty').value=''}
+function renderPurchases(){db.purchases=db.purchases||[];document.getElementById('purchaseItem').innerHTML=db.items.map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join('');let rows=[...db.purchases].sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('purchaseBody').innerHTML=rows.map(x=>`<tr><td>${x.date}</td><td>${esc(db.items.find(i=>i.id===x.itemId)?.name||'Item removed')}</td><td>${x.qty}</td><td class="no-print"><button class="danger" onclick="deletePurchase(${x.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4">No purchases recorded.</td></tr>'}
+function deletePurchase(id){if(confirm('Delete this purchase record?')){db.purchases=db.purchases.filter(p=>p.id!==id);persist();renderPurchases();renderSummary()}}
+function exportPurchases(){let rows=[['Purchase Date','Item','Quantity Purchased'],...(db.purchases||[]).map(p=>[p.date,db.items.find(i=>i.id===p.itemId)?.name||'Item removed',p.qty])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv'}),'purchase-history.csv')}
+function renderItems(){document.getElementById('itemList').innerHTML=db.items.map(i=>`<div class="itemrow"><strong>${esc(i.name)}</strong><span class="muted">Opening: ${i.opening}</span><button class="secondary" onclick="changeOpening('${i.id}')">Edit Opening</button><button class="danger" onclick="removeItem('${i.id}')">Remove</button></div>`).join('')}
+function changeOpening(id){let i=db.items.find(x=>x.id===id),v=prompt('Opening stock for '+i.name,i.opening);if(v!==null&&v.trim()!==''&&Number(v)>=0){i.opening=Number(v);persist();renderItems();renderSummary()}}
+function removeItem(id){if(!confirm('Remove this item and its quantities from all records?'))return;db.items=db.items.filter(i=>i.id!==id);db.entries.forEach(e=>delete e.qty[id]);persist();renderItems();renderEntryItems();renderRecords();renderSummary()}
+function filteredEntries(){let m=document.getElementById('month')?.value;return db.entries.filter(e=>!m||e.date.startsWith(m))}
+function renderSummary(){let es=filteredEntries(),m=document.getElementById('month')?.value,ps=(db.purchases||[]).filter(p=>!m||p.date.startsWith(m)),totals=db.items.map(i=>{let used=es.reduce((s,e)=>s+(Number(e.qty[i.id])||0),0),purchased=ps.filter(p=>p.itemId===i.id).reduce((s,p)=>s+Number(p.qty||0),0),added=Number(i.added||0)+purchased;return {i,used,added,balance:Number(i.opening||0)+added-used}});document.getElementById('metrics').innerHTML=[['Items',db.items.length],['Entries',es.length],['Total Purchased',totals.reduce((s,x)=>s+x.added,0)],['Total Used',totals.reduce((s,x)=>s+x.used,0)],['Total Balance',totals.reduce((s,x)=>s+x.balance,0)]].map(x=>`<div class="metric"><small>${x[0]}</small><strong>${x[1]}</strong></div>`).join('');document.getElementById('summaryBody').innerHTML=totals.map(x=>`<tr><td>${esc(x.i.name)}</td><td>${x.i.opening}</td><td>${x.added}</td><td>${x.used}</td><td><b>${x.balance}</b></td></tr>`).join('');renderSummaryRecords()}
+function renderSummaryRecords(){let m=document.getElementById('month')?.value,es=db.entries.filter(e=>!m||e.date.startsWith(m)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('summaryRecordHead').innerHTML='<tr><th>Date</th><th>Route</th><th>Vehicle</th>'+db.items.map(i=>`<th>${esc(i.name)}</th>`).join('')+'</tr>';document.getElementById('summaryRecordBody').innerHTML=es.map(e=>`<tr><td>${e.date}</td><td>${esc(e.route)}</td><td>${esc(e.vehicle)}</td>${db.items.map(i=>`<td>${Number(e.qty[i.id])||0}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="20">No entry records for this month.</td></tr>'}
+function renderRecords(){let q=(document.getElementById('search')?.value||'').toLowerCase(),es=db.entries.filter(e=>(e.date+' '+e.route+' '+e.vehicle).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));document.getElementById('recordHead').innerHTML='<tr><th>Date</th><th>Route</th><th>Vehicle</th>'+db.items.map(i=>`<th>${esc(i.name)}</th>`).join('')+'<th class="no-print">Action</th></tr>';document.getElementById('recordBody').innerHTML=es.map(e=>`<tr><td>${e.date}</td><td>${esc(e.route)}</td><td>${esc(e.vehicle)}</td>${db.items.map(i=>`<td>${Number(e.qty[i.id])||0}</td>`).join('')}<td class="no-print"><button class="danger" onclick="deleteEntry(${e.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="20">No records found.</td></tr>'}
+function deleteEntry(id){if(confirm('Delete this entry?')){db.entries=db.entries.filter(e=>e.id!==id);persist();renderRecords();renderSummary()}}
+function exportCSV(){let rows=[['Date','Route','Vehicle',...db.items.map(i=>i.name)]];db.entries.forEach(e=>rows.push([e.date,e.route,e.vehicle,...db.items.map(i=>e.qty[i.id]||0)]));let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv'}),'stock-report.csv')}
+
+function brandMarkup(){let x=db.settings||{};return `<div class="print-brand">${x.logo?`<img src="${x.logo}" alt="Business logo">`:''}<h1>${esc(x.name||'')}</h1>${x.address?`<p>${esc(x.address)}</p>`:''}${x.phone?`<p>Phone: ${esc(x.phone)}</p>`:''}</div>`}
+function printSection(id){let sec=document.getElementById(id);sec.insertAdjacentHTML('afterbegin',brandMarkup());sec.classList.add('print-active');document.body.classList.add('printing');window.print();document.body.classList.remove('printing');sec.classList.remove('print-active');sec.querySelector('.print-brand')?.remove()}
+function saveBusinessSettings(){db.settings={...db.settings,name:document.getElementById('businessName').value.trim(),address:document.getElementById('businessAddress').value.trim(),phone:document.getElementById('businessPhone').value.trim()};persist();alert('Business details saved.')}
+function clearBusinessSettings(){if(confirm('Clear business print details?')){db.settings={};persist();loadBusinessSettings()}}
+function loadBusinessSettings(){let x=db.settings||{};document.getElementById('businessName').value=x.name||'';document.getElementById('businessAddress').value=x.address||'';document.getElementById('businessPhone').value=x.phone||'';document.getElementById('logoPreview').innerHTML=x.logo?`<img src="${x.logo}" style="max-width:120px;max-height:65px">`:''}
+document.getElementById('businessLogo')?.addEventListener('change',ev=>{let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{db.settings=db.settings||{};db.settings.logo=r.result;persist();loadBusinessSettings()};r.readAsDataURL(f)});
+function downloadExcel(rows,name){let table='<table>'+rows.map((r,i)=>'<tr>'+r.map(v=>`<${i===0?'th':'td'}>${esc(v)}</${i===0?'th':'td'}>`).join('')+'</tr>').join('')+'</table>';download(new Blob(['\ufeff<html><head><meta charset="UTF-8"></head><body>'+table+'</body></html>'],{type:'application/vnd.ms-excel'}),name+'.xls')}
+function exportSummaryExcel(){let m=document.getElementById('month').value,es=filteredEntries(),ps=(db.purchases||[]).filter(p=>!m||p.date.startsWith(m));let rows=[['Stock Summary',db.settings.name||''],['Report Month',m],[],['Item','Opening Stock','Stock Added','Used Stock','Balance Stock']];db.items.forEach(i=>{let used=es.reduce((a,e)=>a+(Number(e.qty[i.id])||0),0),added=(Number(i.added)||0)+ps.filter(p=>p.itemId===i.id).reduce((a,p)=>a+Number(p.qty||0),0);rows.push([i.name,i.opening,added,used,Number(i.opening||0)+added-used])});downloadExcel(rows,'stock-summary')}
+function exportRecordsExcel(){let es=db.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)),rows=[['Date','Route','Vehicle',...db.items.map(i=>i.name)]];es.forEach(e=>rows.push([e.date,e.route,e.vehicle,...db.items.map(i=>Number(e.qty[i.id])||0)]));downloadExcel(rows,'entry-records')}
+
+function backup(){download(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'stock-backup.json')}
+function restore(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.items||!d.entries)throw 0;db=d;persist();show('summary');alert('Backup restored.')}catch(e){alert('Invalid backup file.')}};r.readAsText(f)}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+db.purchases=db.purchases||[];if(!db.items.some(i=>i.name.toLowerCase()==='adblue oil'))db.items.push({id:'adblue',name:'AdBlue Oil',opening:0,added:0});persist();document.getElementById('date').value=new Date().toISOString().slice(0,10);document.getElementById('month').value=new Date().toISOString().slice(0,7);renderEntryItems();renderSummary();
+</script></body></html>
