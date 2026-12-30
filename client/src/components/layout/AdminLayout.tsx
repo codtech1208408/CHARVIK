@@ -282,9 +282,16 @@ export const AdminLayout: React.FC = () => {
   }, []);
 
   // 2. NOW SAFELY EXECUTE CONDITIONAL RENDERS & REDIRECTS (AFTER ALL HOOKS)
+  const [authWaitExpired, setAuthWaitExpired] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const t = setTimeout(() => setAuthWaitExpired(true), 2500);
+    return () => clearTimeout(t);
+  }, [loading]);
+
   const isUserAuthenticated = isAuthenticated || !!activeUser;
 
-  if (loading && !isUserAuthenticated) {
+  if (loading && !isUserAuthenticated && !authWaitExpired) {
     return (
       <div className="min-h-screen bg-[#F5F7FB] flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
