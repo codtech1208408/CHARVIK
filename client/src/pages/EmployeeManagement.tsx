@@ -109,7 +109,14 @@ export const EmployeeManagement: React.FC = () => {
     };
   }, []);
 
-  const activeCategories = useMemo(() => getAdminModuleCategories(), [tabsVersion]);
+  const activeCategories = useMemo(() => {
+    const all = getAdminModuleCategories();
+    if (!isAdmin && Array.isArray(user?.allowed_categories) && user.allowed_categories.length > 0) {
+      const allowedSet = new Set(user.allowed_categories.map((c: string) => c.toLowerCase()));
+      return all.filter((cat) => allowedSet.has(cat.label.toLowerCase()));
+    }
+    return all;
+  }, [tabsVersion, isAdmin, user?.allowed_categories]);
   const activeCategoryNames = useMemo(() => activeCategories.map((c) => c.name), [activeCategories]);
   const allSelectableItems = useMemo(() => getAllCategoryAndSubItemNames(), [activeCategories]);
 
