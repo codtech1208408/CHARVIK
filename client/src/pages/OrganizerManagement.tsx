@@ -432,6 +432,13 @@ export const OrganizerManagement: React.FC = () => {
               className="px-3.5 py-2.5 bg-white/20 hover:bg-white/30 border border-white/30 text-white rounded-xl text-xs font-bold backdrop-blur-md transition-all shadow-xs"
             />
             <button
+              onClick={() => { window.location.href = '/admin/operator-registration'; }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-900/40 hover:bg-blue-900/60 text-white border border-white/25 text-xs font-black rounded-xl transition-all shadow-sm cursor-pointer whitespace-nowrap"
+              title="Create & Manage Operator Login Credentials"
+            >
+              <span>Operator Logins</span>
+            </button>
+            <button
               onClick={handleOpenAdd}
               className="inline-flex items-center gap-2 px-4 py-2.5 bg-white text-blue-900 hover:bg-blue-50 text-xs font-black rounded-xl transition-all shadow-md cursor-pointer whitespace-nowrap"
             >
