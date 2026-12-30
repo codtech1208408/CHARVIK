@@ -245,8 +245,6 @@ export const OrganizerManagement: React.FC = () => {
           allowed_categories: allowedCategories
         }).catch(() => { });
       }
-        error(err.message || 'Failed to create organization in database');
-      });
       success(`Organization "${newItem.organization_name}" added successfully.`);
     }
 
