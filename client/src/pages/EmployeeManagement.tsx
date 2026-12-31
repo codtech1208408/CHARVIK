@@ -112,19 +112,23 @@ export const EmployeeManagement: React.FC = () => {
   const activeCategories = useMemo(() => {
     const all = getAdminModuleCategories();
     if (isOperatorDashboard || !isAdmin) {
-      let allowed: string[] = Array.isArray(user?.allowed_categories) && user.allowed_categories.length > 0
-        ? user.allowed_categories
-        : [];
+      const userCats = Array.isArray((user as any)?.categories) && (user as any).categories.length > 0
+        ? (user as any).categories
+        : Array.isArray(user?.allowed_categories) && user.allowed_categories.length > 0
+          ? user.allowed_categories
+          : [];
+      let allowed: string[] = userCats;
       if (allowed.length === 0 && staffCredentials.length > 0) {
         const uEmail = (user?.email || '').toLowerCase();
         const uName = (user?.name || '').toLowerCase();
         const matched = staffCredentials.find(
           (s: any) =>
-            (uEmail && (s.email || '').toLowerCase() === uEmail) ||
+            (uEmail && ((s.email || s.email_or_username || '').toLowerCase() === uEmail)) ||
             (uName && (s.name || '').toLowerCase() === uName)
         );
-        if (matched && Array.isArray(matched.allowed_categories)) {
-          allowed = matched.allowed_categories;
+        const matchedCats = matched?.categories || matched?.allowed_categories;
+        if (Array.isArray(matchedCats)) {
+          allowed = matchedCats;
         }
       }
       if (allowed.length === 0) return all;
