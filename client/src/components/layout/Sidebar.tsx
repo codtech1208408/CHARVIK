@@ -563,7 +563,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 } else if (targetRoute === '/admin/employee-registration' || targetRoute === '/admin/employees') {
                   targetRoute = '/operator/employee-registration';
                   targetActiveRoutes.push('/operator/employee-registration', '/operator/employees');
-                } else if (targetRoute === '/admin/tasks' || targetRoute === '/admin/trips' || targetRoute === '/admin/routes') {
+                } else if (targetRoute === '/admin/routes') {
+                  targetRoute = '/operator/routes';
+                  targetActiveRoutes.push('/operator/routes');
+                } else if (targetRoute === '/admin/tasks' || targetRoute === '/admin/trips') {
                   targetRoute = '/operator/tasks';
                   targetActiveRoutes.push('/operator/tasks');
                 } else if (targetRoute === '/admin/daily-vehicle-checkup' || targetRoute === '/admin/bus-condition') {
