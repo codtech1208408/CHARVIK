@@ -111,14 +111,35 @@ export const EmployeeManagement: React.FC = () => {
 
   const activeCategories = useMemo(() => {
     const all = getAdminModuleCategories();
-    if (!isAdmin && Array.isArray(user?.allowed_categories) && user.allowed_categories.length > 0) {
+    if ((isOperatorDashboard || !isAdmin) && Array.isArray(user?.allowed_categories) && user.allowed_categories.length > 0) {
       const allowedSet = new Set(user.allowed_categories.map((c: string) => c.toLowerCase()));
-      return all.filter((cat) => allowedSet.has(cat.label.toLowerCase()));
+      return all
+        .map((cat) => {
+          const filteredSubs = cat.subItems
+            ? cat.subItems.filter((sub) => allowedSet.has(sub.label.toLowerCase()) || allowedSet.has(sub.name.toLowerCase()))
+            : undefined;
+          const catAllowed = allowedSet.has(cat.label.toLowerCase()) || allowedSet.has(cat.name.toLowerCase());
+          if (!catAllowed && (!filteredSubs || filteredSubs.length === 0)) return null;
+          return {
+            ...cat,
+            subItems: filteredSubs && filteredSubs.length > 0 ? filteredSubs : cat.subItems
+          };
+        })
+        .filter(Boolean) as typeof all;
     }
     return all;
-  }, [tabsVersion, isAdmin, user?.allowed_categories]);
+  }, [tabsVersion, isAdmin, isOperatorDashboard, user?.allowed_categories]);
   const activeCategoryNames = useMemo(() => activeCategories.map((c) => c.name), [activeCategories]);
-  const allSelectableItems = useMemo(() => getAllCategoryAndSubItemNames(), [activeCategories]);
+  const allSelectableItems = useMemo(() => {
+    const names: string[] = [];
+    activeCategories.forEach((cat) => {
+      names.push(cat.name);
+      if (cat.subItems) {
+        cat.subItems.forEach((sub) => names.push(sub.name));
+      }
+    });
+    return names;
+  }, [activeCategories]);
 
   const [showEditCategoriesModal, setShowEditCategoriesModal] = useState(false);
   const [selectedStaffForCategories, setSelectedStaffForCategories] = useState<any>(null);
@@ -135,7 +156,10 @@ export const EmployeeManagement: React.FC = () => {
   const [newStaffPassword, setNewStaffPassword] = useState('');
   const [showStaffPassword, setShowStaffPassword] = useState(false);
   const [showResetPassword, setShowResetPassword] = useState(false);
-  const [newStaffCategories, setNewStaffCategories] = useState<string[]>(() => getAllCategoryAndSubItemNames());
+  const [newStaffCategories, setNewStaffCategories] = useState<string[]>(() => allSelectableItems);
+  useEffect(() => {
+    setNewStaffCategories(allSelectableItems);
+  }, [allSelectableItems]);
 
   // Granular module and subtab permission toggling helpers
   const handleToggleModuleCategory = (
