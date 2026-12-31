@@ -29,7 +29,7 @@ import { PrintButton } from '../components/common/PrintButton';
 import { printSheet } from '../utils/printSheet';
 import { BASE_FLEET_ORGANIZERS } from '../services/seedData';
 import { api } from '../services/api';
-import { getAdminModuleCategories } from '../constants/moduleCategories';
+import { getAdminModuleCategories, getAllCategoryAndSubItemNames } from '../constants/moduleCategories';
 
 export interface OrganizerItem {
   id: number;
@@ -122,7 +122,7 @@ export const OrganizerManagement: React.FC = () => {
 
   const [loginPassword, setLoginPassword] = useState('');
   const [allowedCategories, setAllowedCategories] = useState<string[]>(() =>
-    getAdminModuleCategories().map((c) => c.label)
+    getAllCategoryAndSubItemNames()
   );
   const [formData, setFormData] = useState<Partial<OrganizerItem>>({
     organization_name: '',
@@ -775,7 +775,7 @@ export const OrganizerManagement: React.FC = () => {
                   <div className="flex items-center gap-2 text-[11px] font-bold">
                     <button
                       type="button"
-                      onClick={() => setAllowedCategories(getAdminModuleCategories().map((c) => c.label))}
+                      onClick={() => setAllowedCategories(getAllCategoryAndSubItemNames())}
                       className="text-blue-600 hover:underline cursor-pointer"
                     >
                       Select All
@@ -789,23 +789,62 @@ export const OrganizerManagement: React.FC = () => {
                     </button>
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-1.5 max-h-36 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200">
+                <div className="space-y-2 max-h-56 overflow-y-auto p-2.5 bg-slate-50 rounded-xl border border-slate-200">
                   {getAdminModuleCategories().map((cat) => {
-                    const checked = allowedCategories.includes(cat.label);
+                    const subNames = cat.subItems ? cat.subItems.map((s) => s.name) : [];
+                    const allSubsChecked = subNames.length > 0 && subNames.every((s) => allowedCategories.includes(s));
+                    const catChecked = allowedCategories.includes(cat.name) || allSubsChecked;
+                    const toggleParent = () => {
+                      const toToggle = [cat.name, ...subNames];
+                      setAllowedCategories((prev) =>
+                        catChecked
+                          ? prev.filter((x) => !toToggle.includes(x))
+                          : Array.from(new Set([...prev, ...toToggle]))
+                      );
+                    };
                     return (
-                      <label key={cat.label} className="flex items-center gap-2 text-[11px] font-medium text-slate-700 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() =>
-                            setAllowedCategories((prev) =>
-                              checked ? prev.filter((x) => x !== cat.label) : [...prev, cat.label]
-                            )
-                          }
-                          className="rounded border-slate-300 text-blue-600"
-                        />
-                        <span className="truncate">{cat.label}</span>
-                      </label>
+                      <div key={cat.name} className="bg-white rounded-lg border border-slate-200/80 p-2">
+                        <label className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                          <span className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              checked={catChecked}
+                              onChange={toggleParent}
+                              className="rounded border-slate-300 text-blue-600"
+                            />
+                            <span>{cat.label}</span>
+                          </span>
+                          {subNames.length > 0 && (
+                            <span className="text-[10px] font-semibold text-slate-400">
+                              {subNames.filter((s) => allowedCategories.includes(s)).length}/{subNames.length} subtabs
+                            </span>
+                          )}
+                        </label>
+                        {cat.subItems && cat.subItems.length > 0 && (
+                          <div className="grid grid-cols-2 gap-1.5 mt-2 pl-5 pt-1.5 border-t border-slate-100">
+                            {cat.subItems.map((sub) => {
+                              const subChecked = allowedCategories.includes(sub.name);
+                              return (
+                                <label key={sub.name} className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer">
+                                  <input
+                                    type="checkbox"
+                                    checked={subChecked}
+                                    onChange={() =>
+                                      setAllowedCategories((prev) =>
+                                        subChecked
+                                          ? prev.filter((x) => x !== sub.name)
+                                          : Array.from(new Set([...prev, cat.name, sub.name]))
+                                      )
+                                    }
+                                    className="rounded border-slate-300 text-blue-600"
+                                  />
+                                  <span className="truncate">{sub.label}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
