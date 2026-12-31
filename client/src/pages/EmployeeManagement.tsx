@@ -111,8 +111,9 @@ export const EmployeeManagement: React.FC = () => {
 
   const activeCategories = useMemo(() => {
     const all = getAdminModuleCategories();
-    if ((isOperatorDashboard || !isAdmin) && Array.isArray(user?.allowed_categories)) {
-      const allowedSet = new Set(user.allowed_categories.map((c: string) => c.toLowerCase()));
+    if (isOperatorDashboard || !isAdmin) {
+      const allowed = Array.isArray(user?.allowed_categories) ? user.allowed_categories : [];
+      const allowedSet = new Set(allowed.map((c: string) => c.toLowerCase()));
       return all
         .map((cat) => {
           const filteredSubs = cat.subItems
