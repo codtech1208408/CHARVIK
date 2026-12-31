@@ -127,6 +127,7 @@ export const EmployeeManagement: React.FC = () => {
           allowed = matched.allowed_categories;
         }
       }
+      if (allowed.length === 0) return all;
       const allowedSet = new Set(allowed.map((c: string) => (c || '').toLowerCase()));
       return all
         .map((cat) => {
