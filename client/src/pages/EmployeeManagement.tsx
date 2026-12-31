@@ -113,13 +113,13 @@ export const EmployeeManagement: React.FC = () => {
     const all = getAdminModuleCategories();
     if (isOperatorDashboard || !isAdmin) {
       const allowed = Array.isArray(user?.allowed_categories) ? user.allowed_categories : [];
-      const allowedSet = new Set(allowed.map((c: string) => c.toLowerCase()));
+      const allowedSet = new Set(allowed.map((c: string) => (c || '').toLowerCase()));
       return all
         .map((cat) => {
           const filteredSubs = cat.subItems
-            ? cat.subItems.filter((sub) => allowedSet.has(sub.label.toLowerCase()) || allowedSet.has(sub.name.toLowerCase()))
+            ? cat.subItems.filter((sub) => allowedSet.has((sub.label || '').toLowerCase()) || allowedSet.has((sub.name || '').toLowerCase()))
             : undefined;
-          const catAllowed = allowedSet.has(cat.label.toLowerCase()) || allowedSet.has(cat.name.toLowerCase());
+          const catAllowed = allowedSet.has((cat.label || '').toLowerCase()) || allowedSet.has((cat.name || '').toLowerCase());
           if (!catAllowed && (!filteredSubs || filteredSubs.length === 0)) return null;
           return {
             ...cat,
