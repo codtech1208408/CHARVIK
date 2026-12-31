@@ -112,7 +112,21 @@ export const EmployeeManagement: React.FC = () => {
   const activeCategories = useMemo(() => {
     const all = getAdminModuleCategories();
     if (isOperatorDashboard || !isAdmin) {
-      const allowed = Array.isArray(user?.allowed_categories) ? user.allowed_categories : [];
+      let allowed: string[] = Array.isArray(user?.allowed_categories) && user.allowed_categories.length > 0
+        ? user.allowed_categories
+        : [];
+      if (allowed.length === 0 && staffCredentials.length > 0) {
+        const uEmail = (user?.email || '').toLowerCase();
+        const uName = (user?.name || '').toLowerCase();
+        const matched = staffCredentials.find(
+          (s: any) =>
+            (uEmail && (s.email || '').toLowerCase() === uEmail) ||
+            (uName && (s.name || '').toLowerCase() === uName)
+        );
+        if (matched && Array.isArray(matched.allowed_categories)) {
+          allowed = matched.allowed_categories;
+        }
+      }
       const allowedSet = new Set(allowed.map((c: string) => (c || '').toLowerCase()));
       return all
         .map((cat) => {
@@ -129,7 +143,7 @@ export const EmployeeManagement: React.FC = () => {
         .filter(Boolean) as typeof all;
     }
     return all;
-  }, [tabsVersion, isAdmin, isOperatorDashboard, user?.allowed_categories]);
+  }, [tabsVersion, isAdmin, isOperatorDashboard, user?.allowed_categories, user?.email, user?.name, staffCredentials]);
   const activeCategoryNames = useMemo(() => activeCategories.map((c) => c.name), [activeCategories]);
   const allSelectableItems = useMemo(() => {
     const names: string[] = [];
